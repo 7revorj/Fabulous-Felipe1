@@ -19,6 +19,8 @@ namespace Ghastly
         [SerializeField] bool celebrateOnWaveClear = true;
         [Tooltip("For enemies: celebrate when the player goes down.")]
         [SerializeField] bool celebrateOnPlayerDeath;
+        [Tooltip("Seconds to smooth the Speed fed to the animator, so idle/walk/run don't flicker as speed wobbles. 0 = raw.")]
+        [SerializeField] float speedSmoothing;
 
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int AttackSpeedId = Animator.StringToHash("AttackSpeed");
@@ -34,6 +36,7 @@ namespace Ghastly
         WaveManager waves;
         Health playerHealth;
         float attackClipLength = 0.8f;
+        float shownSpeed, shownSpeedVel;
 
         void Awake()
         {
@@ -108,6 +111,7 @@ namespace Ghastly
         {
             if (mover == null) return;
             float speed = mover.IsStunned ? 0f : mover.Velocity.magnitude;
+            if (speedSmoothing > 0f) speed = shownSpeed = Mathf.SmoothDamp(shownSpeed, speed, ref shownSpeedVel, speedSmoothing);
             animator.SetFloat(SpeedId, speed);
 
             // Keep the last horizontal facing when moving straight up/down.

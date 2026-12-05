@@ -100,6 +100,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 227240372227512513, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      propertyPath: acceleration
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 2075975003983658539, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -153,12 +157,28 @@ PrefabInstance:
       value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      propertyPath: turnDelay
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      propertyPath: faceTarget
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      propertyPath: sideCommit
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       propertyPath: attackRange
       value: 1.45
       objectReference: {fileID: 0}
     - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       propertyPath: laneTolerance
       value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      propertyPath: steerSmoothing
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 2993811457627628995, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       propertyPath: horizontalAttacks
@@ -179,6 +199,10 @@ PrefabInstance:
     - target: {fileID: 3453599915338047159, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       propertyPath: m_Color.g
       value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3459711861075310441, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      propertyPath: speedSmoothing
+      value: 0.12
       objectReference: {fileID: 0}
     - target: {fileID: 4663165128058298659, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       propertyPath: combo.Array.data[0].name
@@ -279,6 +303,7 @@ MonoBehaviour:
   minRange: 2.5
   maxRange: 6.5
   cooldown: 4
+  firstLeapDelay: 0.6
   windup: 0.55
   airTime: 0.5
   recovery: 0.6

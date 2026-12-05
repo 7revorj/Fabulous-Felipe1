@@ -33,6 +33,18 @@ namespace Ghastly
         [Tooltip("With a LeapAttack: when the leap is this close to ready, back off to leaping distance instead of closing in.")]
         [SerializeField] float leapStalkTime = 1.2f;
 
+        [Header("Movement feel (0/off = the original snappy behaviour)")]
+        [Tooltip("Seconds to ease the move direction toward where the AI wants to go, so it curves instead of snapping.")]
+        [SerializeField] float steerSmoothing;
+        [Tooltip("While chasing, keep facing the target instead of turning to face every step. Turns only when the target is clearly on the other side.")]
+        [SerializeField] bool faceTarget;
+        [Tooltip("How far (horizontally) the target must be on the other side before turning around.")]
+        [SerializeField] float turnDeadzone = 0.5f;
+        [Tooltip("Minimum seconds between turning around.")]
+        [SerializeField] float turnDelay = 0.4f;
+        [Tooltip("Lane attackers: stick with the chosen side of the target for at least this long before switching.")]
+        [SerializeField] float sideCommit;
+
         [Header("Telegraph")]
         [Tooltip("Tinted while winding up so players can read the attack.")]
         [SerializeField] SpriteRenderer telegraph;
@@ -56,6 +68,10 @@ namespace Ghastly
         Health target;
         State state;
         float stateTimer;
+        Vector2 steer, steerVel;    // smoothed move direction
+        float faceSign = 1f, lastTurn = -99f;
+        float laneSide, laneSideSince;
+        bool stalking;
         Color baseColor;
 
         void Awake()
@@ -99,6 +115,7 @@ namespace Ghastly
         {
             var player = GameObject.FindWithTag("Player");
             if (player) target = player.GetComponent<Health>();
+            faceSign = mover.Facing.x < 0f ? -1f : 1f;
         }
 
         void SetTelegraph(bool on)
@@ -155,25 +172,31 @@ namespace Ghastly
                         EnterState(State.Leaping);
                         break;
                     }
-                    // Leap almost ready: stalk at leaping distance instead of closing to claw range.
-                    if (leap && !leap.IsBusy && leap.ReadyIn > 0f && leap.ReadyIn < leapStalkTime && dist < leap.MinRange + 0.5f)
+                    // Leap almost ready: stalk at leaping distance instead of closing to claw range. Once stalking, hold a
+                    // distance band until the leap is ready, rather than flip-flopping between backing off and closing in.
+                    bool wantStalk = leap && !leap.IsBusy && leap.ReadyIn > 0f && leap.ReadyIn < leapStalkTime;
+                    if (wantStalk && (stalking || dist < leap.MinRange + 0.5f))
                     {
-                        mover.Move(-toTarget.normalized * 0.6f);
-                        mover.FaceTowards(new Vector2(Mathf.Sign(toTarget.x), 0f));
+                        stalking = true;
+                        float near = leap.MinRange + 0.3f, far = leap.MinRange + 1.3f;
+                        Vector2 dir = dist < near ? -toTarget.normalized * 0.6f : dist > far ? toTarget.normalized * 0.5f : Vector2.zero;
+                        Steer(dir);
+                        FaceHorizontally(toTarget, immediate: !faceTarget);
                         break;
                     }
+                    stalking = false;
                     if (horizontalAttacks ? ChaseLane(toTarget) : ChaseDirect(toTarget, dist))
                     {
-                        mover.Stop();
-                        mover.FaceTowards(AttackDirection(toTarget));
+                        Halt();
+                        FaceAttack(toTarget);
                         if (windup > 0f) { EnterState(State.Windup, windup); SetTelegraph(true); }
                         else StartAttack();
                     }
                     break;
 
                 case State.Windup:
-                    mover.Stop();
-                    mover.FaceTowards(AttackDirection(toTarget));
+                    Halt();
+                    FaceAttack(toTarget);
                     if (stateTimer <= 0f) StartAttack();
                     break;
 
@@ -196,12 +219,50 @@ namespace Ghastly
             else EnterState(State.Cooldown, cooldown * 0.5f);
         }
 
+        // Move with optional easing. With faceTarget on, facing is then set toward the target (with hysteresis).
+        void Steer(Vector2 dir)
+        {
+            if (steerSmoothing > 0f)
+            {
+                steer = Vector2.SmoothDamp(steer, dir, ref steerVel, steerSmoothing);
+                if (dir == Vector2.zero && steer.sqrMagnitude < 0.0004f) steer = Vector2.zero;
+            }
+            else steer = dir;
+            mover.Move(steer);
+        }
+
+        void Halt()
+        {
+            steer = steerVel = Vector2.zero;
+            mover.Stop();
+        }
+
+        // Turn to face the target horizontally: only once it's clearly on the other side, and not too often.
+        void FaceHorizontally(Vector2 toTarget, bool immediate)
+        {
+            float want = toTarget.x >= 0f ? 1f : -1f;
+            if (want != faceSign && (immediate || (Mathf.Abs(toTarget.x) > turnDeadzone && Time.time - lastTurn >= turnDelay)))
+            {
+                faceSign = want;
+                lastTurn = Time.time;
+            }
+            mover.FaceTowards(new Vector2(faceSign, 0f));
+        }
+
+        void FaceAttack(Vector2 toTarget)
+        {
+            Vector2 d = AttackDirection(toTarget);
+            mover.FaceTowards(d);
+            if (Mathf.Abs(d.x) > 0.1f && Mathf.Sign(d.x) != faceSign) { faceSign = Mathf.Sign(d.x); lastTurn = Time.time; }
+        }
+
         Vector2 AttackDirection(Vector2 toTarget) =>
             horizontalAttacks ? new Vector2(toTarget.x >= 0f ? 1f : -1f, 0f) : toTarget;
 
         bool ChaseDirect(Vector2 toTarget, float dist)
         {
-            mover.Move(toTarget.normalized);
+            Steer(toTarget.normalized);
+            if (faceTarget) FaceHorizontally(toTarget, false);
             return dist <= attackRange;
         }
 
@@ -209,10 +270,22 @@ namespace Ghastly
         bool ChaseLane(Vector2 toTarget)
         {
             float dx = -toTarget.x, dy = -toTarget.y;          // our offset from the target
-            float side = dx >= 0f ? 1f : -1f;
             float standOff = Mathf.Max(minAttackDistance, attackRange * 0.8f);
             Vector2 targetPos = target.transform.position;
-            if (SlotBlocked(targetPos + new Vector2(side * standOff, 0f))) side = -side;   // wall/crate there: use the other side
+            float nearSide = dx >= 0f ? 1f : -1f;
+            bool canSwitch = sideCommit <= 0f || Time.time - laneSideSince >= sideCommit;
+            // Keep the chosen side until the target has clearly moved past us (or the commitment has run out).
+            if (laneSide == 0f || (nearSide != laneSide && canSwitch && (sideCommit <= 0f || Mathf.Abs(dx) > 1f)))
+            {
+                laneSide = nearSide;
+                laneSideSince = Time.time;
+            }
+            float side = laneSide;
+            if (SlotBlocked(targetPos + new Vector2(side * standOff, 0f)))   // wall/crate there: use the other side
+            {
+                side = -side;
+                if (canSwitch) { laneSide = side; laneSideSince = Time.time; }
+            }
             Vector2 slot = new(side * standOff, 0f);
             Vector2 toSlot = slot - new Vector2(dx, dy);
 
@@ -221,7 +294,8 @@ namespace Ghastly
             if (level && inReach) return true;
 
             // Ease in as we arrive so we don't jitter around the slot.
-            mover.Move(Vector2.ClampMagnitude(toSlot / 0.6f, 1f));
+            Steer(Vector2.ClampMagnitude(toSlot / 0.6f, 1f));
+            if (faceTarget) FaceHorizontally(toTarget, false);
             return false;
         }
 
