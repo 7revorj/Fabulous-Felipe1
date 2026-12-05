@@ -31,6 +31,7 @@ namespace Ghastly
             attacker = GetComponent<MeleeAttacker>();
             health = GetComponent<Health>();
             health.Died += OnDied;
+            if (GetComponent<HeelySparks>() == null) gameObject.AddComponent<HeelySparks>();   // sparks off the wheels when dashing
 
             move = new InputAction("Move", InputActionType.Value);
             move.AddCompositeBinding("2DVector")
