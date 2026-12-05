@@ -62,6 +62,12 @@ namespace Ghastly
                 var target = col.GetComponentInParent<Health>();
                 if (target != null)
                 {
+                    if (target.Immune && target.Team != team)
+                    {   // e.g. a boss mid phase-change: the shot splashes off harmlessly rather than passing through
+                        transform.position = hits[i].centroid;
+                        End();
+                        return;
+                    }
                     if (!target.CanBeHitBy(team)) continue;   // allies and invulnerable (dashing) targets: fly through
                     damage.Knockback = dir * damage.Knockback.magnitude;
                     target.TakeDamage(damage);

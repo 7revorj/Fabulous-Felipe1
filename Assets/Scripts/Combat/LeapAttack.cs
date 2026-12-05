@@ -25,6 +25,8 @@ namespace Ghastly
         [SerializeField] float recovery = 0.6f;
         [Header("Arc")]
         [SerializeField] float height = 1.6f;
+        [Tooltip("Hurtboxes (child colliders) stay hittable while he's lower than this off the ground; only the top of the arc dodges.")]
+        [SerializeField] float hittableBelow = 0.8f;
         [Tooltip("Lifted during the jump (the visual root, not the body).")]
         [SerializeField] Transform visual;
         [SerializeField] Transform shadow;
@@ -53,7 +55,8 @@ namespace Ghastly
         TopDownMover mover;
         Rigidbody2D body;
         Health health;
-        Collider2D[] colliders;
+        Collider2D[] colliders;   // everything: off while airborne
+        Collider2D[] hurtboxes;   // child colliders (no physical contact): back on near the ground
         Coroutine routine;
         float readyAt;
         Vector3 visualBase, shadowBase;
@@ -66,7 +69,8 @@ namespace Ghastly
             mover = GetComponent<TopDownMover>();
             body = GetComponent<Rigidbody2D>();
             health = GetComponent<Health>();
-            colliders = GetComponents<Collider2D>();
+            colliders = GetComponentsInChildren<Collider2D>();
+            hurtboxes = System.Array.FindAll(colliders, c => c.gameObject != gameObject);
             if (visual) visualBase = visual.localPosition;
             if (shadow) shadowBase = shadow.localScale;
             if (marker)
@@ -142,6 +146,7 @@ namespace Ghastly
                 float u = Mathf.Clamp01(t / airTime);
                 body.MovePosition(Vector2.Lerp(start, landing, u));
                 float lift = 4f * u * (1f - u) * height;
+                foreach (var c in hurtboxes) c.enabled = lift < hittableBelow;
                 if (visual) visual.localPosition = visualBase + Vector3.up * lift;
                 if (shadow) shadow.localScale = shadowBase * Mathf.Lerp(1f, 0.6f, lift / Mathf.Max(0.01f, height));
                 PlaceMarker(landing, 1f, 0.5f);

@@ -1,5 +1,74 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4187615365212687252
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2912018093611485187}
+  - component: {fileID: 4673255774135740985}
+  m_Layer: 8
+  m_Name: Hurtbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2912018093611485187
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4187615365212687252}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8861782270366176201}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!70 &4673255774135740985
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4187615365212687252}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.17499998}
+  m_Size: {x: 1.7161517, y: 1.55}
+  m_Direction: 1
 --- !u!1 &6811419408618653866
 GameObject:
   m_ObjectHideFlags: 0
@@ -254,6 +323,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2075975003983658539, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 911780168368021613}
+    - targetCorrespondingSourceObject: {fileID: 2075975003983658539, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2912018093611485187}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5773257756132877261, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
       insertIndex: -1
@@ -279,10 +351,12 @@ MonoBehaviour:
   minRange: 2.5
   maxRange: 6.5
   cooldown: 4
+  firstLeapDelay: 0.6
   windup: 0.55
   airTime: 0.5
   recovery: 0.6
   height: 1.6
+  hittableBelow: 0.8
   visual: {fileID: 8545420913138217594}
   shadow: {fileID: 8700298667136884102}
   slamRadius: 1.1

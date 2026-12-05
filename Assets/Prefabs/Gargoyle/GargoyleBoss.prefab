@@ -112,6 +112,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: GargoyleBoss
       objectReference: {fileID: 0}
+    - target: {fileID: 4673255774135740985, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+      propertyPath: m_Size.x
+      value: 2.5742276
+      objectReference: {fileID: 0}
+    - target: {fileID: 4673255774135740985, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+      propertyPath: m_Size.y
+      value: 2.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 4673255774135740985, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.425
+      objectReference: {fileID: 0}
     - target: {fileID: 5744376410926827553, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
       propertyPath: cooldown
       value: 0.7
