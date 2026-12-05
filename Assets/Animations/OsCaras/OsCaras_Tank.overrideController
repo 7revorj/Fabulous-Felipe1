@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: OsCaras_Tank
+  m_Controller: {fileID: 9100000, guid: 84a06d5c210d74c479fc4ed40eac25b8, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: d35ccd98f2af94f44ad9b16d1220932d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d3d64e21839794d6da7267a92038bb89, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: d60d36a3ed1c146fba1125881c1ec099, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4bf993399fb614aa9b3ce7641e0197c1, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: e9dac71d35b334e4f9aa65fdf8aa4880, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1126b2e5f932f49cea30f8ff3bf0edaf, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: bb19e6df05c5d4e1886745b407dddd43, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 620c7307ab35844c291e566e88c71817, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 5892c0d28ac8d48469125e8605f7cb51, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b766d8648633b4dd89046689442050e2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a9ed399d020ec4d0ab186c448911b510, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 3bd055401f4dc4debb887f0708ace4ec, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: ad70c5382785d4d1381642fcc5b57874, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 11918b37a44694f90a17b91de7e581f6, type: 2}

@@ -1,0 +1,970 @@
+fileFormatVersion: 2
+guid: 9e74542e4204945c99eb26f9ea077584
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6237050012378608744
+    second: TitleParts_0
+  - first:
+      213: -4699115153399238122
+    second: TitleParts_1
+  - first:
+      213: 5793240612340406199
+    second: TitleParts_2
+  - first:
+      213: 8661169308849755874
+    second: TitleParts_3
+  - first:
+      213: -6201639559233355300
+    second: TitleParts_4
+  - first:
+      213: -6822754452523957939
+    second: TitleParts_5
+  - first:
+      213: -4958546340203814889
+    second: TitleParts_6
+  - first:
+      213: -7804080547177412433
+    second: TitleParts_7
+  - first:
+      213: -2240870443039564997
+    second: TitleParts_8
+  - first:
+      213: -2997774669445983378
+    second: TitleParts_9
+  - first:
+      213: -6895529537175353543
+    second: TitleParts_10
+  - first:
+      213: 9078734271434417140
+    second: TitleParts_11
+  - first:
+      213: 2951387232807751459
+    second: TitleParts_12
+  - first:
+      213: 5732512258641692295
+    second: TitleParts_13
+  - first:
+      213: -8900071102189019256
+    second: TitleParts_14
+  - first:
+      213: -1464914753849168777
+    second: TitleParts_15
+  - first:
+      213: 1990111751916838430
+    second: TitleParts_16
+  - first:
+      213: 5875060312607163042
+    second: TitleParts_17
+  - first:
+      213: 2102236932789737976
+    second: TitleParts_18
+  - first:
+      213: -8358324214860334647
+    second: TitleParts_19
+  - first:
+      213: -913930719779864032
+    second: TitleParts_20
+  - first:
+      213: 2797734021077597776
+    second: TitleParts_21
+  - first:
+      213: 6113891023192196725
+    second: TitleParts_22
+  - first:
+      213: -2024581419884582546
+    second: TitleParts_23
+  - first:
+      213: 3273624896375116640
+    second: TitleParts_24
+  - first:
+      213: -3803670950790413337
+    second: TitleParts_25
+  - first:
+      213: 8494109100716781249
+    second: TitleParts_26
+  - first:
+      213: -8155761138403233377
+    second: TitleParts_27
+  - first:
+      213: 4835128861731593103
+    second: TitleParts_28
+  - first:
+      213: -2446677472149277198
+    second: TitleParts_29
+  - first:
+      213: -1664523251702901608
+    second: TitleParts_30
+  - first:
+      213: -1275167055794515971
+    second: TitleParts_31
+  - first:
+      213: -1542044125318115456
+    second: TitleParts_32
+  - first:
+      213: 1573839918885856916
+    second: TitleParts_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Fab_0_F
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 57
+        height: 90
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55ea73a1a5e9140339bb2584b7b19462
+      internalID: 648280855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_1_A
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 0
+        width: 59
+        height: 81
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cd03ee482b2c432589136cba5c89b8a
+      internalID: 1048591183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_2_B
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 0
+        width: 53
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d78a207a04048476cb9670e1fe8ed95d
+      internalID: -14485046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_3_U
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 0
+        width: 56
+        height: 79
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc0b9459cba634e348f352e1d53c411a
+      internalID: 1390604438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_4_L
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 0
+        width: 50
+        height: 77
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40322a3e4aab04b73a3fb8b0b58e7dbb
+      internalID: 1642845580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_5_O
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 0
+        width: 52
+        height: 77
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ad01fee4d8af4feaacbb549d9c29bd0
+      internalID: -1979274558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_6_U
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 0
+        width: 54
+        height: 79
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8192d79825424598befbdb6638208a6
+      internalID: 931549789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_7_S
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 0
+        width: 51
+        height: 78
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fa54c08180fa40b4ad425060e065396
+      internalID: -767654773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_0_F
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 84
+        height: 137
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e555598c2cec49178dc91b590b089af
+      internalID: -2093945218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_1_E
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 0
+        width: 81
+        height: 124
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f117a1ed03fd748a381480a010d35cde
+      internalID: -866024971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_2_L
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 0
+        width: 64
+        height: 114
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c43ce78bbcba4559a642b2d7ae78ab9
+      internalID: 106277816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_3_I
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 0
+        width: 45
+        height: 111
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18c4b144454b4467d9b93ea996e2bb7c
+      internalID: -947513647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_4_P
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 0
+        width: 78
+        height: 115
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16b72576a9b0543d3b16639b7ca6fd06
+      internalID: 537041823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_5_E
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 0
+        width: 84
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1ee14083d4974fd8b26f40f0dd8ff44
+      internalID: 9914882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Swoosh
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 137
+        width: 276
+        height: 81
+      alignment: 9
+      pivot: {x: 0.007246377, y: 0.13576874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 634f01a46808d4ec7bb14160031da21f
+      internalID: -18886893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crown
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 137
+        width: 81
+        height: 62
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1a48b8dada0a4296905c81536a1d4e7
+      internalID: -1438400376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_0_F_White
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 137
+        width: 57
+        height: 90
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33868e6608e2d456b99352c14f40b18f
+      internalID: 1011321348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_1_A_White
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 137
+        width: 59
+        height: 81
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 902dbc7810c7e4bda902dd2fd831ec0b
+      internalID: 1087720811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_2_B_White
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 137
+        width: 53
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d822930d95fe48c888a13f26d62056c
+      internalID: 1200474545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_3_U_White
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 137
+        width: 56
+        height: 79
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50580c0ed13e64d6dbd85417bd365180
+      internalID: 1468839430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_4_L_White
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 137
+        width: 50
+        height: 77
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44eb2bd0d1bb74fe3993ab81cf402970
+      internalID: -25371790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_5_O_White
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 137
+        width: 52
+        height: 77
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f30635203034494ea844102f8df1d02
+      internalID: 731482526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_6_U_White
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 137
+        width: 54
+        height: 79
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6387b0b639ff44a9e9262bcdcb6961b8
+      internalID: 268641111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fab_7_S_White
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 137
+        width: 51
+        height: 78
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef0909674f7584ac68dd65a4698eb312
+      internalID: 1093151722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_0_F_White
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 137
+        width: 84
+        height: 137
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10c65af7c388741769d8dde2b949738f
+      internalID: 589379316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_1_E_White
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 137
+        width: 81
+        height: 124
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45661ffc8dd4a49c18436dc0347a92d5
+      internalID: 2065541194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_2_L_White
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 137
+        width: 64
+        height: 114
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 036997d2696ec47999d1f5b5f6c40266
+      internalID: 933919780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_3_I_White
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 274
+        width: 45
+        height: 111
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 013d0a2a2805a4beea2a91ce3944f918
+      internalID: -114001881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_4_P_White
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 274
+        width: 78
+        height: 115
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 276c2538f17e74f10a5edceaced2f081
+      internalID: 2010528337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fel_5_E_White
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 274
+        width: 84
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 807cdb62e8f1d4d1aa01549a05c303d9
+      internalID: 2082078308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Swoosh_White
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 274
+        width: 276
+        height: 81
+      alignment: 9
+      pivot: {x: 0.007246377, y: 0.13576874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59ebe046fbbf44601ae6766ffe461260
+      internalID: -1001505436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Crown_White
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 274
+        width: 81
+        height: 62
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e18192c0c50f4f3f8ed4cdb629d3b49
+      internalID: -1668098084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 81503d440e16246bca5f8985b52281f1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Crown: -1438400376
+      Crown_White: -1668098084
+      Fab_0_F: 648280855
+      Fab_0_F_White: 1011321348
+      Fab_1_A: 1048591183
+      Fab_1_A_White: 1087720811
+      Fab_2_B: -14485046
+      Fab_2_B_White: 1200474545
+      Fab_3_U: 1390604438
+      Fab_3_U_White: 1468839430
+      Fab_4_L: 1642845580
+      Fab_4_L_White: -25371790
+      Fab_5_O: -1979274558
+      Fab_5_O_White: 731482526
+      Fab_6_U: 931549789
+      Fab_6_U_White: 268641111
+      Fab_7_S: -767654773
+      Fab_7_S_White: 1093151722
+      Fel_0_F: -2093945218
+      Fel_0_F_White: 589379316
+      Fel_1_E: -866024971
+      Fel_1_E_White: 2065541194
+      Fel_2_L: 106277816
+      Fel_2_L_White: 933919780
+      Fel_3_I: -947513647
+      Fel_3_I_White: -114001881
+      Fel_4_P: 537041823
+      Fel_4_P_White: 2010528337
+      Fel_5_E: 9914882
+      Fel_5_E_White: 2082078308
+      Swoosh: -18886893
+      Swoosh_White: -1001505436
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
