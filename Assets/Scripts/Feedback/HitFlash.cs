@@ -13,6 +13,13 @@ namespace Ghastly
         Health health;
         Color baseColor;
 
+        /// <summary>The colour the sprite returns to after a flash (e.g. an enraged tint).</summary>
+        public Color BaseColor
+        {
+            get => baseColor;
+            set { baseColor = value; var c = value; c.a = target.color.a; target.color = c; }
+        }
+
         void Awake()
         {
             health = GetComponent<Health>();
@@ -32,7 +39,7 @@ namespace Ghastly
         {
             if (health.IsDead) return;
             // Blink while invulnerable (e.g. during a dash).
-            bool hidden = health.IsInvulnerable && Mathf.Repeat(Time.time * 20f, 1f) > 0.5f;
+            bool hidden = health.IsInvulnerable && !health.Immune && Mathf.Repeat(Time.time * 20f, 1f) > 0.5f;
             var c = target.color;
             c.a = hidden ? 0.35f : 1f;
             target.color = c;

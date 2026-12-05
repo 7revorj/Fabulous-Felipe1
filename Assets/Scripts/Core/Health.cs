@@ -29,7 +29,9 @@ namespace Ghastly
         public Team Team => team;
         public bool IsDead => Current <= 0;
         public bool HasSuperArmor => superArmor;
-        public bool IsInvulnerable => Time.time < invulnerableUntil;
+        public bool IsInvulnerable => Immune || Time.time < invulnerableUntil;
+        /// <summary>Can't be hurt, without the invulnerability blink (e.g. a boss mid phase-change).</summary>
+        public bool Immune { get; set; }
         public float Normalized => maxHealth > 0 ? (float)Current / maxHealth : 0f;
 
         public event Action<DamageInfo> Damaged;

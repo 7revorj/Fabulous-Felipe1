@@ -10,7 +10,7 @@ namespace Ghastly
     [RequireComponent(typeof(TopDownMover), typeof(MeleeAttacker), typeof(Health))]
     public class EnemyBrain : MonoBehaviour
     {
-        enum State { Idle, Chase, Windup, Attacking, Leaping, Cooldown }
+        enum State { Idle, Chase, Windup, Attacking, Leaping, Breathing, Cooldown }
 
         [SerializeField] float aggroRange = 12f;
         [Tooltip("Start the attack when the target is this close (horizontally, for lane attackers).")]
@@ -40,9 +40,18 @@ namespace Ghastly
 
         public static int Alive { get; private set; }
 
+        /// <summary>Hold still and do nothing (e.g. during a boss phase change). Resumes from a short cooldown.</summary>
+        public bool Paused
+        {
+            get => paused;
+            set { if (paused && !value) EnterState(State.Cooldown, cooldown * 0.5f); paused = value; }
+        }
+        bool paused;
+
         TopDownMover mover;
         MeleeAttacker attacker;
         LeapAttack leap;   // optional jump attack, used from mid range
+        FireBreath breath; // optional fire breath (the enraged gargoyle), used down the lane
         Health health;
         Health target;
         State state;
@@ -56,6 +65,7 @@ namespace Ghastly
             health = GetComponent<Health>();
             health.Died += OnDied;
             leap = GetComponent<LeapAttack>();
+            breath = GetComponent<FireBreath>();
             health.Damaged += _ =>
             {
                 if (health.HasSuperArmor) return;
@@ -68,6 +78,12 @@ namespace Ghastly
                 leap.LeapStarted += () => SetTelegraph(true);
                 leap.TookOff += () => SetTelegraph(false);
                 leap.LeapEnded += () => SetTelegraph(false);
+            }
+            if (breath)
+            {
+                breath.Started += () => SetTelegraph(true);
+                breath.Fired += () => SetTelegraph(false);
+                breath.Ended += () => SetTelegraph(false);
             }
             if (telegraph) baseColor = telegraph.color;
 
@@ -101,6 +117,7 @@ namespace Ghastly
         {
             if (health.IsDead) return;
             if (target == null || target.IsDead) { mover.Stop(); return; }
+            if (paused) { mover.Stop(); return; }
 
             Vector2 toTarget = target.transform.position - transform.position;
             float dist = toTarget.magnitude;
@@ -109,6 +126,11 @@ namespace Ghastly
             if (state == State.Leaping)
             {
                 if (!leap.IsBusy) EnterState(State.Cooldown, cooldown * 0.5f);
+                return;
+            }
+            if (state == State.Breathing)
+            {
+                if (!breath.IsBusy) EnterState(State.Cooldown, cooldown * 0.5f);
                 return;
             }
             if (mover.IsStunned) { mover.Stop(); return; }
@@ -121,6 +143,12 @@ namespace Ghastly
                     break;
 
                 case State.Chase:
+                    if (breath && breath.CanBreathe(toTarget))
+                    {
+                        breath.Begin(target.transform);
+                        EnterState(State.Breathing);
+                        break;
+                    }
                     if (leap && leap.CanLeap(dist))
                     {
                         leap.Begin(target.transform);
@@ -213,6 +241,7 @@ namespace Ghastly
         {
             mover.Stop();
             attacker.Cancel();
+            if (breath) breath.Cancel();
             foreach (var c in GetComponentsInChildren<Collider2D>()) c.enabled = false;
             Destroy(gameObject, corpseTime);
             enabled = false;

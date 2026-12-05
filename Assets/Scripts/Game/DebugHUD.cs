@@ -32,10 +32,13 @@ namespace Ghastly
                 float w = Mathf.Min(720f, Screen.width - 80f), x = (Screen.width - w) * 0.5f, y = Screen.height - 86f;
                 GUI.color = new Color(0, 0, 0, 0.7f);
                 GUI.DrawTexture(new Rect(x - 3, y - 3, w + 6, 24), Texture2D.whiteTexture);
-                GUI.color = new Color(0.85f, 0.12f, 0.1f);
+                bool enraged = boss.TryGetComponent(out GargoyleEnrage rage) && rage.Enraged;
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+                GUI.color = enraged ? Color.Lerp(new Color(0.95f, 0.3f, 0.05f), new Color(1f, 0.65f, 0.15f), pulse) : new Color(0.85f, 0.12f, 0.1f);
                 GUI.DrawTexture(new Rect(x, y, w * boss.Normalized, 18), Texture2D.whiteTexture);
+                GUI.color = enraged ? new Color(1f, 0.7f, 0.35f) : Color.white;
+                GUI.Label(new Rect(x, y - 28, w, 26), enraged ? "DEMON GARGOYLE  -  ENRAGED" : "DEMON GARGOYLE", label);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x, y - 28, w, 26), "DEMON GARGOYLE", label);
             }
 
             if (p.IsDead)

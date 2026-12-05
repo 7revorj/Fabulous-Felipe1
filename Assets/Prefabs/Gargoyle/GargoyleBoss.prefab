@@ -199,5 +199,79 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3903076161241959983, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7821938085047175891}
+    - targetCorrespondingSourceObject: {fileID: 3903076161241959983, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2150881450816285033}
   m_SourcePrefab: {fileID: 100100000, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+--- !u!4 &4382032646607577894 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8545420913138217594, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+  m_PrefabInstance: {fileID: 5352374718902669660}
+  m_PrefabAsset: {fileID: 0}
+--- !u!212 &5578445709066534651 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 517327521898819495, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+  m_PrefabInstance: {fileID: 5352374718902669660}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8966094443021524851 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3903076161241959983, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
+  m_PrefabInstance: {fileID: 5352374718902669660}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7821938085047175891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8966094443021524851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a20e076e62a3346f78fc1a4d890385c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ghastly.FireBreath
+  unlocked: 0
+  minRange: 1.4
+  maxRange: 5
+  laneTolerance: 1.2
+  cooldown: 5.5
+  firstDelay: 1.2
+  windup: 0.75
+  duration: 1.6
+  recovery: 0.75
+  mouthOffset: {x: 1.22, y: 0.92}
+  length: 4.4
+  spread: 0.95
+  maxAim: 22
+  aimSpeed: 30
+  tickDamage: 4
+  tickInterval: 0.22
+  knockback: 3.5
+  hitStun: 0.12
+  unlit: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  visual: {fileID: 4382032646607577894}
+--- !u!114 &2150881450816285033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8966094443021524851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57dd78173c73c4b3b9595961ddb50cd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ghastly.GargoyleEnrage
+  threshold: 0.5
+  body: {fileID: 5578445709066534651}
+  visual: {fileID: 4382032646607577894}
+  unlit: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  enragedTint: {r: 1, g: 0.74, b: 0.62, a: 1}
+  glowColor: {r: 1, g: 0.32, b: 0.06, a: 1}
+  roarTime: 2.6
+  shoveRadius: 4
+  shoveSpeed: 12
