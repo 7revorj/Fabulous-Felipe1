@@ -149,14 +149,17 @@ public static class FelipeLegs
     }
 
     // ---------- gait ----------
-    struct Gait { public float stance, stride, lift, kick, hop; public bool run, skip; }
+    struct Gait { public float stance, stride, lift, kick, hop, lean; public bool run, skip, heely; }
     // Skips: step, hop on the same foot (body airborne), the free knee lifting up in front. Bouncy, legs nearly straight.
-    static readonly Gait WalkG = new() { skip = true, stride = 46f, lift = 24f, hop = 7f };
-    static readonly Gait RunG = new() { skip = true, stride = 56f, lift = 30f, hop = 10f, run = true };
+    static readonly Gait WalkG = new() { heely = true, stride = 30f, lift = 22f };   // Heelys: glide on the heel wheels, toes up
+    static readonly Gait RunG = new() { heely = true, stride = 40f, lift = 26f, run = true };
+    // Skip (unused; kept for reference).
+    static readonly Gait SkipWalk = new() { skip = true, stride = 46f, lift = 24f, hop = 7f };
 
     // Body height offset (px, + = down): dips as each foot takes the weight, rises on the passing step / in flight.
     static float Bob(Gait g, float p)
     {
+        if (g.heely) return 0f;   // smooth glide
         if (g.skip)
         {
             // Each half cycle: land (low), then the hop lifts him (up = negative).
@@ -167,7 +170,7 @@ public static class FelipeLegs
     }
     // Arm swing away from the drawn pose (deg). At phase 0 the art already has the near arm back and far arm forward,
     // matching the near leg forward; half a cycle later the arms have swapped.
-    static float ArmSwing(Gait g, float p) => g.skip ? 0f : (g.run ? 24f : 14f) * (1f - Mathf.Cos(2f * Mathf.PI * p));
+    static float ArmSwing(Gait g, float p) => g.skip || g.heely ? 0f : (g.run ? 24f : 14f) * (1f - Mathf.Cos(2f * Mathf.PI * p));
 
     static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
 
@@ -378,10 +381,11 @@ public static class FelipeLegs
     // One leg: shoe, then the pants over the shoe's top.
     static void DrawLegPair(Img o, Gait g, float ph, Vector2 h, float shade, int seed)
     {
-        var (dx, up, pitch, planted) = Foot(g, ph);
+        var (dx, up, pitch, planted) = g.heely ? HeelyFoot(g, ph, seed == 1) : Foot(g, ph);
         float ax = h.x + dx, ay = Ground - (shoe.h - shoeAnchor.y) - up;
         int low = StampShoe(o, ax, ay, pitch, shade, false);   // keep a rolled, planted shoe out of the street
         if (low > Ground) ay -= low - Ground;
+        if (g.heely) ay -= WheelR;   // ride on the wheel, not the sole
         // Out of reach (the body has hopped up): the foot comes off the ground rather than the leg stretching.
         var reach = new Vector2(ax, ay - 1f) - h;
         if (reach.magnitude > L1 + L2 - 0.5f) { reach = reach.normalized * (L1 + L2 - 0.5f); ax = h.x + reach.x; ay = h.y + reach.y + 1f; }
@@ -389,6 +393,36 @@ public static class FelipeLegs
         var knee = Knee(h, ankle, L1, L2);
         StampShoe(o, ax, ay, pitch, shade, true);
         DrawLeg(o, h, knee, ankle, shade, seed);
+        if (g.heely) DrawWheel(o, ax, ay, pitch, shade, ph);
+    }
+
+    // Heelys stance: one foot ahead, toes tipped up so he rolls on the heel wheels; a slight sway as he balances.
+    static (float dx, float up, float pitch, bool planted) HeelyFoot(Gait g, float ph, bool front)
+    {
+        float half = g.stride * 0.5f, sway = Mathf.Sin(2f * Mathf.PI * ph);
+        return front ? (half + 1.5f * sway, 0f, -g.lift, true) : (-half + 1.5f * sway, 0f, -g.lift * 0.6f, true);
+    }
+
+    const float WheelR = 4.5f;
+
+    // The skate wheel in the heel: outline, grey tyre, light hub, and a spoke that turns frame to frame.
+    static void DrawWheel(Img o, float ax, float ay, float pitch, float shade, float ph)
+    {
+        float a = -pitch * Mathf.Deg2Rad, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+        // heel bottom in shoe space (relative to the ankle anchor), rotated like StampShoe
+        float u = 6f - shoeAnchor.x, v = shoe.h - 1f - shoeAnchor.y;
+        float hx = Mathf.Round(ax) + ca * u - sa * v, hy = Mathf.Round(ay) + sa * u + ca * v;
+        var c = new Vector2(hx + 2f, hy + WheelR - 0.5f);
+        float spin = -ph * 4f * Mathf.PI;
+        var tyre = Scale(new Color32(120, 118, 135, 255), shade); var hub = Scale(new Color32(215, 215, 225, 255), shade);
+        for (int y = (int)(c.y - 6); y <= c.y + 6; y++) for (int x = (int)(c.x - 6); x <= c.x + 6; x++)
+        {
+            var p = new Vector2(x + 0.5f, y + 0.5f) - c; float d = p.magnitude;
+            if (d > WheelR + 1f) continue;
+            Color32 col = d > WheelR ? Outline : d < 1.3f ? hub : tyre;
+            if (d <= WheelR && d >= 1.3f && Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(p.y, p.x) * Mathf.Rad2Deg, spin * Mathf.Rad2Deg)) < 30f) col = Outline;
+            o.Set(x, y, col);
+        }
     }
 
     // Draws a piece over dst, rotated by deg (+ = clockwise on screen) about pivot, moved down by dy.
