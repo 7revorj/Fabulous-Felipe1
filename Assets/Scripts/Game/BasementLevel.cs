@@ -27,6 +27,9 @@ namespace Ghastly
         public string bossSubtitle;
         [Tooltip("What he says into the mic as the music cuts out.")]
         public string bossLine;
+        [Tooltip("Optional second line, said bossLineDelay seconds later: the punchline, with his name card.")]
+        public string bossLine2;
+        public float bossLineDelay = 1.8f;
         [Tooltip("Seconds from the music cutting out to him starting to fight.")]
         public float bossIntro = 3f;
     }
@@ -351,7 +354,14 @@ namespace Ghastly
             if (cameraFollow) cameraFollow.Shake(0.1f, 0.3f);
             yield return new WaitForSeconds(0.6f);
 
-            dj.Say(e.bossLine, 2.2f);
+            // "It seems nobody told you..." ... then the punchline lands with the arms-up pose and his name card.
+            if (!string.IsNullOrEmpty(e.bossLine2))
+            {
+                dj.Say(e.bossLine, e.bossLineDelay + 0.1f);
+                yield return new WaitForSeconds(e.bossLineDelay);
+                dj.Say(e.bossLine2, 2.4f);
+            }
+            else dj.Say(e.bossLine, 2.2f);
             dj.ShowOff(e.bossIntro);
             ShowTitle(bossName, e.bossSubtitle, boss: true);
             Sfx.Play("stinger", 0.55f, 1f, 0f);

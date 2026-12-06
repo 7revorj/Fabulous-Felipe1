@@ -599,7 +599,8 @@ public static class BasementStage
             e.FindPropertyRelative("boss").objectReferenceValue = bossRoom ? djBoss : null;
             e.FindPropertyRelative("bossTitle").stringValue = bossRoom ? "DJ BLACKOUT" : "";
             e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Resident DJ of Club Subterra" : "";
-            e.FindPropertyRelative("bossLine").stringValue = bossRoom ? "WHO'S KILLING MY DANCE FLOOR?!" : "";
+            e.FindPropertyRelative("bossLine").stringValue = bossRoom ? "It seems nobody told you..." : "";
+            e.FindPropertyRelative("bossLine2").stringValue = bossRoom ? "It's a PRIVATE PARTY!!" : "";
         }
         lso.ApplyModifiedPropertiesWithoutUndo();
 
