@@ -7,10 +7,15 @@ namespace Ghastly
 {
     /// <summary>
     /// The Basement's atmosphere, all generated at runtime: parallax fog layers (a few large camera-following quads
-    /// running Ghastly/ClubFog), pink/cyan moving-head beams that swing and re-aim on bar boundaries (drawn as
+    /// running Ghastly/ClubFog), cyan moving-head beams that swing and re-aim on bar boundaries (drawn as
     /// volumetric cones inside the fog, with a Light2D pool and glossy glints where each meets the floor), a
-    /// beat-locked strobe (hard-limited to 3 flashes a second), an occasional laser fan and mirror-ball sparkles.
+    /// beat-locked strobe, an occasional laser fan and mirror-ball sparkles. No pink or purple light anywhere.
     /// Enemies are turned into silhouettes (ClubSilhouette) as they appear. One per scene.
+    ///
+    /// The strobe only ever lights the subjects in the room (Felipe, enemies, the DJ, the crowd): silhouettes flare
+    /// their outline, everyone else gets a ClubStrobeSubject overlay. The screen, the floor, the fog and the global
+    /// light never flash. Photosensitivity: about one flash a second on beats 1 and 3, eased in and out over ~0.3 s
+    /// rather than popped, and hard-limited to 2 in any second (well under WCAG 2.3.1's 3).
     /// </summary>
     [DisallowMultipleComponent]
     public class ClubAtmosphere : MonoBehaviour
@@ -20,7 +25,7 @@ namespace Ghastly
         /// <summary>The atmosphere in the current scene, if any.</summary>
         public static ClubAtmosphere Instance { get; private set; }
         /// <summary>Hard safety limit (WCAG 2.3.1): never more than this many flashes in any one second.</summary>
-        public const int MaxFlashesPerSecond = 3;
+        public const int MaxFlashesPerSecond = 2;
 
         [Header("Level")]
         [SerializeField] Rect level = new(0f, -6f, 64f, 12f);
@@ -30,9 +35,8 @@ namespace Ghastly
         [Header("Beams")]
         [SerializeField] List<Vector2> fixtures = new()
         {
-            new(18, 5.4f), new(22, 5.4f), new(26, 5.4f), new(30, 5.4f), new(34, 5.4f), new(38, 5.4f), new(42, 5.4f),
+            new(18, 5.4f), new(26, 5.4f), new(34, 5.4f), new(42, 5.4f),
         };
-        [SerializeField] Color pink = new(1f, 0.16f, 0.62f);
         [SerializeField] Color cyan = new(0.12f, 0.82f, 1f);
         [SerializeField, Range(0f, 2f)] float beamIntensity = 1f;
         [Tooltip("Cone radius where it meets the floor, as a fraction of the beam's length.")]
@@ -42,7 +46,7 @@ namespace Ghastly
         [SerializeField] float floorLightRadius = 2.6f;
 
         [Header("Fog")]
-        [SerializeField] Color hazePink = new(0.78f, 0.2f, 0.52f);
+        [SerializeField] Color hazeBlue = new(0.14f, 0.26f, 0.6f);
         [SerializeField] Color hazeTeal = new(0.1f, 0.5f, 0.62f);
         [SerializeField, Range(0f, 2f)] float fogDensity = 1f;
         [Tooltip("How much the haze in front of characters thins out around the player.")]
@@ -53,6 +57,8 @@ namespace Ghastly
         [SerializeField] Vector2 laserOrigin = new(30f, 5.7f);
         [SerializeField] bool mirrorBall = true;
         [SerializeField] bool silhouetteEnemies = true;
+        [Tooltip("Let the strobe catch Felipe, the DJ and the crowd too (enemies catch it on their silhouette rim).")]
+        [SerializeField] bool strobeSubjects = true;
 
         [Header("Assets (assigned by default; runtime fallbacks use Shader.Find)")]
         [SerializeField] Shader fogShader;
@@ -69,12 +75,13 @@ namespace Ghastly
         public IReadOnlyList<Vector2> Fixtures => fixtures;
 
         const int MaxBeams = 12;
-        const float FlashDecay = 0.08f;
-        const float MinFlashGap = 1f / MaxFlashesPerSecond + 0.01f;
+        const float FlashRise = 0.06f, FlashFall = 0.26f;   // eased in and out: a pulse, not a pop
+        const float FlashPeak = 0.8f;
+        const float MinFlashGap = 0.45f;                    // just under a beat at 124 BPM (0.484 s)
 
         struct Layer { public MeshRenderer r; public Material m; public float yMin, yMax; }
         readonly List<Layer> layers = new();
-        MeshRenderer flashQuad; Material flashMat;
+        Material flashMat;
         Mesh quad;
         Camera cam;
 
@@ -101,7 +108,7 @@ namespace Ghastly
             LaserColId = Shader.PropertyToID("_ClubLaserCol"), ClearId = Shader.PropertyToID("_Clear"),
             DarkId = Shader.PropertyToID("_ClubDark");
 
-        static readonly Color StrobeColor = new(0.94f, 0.91f, 1f);   // white with a lavender cast, never red
+        static readonly Color StrobeColor = new(0.95f, 0.97f, 1f);   // plain cool white, never red
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Instance = null; noise = null; }
@@ -128,6 +135,7 @@ namespace Ghastly
             if (!fogShader) fogShader = Shader.Find("Ghastly/ClubFog");
             if (!flashShader) flashShader = Shader.Find("Ghastly/ClubFlash");
             if (silhouetteMaterial) ClubSilhouette.Material = silhouetteMaterial;
+            if (flashShader) ClubStrobeSubject.Material = flashMat = new Material(flashShader) { name = "ClubFlash (runtime)" };
 
             quad = new Mesh { name = "ClubQuad" };
             quad.SetVertices(new[] { new Vector3(0, 0), new Vector3(1, 0), new Vector3(0, 1), new Vector3(1, 1) });
@@ -161,13 +169,6 @@ namespace Ghastly
             AddLayer("Haze Front", 2400, new(b - 3, b + 3.6f, 0f, 2.6f), 0f, 0.2f, new(0.05f, 0.08f, 0.05f, 0.01f), -0.3f,
                 new(0.35f, 0.95f), new(0.25f, 0f, 0f, 0f), 0f, 1f);
 
-            var go = new GameObject("Strobe");
-            go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = quad;
-            flashQuad = go.AddComponent<MeshRenderer>();
-            flashMat = new Material(flashShader) { name = "ClubFlash (runtime)" };
-            Setup(flashQuad, flashMat, 2950);
-            flashQuad.enabled = false;
         }
 
         void AddLayer(string name, int order, Vector4 band, float low, float alpha, Vector4 scale, float parallax,
@@ -269,8 +270,6 @@ namespace Ghastly
         float FloorMax => wallY - 0.4f;
         float FloorMid => (FloorMin + FloorMax) * 0.5f;
 
-        Color BeamColor(int i, int barNo) => ((i + (barNo / 8)) & 1) == 0 ? pink : cyan;   // swap sides every 8 bars
-
         /// <summary>Re-aim every beam for a new bar: one of several looks, cycling.</summary>
         void ChooseAims(int barNo)
         {
@@ -314,7 +313,7 @@ namespace Ghastly
                 Vector2 sway = new(Mathf.Sin(now * 0.9f + i * 1.7f) * 0.6f, Mathf.Sin(now * 0.63f + i * 2.3f) * 0.3f);
                 hit[i] = Vector2.Lerp(aimFrom[i], aimTo[i], move);
                 Vector2 h = hit[i] + sway;
-                Color c = BeamColor(i, b);
+                Color c = cyan;
                 float inten = beamIntensity * pulse * live;
                 segs[i] = new Vector4(fixtures[i].x, fixtures[i].y, h.x, h.y);
                 cols[i] = new Vector4(c.r, c.g, c.b, inten);
@@ -335,7 +334,7 @@ namespace Ghastly
         public Color BeamColorAt(Vector2 p)
         {
             Color sum = Color.black; float w = 0f;
-            if (hit == null) return Color.Lerp(hazePink, hazeTeal, 0.5f);
+            if (hit == null) return Color.Lerp(hazeBlue, hazeTeal, 0.5f);
             for (int i = 0; i < hit.Length; i++)
             {
                 Vector2 a = fixtures[i], ab = hit[i] - a;
@@ -344,7 +343,7 @@ namespace Ghastly
                 float k = cols[i].w / (1f + d2);
                 sum += new Color(cols[i].x, cols[i].y, cols[i].z) * k; w += k;
             }
-            return w > 0f ? sum / w : Color.Lerp(hazePink, hazeTeal, 0.5f);
+            return w > 0f ? sum / w : Color.Lerp(hazeBlue, hazeTeal, 0.5f);
         }
 
         // ---------------------------------------------------------------- strobe
@@ -358,7 +357,7 @@ namespace Ghastly
                 globalLight = new GameObject("Club Global Light").AddComponent<Light2D>();
                 globalLight.transform.SetParent(transform, false);
                 globalLight.lightType = Light2D.LightType.Global;
-                globalLight.color = new Color(0.6f, 0.52f, 0.85f);
+                globalLight.color = new Color(0.58f, 0.66f, 0.86f);
                 globalLight.intensity = 0.4f;
                 ownGlobal = true;
             }
@@ -368,10 +367,9 @@ namespace Ghastly
         void OnBeat(int beat)
         {
             if (!enabled || Calm || StrobeIntensity <= 0f) return;
-            int inBar = ((beat % 4) + 4) % 4, barNo = Mathf.FloorToInt(beat / 4f);
-            // Off-beats 1 and 3 normally; every beat of each 4th bar (2.07/s at 124 BPM, under the limit anyway).
-            bool want = inBar == 0 || inBar == 2 || (barNo & 3) == 3;
-            if (want) TryFlash();
+            int inBar = ((beat % 4) + 4) % 4;
+            // Beats 1 and 3 only: about one flash a second at 124 BPM.
+            if (inBar == 0 || inBar == 2) TryFlash();
         }
 
         /// <summary>Fire a strobe flash now, unless the safety limiter forbids it. Returns whether it flashed.</summary>
@@ -387,12 +385,12 @@ namespace Ghastly
 
         void UpdateStrobe()
         {
+            // Only the subjects take this (their shaders read _ClubStrobe); the global light just follows Calm.
             float t = Time.realtimeSinceStartup - flashAt;
-            float k = t < FlashDecay ? 1f - t / FlashDecay : 0f;
-            StrobeLevel = k * k * Mathf.Clamp01(StrobeIntensity) * (1f - calm01);
-            flashQuad.enabled = StrobeLevel > 0.002f;
-            if (flashQuad.enabled) flashMat.SetColor("_Color", new Color(StrobeColor.r, StrobeColor.g, StrobeColor.b, StrobeLevel * 0.4f));
-            if (globalLight) globalLight.intensity = globalBase * Mathf.Lerp(1f, 0.7f, calm01) + StrobeLevel * 1.4f;
+            float k = t < FlashRise ? Mathf.SmoothStep(0f, 1f, t / FlashRise)
+                    : t < FlashRise + FlashFall ? Mathf.SmoothStep(1f, 0f, (t - FlashRise) / FlashFall) : 0f;
+            StrobeLevel = k * FlashPeak * Mathf.Clamp01(StrobeIntensity) * (1f - calm01);
+            if (globalLight) globalLight.intensity = globalBase * Mathf.Lerp(1f, 0.7f, calm01);
             Shader.SetGlobalFloat(StrobeId, StrobeLevel);
             Shader.SetGlobalColor(StrobeColId, StrobeColor);
         }
@@ -407,7 +405,7 @@ namespace Ghastly
             Shader.SetGlobalFloat(TimeId, now);
             Shader.SetGlobalFloat(BarPhaseId, ClubBeat.BarPhase);
             Shader.SetGlobalFloat(LiveId, Mathf.Lerp(1f, 0.3f, calm01));
-            Shader.SetGlobalColor(WashAId, hazePink);
+            Shader.SetGlobalColor(WashAId, hazeBlue);
             Shader.SetGlobalColor(WashBId, hazeTeal);
             Shader.SetGlobalVector(DarkId, new Vector4(wallY + 1.2f, level.yMax + 1f, 0f, 0f));
 
@@ -416,7 +414,12 @@ namespace Ghastly
             UpdateLaser();
             PlaceLayers();
 
-            if (silhouetteEnemies && now >= nextScan) { nextScan = now + 0.25f; SilhouetteEnemies(); }
+            if (now >= nextScan)
+            {
+                nextScan = now + 0.25f;
+                if (silhouetteEnemies) SilhouetteEnemies();
+                if (strobeSubjects) StrobeSubjects();
+            }
         }
 
         void UpdateLaser()
@@ -428,7 +431,7 @@ namespace Ghastly
             float on = cyc < 2f ? Mathf.Sin(cyc / 2f * Mathf.PI) : 0f;
             on = Mathf.Clamp01(on * 2.2f) * Mathf.Lerp(1f, 0f, calm01);
             float angle = Mathf.Sin(cyc / 2f * Mathf.PI * 2f) * 0.55f;
-            Color c = (Mathf.FloorToInt(bars / 4f) & 1) == 0 ? cyan : pink;
+            Color c = cyan;
             Shader.SetGlobalVector(LaserId, new Vector4(laserOrigin.x, laserOrigin.y, angle, 0.085f));
             Shader.SetGlobalVector(LaserColId, new Vector4(c.r, c.g, c.b, on * 0.6f));
         }
@@ -468,8 +471,6 @@ namespace Ghastly
                 var cl = l.m.GetVector(ClearId);
                 l.m.SetVector(ClearId, new Vector4(clear.x, clear.y, player ? clear.z : 0f, cl.w));
             }
-            flashQuad.transform.position = new Vector3(x0, vy0, 0f);
-            flashQuad.transform.localScale = new Vector3(x1 - x0, vy1 - vy0, 1f);
         }
 
         void SilhouetteEnemies()
@@ -477,6 +478,16 @@ namespace Ghastly
             foreach (var h in FindObjectsByType<Health>(FindObjectsInactive.Exclude))
                 // The DJ is lit in his booth, in full colour: he's the show.
                 if (h.Team == Team.Enemy && !h.GetComponent<ClubSilhouette>() && !h.GetComponent<DJBoss>()) ClubSilhouette.Apply(h.gameObject);
+        }
+
+        void StrobeSubjects()
+        {
+            // Everyone with health (Felipe, enemies, the DJ) and the crowd. Silhouetted sprites are skipped by the
+            // overlay itself, since their own shader already takes the strobe.
+            foreach (var h in FindObjectsByType<Health>(FindObjectsInactive.Exclude))
+                if (!h.GetComponent<ClubStrobeSubject>()) ClubStrobeSubject.Apply(h.gameObject);
+            foreach (var d in FindObjectsByType<Dancer>(FindObjectsInactive.Exclude))
+                if (!d.GetComponent<ClubStrobeSubject>()) ClubStrobeSubject.Apply(d.gameObject);
         }
 
         void OnDestroy()
@@ -488,7 +499,7 @@ namespace Ghastly
 
         void OnDrawGizmosSelected()
         {
-            Gizmos.color = new Color(1f, 0.3f, 0.7f, 0.8f);
+            Gizmos.color = new Color(0.3f, 0.85f, 1f, 0.8f);
             Gizmos.DrawWireCube(level.center, level.size);
             Gizmos.DrawLine(new Vector3(level.xMin, wallY), new Vector3(level.xMax, wallY));
             foreach (var f in fixtures) Gizmos.DrawWireSphere(f, 0.2f);

@@ -4886,20 +4886,16 @@ MonoBehaviour:
   wallY: 1.4
   fixtures:
   - {x: 18, y: 5.4}
-  - {x: 22, y: 5.4}
   - {x: 26, y: 5.4}
-  - {x: 30, y: 5.4}
   - {x: 34, y: 5.4}
-  - {x: 38, y: 5.4}
   - {x: 42, y: 5.4}
-  pink: {r: 1, g: 0.16, b: 0.62, a: 1}
   cyan: {r: 0.12, g: 0.82, b: 1, a: 1}
   beamIntensity: 1
   beamSpread: 0.15
   floorLights: 1
   floorLightIntensity: 1.6
   floorLightRadius: 2.6
-  hazePink: {r: 0.78, g: 0.2, b: 0.52, a: 1}
+  hazeBlue: {r: 0.14, g: 0.26, b: 0.6, a: 1}
   hazeTeal: {r: 0.1, g: 0.5, b: 0.62, a: 1}
   fogDensity: 1
   playerClearing: 0.85
@@ -9468,7 +9464,7 @@ MonoBehaviour:
   m_SelectionSources:
     rid: 5301520855092166816
   m_FalloffIntensity: 0.5
-  m_Color: {r: 0.78, g: 0.6, b: 0.95, a: 1}
+  m_Color: {r: 0.58, g: 0.66, b: 0.86, a: 1}
   m_Intensity: 0.42
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0

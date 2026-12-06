@@ -7,10 +7,10 @@ float4 _ClubBeamSeg[CLUB_MAX_BEAMS];   // xy = fixture, zw = where the beam meet
 float4 _ClubBeamCol[CLUB_MAX_BEAMS];   // rgb = colour, a = intensity (already includes Calm)
 float  _ClubBeamCount;
 float  _ClubBeamSpread;                // cone radius at the floor, as a fraction of the beam's length
-float4 _ClubWashA;                     // hot pink haze
+float4 _ClubWashA;                     // deep blue haze
 float4 _ClubWashB;                     // teal haze
 float  _ClubStrobe;                    // 0..1, the current strobe pulse (already scaled by StrobeIntensity)
-float4 _ClubStrobeCol;                 // white / lavender
+float4 _ClubStrobeCol;                 // cool white
 float  _ClubLive;                      // 1 normally, lower while Calm
 float  _ClubTime;                      // seconds (unscaled)
 float  _ClubBarPhase;                  // 0..1 through the bar
@@ -22,7 +22,7 @@ float ClubHash(float2 p)
     return frac(p.x * p.y);
 }
 
-// The pink->teal colour wash at a world position: a slow wave across the room that drifts over time.
+// The blue->teal colour wash at a world position: a slow wave across the room that drifts over time.
 float3 ClubWash(float2 p)
 {
     float w = 0.5 + 0.5 * sin(p.x * 0.19 + p.y * 0.08 + _ClubTime * 0.11);

@@ -1,4 +1,4 @@
-// One layer of The Basement's haze: scrolling noise fog, tinted by the pink/teal wash and lit by the moving-head
+// One layer of The Basement's haze: scrolling noise fog, tinted by the blue/teal wash and lit by the moving-head
 // beams (which become visible volumetric cones where they pass through it). Unlit, premultiplied alpha, so a single
 // quad both veils what is behind it and adds light. Optional per-layer extras: fixture glows, floor pools and
 // glossy glints, a laser fan and mirror-ball sparkles. ClubAtmosphere makes one material per layer.
@@ -143,10 +143,11 @@ Shader "Ghastly/ClubFog"
                 }
 
                 float3 wash = ClubWash(p);
-                // Fog is self-coloured by the wash, warmed by nearby beams, and lit up by the strobe.
+                // Fog is self-coloured by the wash and warmed by nearby beams. The strobe never lights it: the
+                // flash is for the subjects only (ClubFlash / SilhouetteSprite).
                 // The haze falls off into the dark toward the ceiling, so the lit air reads against black.
                 float ceiling = 1.0 - 0.7 * smoothstep(_ClubDark.x, _ClubDark.y, p.y);
-                float3 fogCol = (wash * 0.36 * ceiling + beam * 0.4 + _ClubStrobeCol.rgb * _ClubStrobe * 0.9);
+                float3 fogCol = wash * 0.36 * ceiling + beam * 0.4;
                 float a = saturate(density * _Alpha);
 
                 float3 light = 0;

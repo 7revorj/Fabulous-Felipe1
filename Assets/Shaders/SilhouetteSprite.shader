@@ -121,8 +121,8 @@ Shader "Ghastly/SilhouetteSprite"
                 float strobe = _ClubStrobe;
                 float3 rim = col * key * (0.35 + strength) * _RimBoost * _ClubLive
                            + ClubWash(i.ws) * back * 0.55
-                           + _ClubStrobeCol.rgb * all * strobe * 2.2;
-                float3 body = _BodyColor.rgb + _ClubStrobeCol.rgb * strobe * 0.12;
+                           + _ClubStrobeCol.rgb * all * strobe * 1.1;
+                float3 body = _BodyColor.rgb + _ClubStrobeCol.rgb * strobe * 0.06;
 
                 // Hit: the silhouette blazes white (body and full outline).
                 body = lerp(body, float3(1, 1, 1), _Flash * 0.85);

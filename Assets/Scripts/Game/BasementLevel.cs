@@ -399,7 +399,7 @@ namespace Ghastly
                 go.transform.localScale = Vector3.one * Random.Range(0.5f, 0.95f);
                 var sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite = circle;
-                sr.color = Random.value < 0.5f ? new Color(0.85f, 0.6f, 0.9f, 0.5f) : new Color(0.55f, 0.75f, 0.95f, 0.5f);
+                sr.color = Random.value < 0.5f ? new Color(0.72f, 0.8f, 0.88f, 0.5f) : new Color(0.55f, 0.75f, 0.95f, 0.5f);
                 sr.sortingOrder = 3000;
                 go.AddComponent<FadeOut>();
             }

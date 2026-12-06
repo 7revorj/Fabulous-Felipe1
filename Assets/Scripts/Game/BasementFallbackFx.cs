@@ -5,20 +5,14 @@ namespace Ghastly
 {
     /// <summary>
     /// A simple stand-in for the club's atmosphere until ClubAtmosphere (fog, moving-head beams, strobe) is in the
-    /// scene: a strobe on the global light locked to the beat, spotlights swaying from the truss, and fog layers
-    /// drifting across. Turns itself off when a ClubAtmosphere is present.
-    ///
-    /// Photosensitivity: one flash per beat at 124 BPM is ~2 flashes a second, under the 3 per second limit
-    /// (WCAG 2.3.1), and each flash is a soft white rise of the ambient light, not a full-screen colour flash.
+    /// scene: spotlights swaying from the truss and fog layers drifting across. Turns itself off when a
+    /// ClubAtmosphere is present. No strobe here: the strobe only ever lights subjects (ClubAtmosphere), never the
+    /// whole screen through the global light.
     /// </summary>
     public class BasementFallbackFx : MonoBehaviour
     {
-        /// <summary>0 = no strobe, 1 = full. A settings menu can turn this down.</summary>
-        public static float Strobe = 0.75f;
-
         [SerializeField] Light2D global;
         [SerializeField] float ambient = 0.42f;
-        [SerializeField] float flash = 0.85f;
         [SerializeField] Transform[] spots;      // each: a beam quad hanging from the truss + a floor light (children)
         [SerializeField] SpriteRenderer[] fog;
         [SerializeField] float[] fogSpeed;
@@ -27,8 +21,6 @@ namespace Ghastly
         public bool Calm { get; set; }
 
         float calm;
-        int lastBeat = -1;
-        float flashLevel;
         Vector3[] fogHome;
 
         void Start()
@@ -48,10 +40,7 @@ namespace Ghastly
         {
             calm = Mathf.MoveTowards(calm, Calm ? 1f : 0f, Time.deltaTime * 1.5f);
             float beats = BasementTempo.Beats;
-            int beat = Mathf.FloorToInt(beats);
-            if (beat != lastBeat) { lastBeat = beat; flashLevel = 1f; }
-            flashLevel = Mathf.MoveTowards(flashLevel, 0f, Time.deltaTime / 0.09f);   // ~90 ms decay
-            if (global) global.intensity = ambient + flash * Strobe * (1f - calm * 0.85f) * flashLevel * flashLevel;
+            if (global) global.intensity = ambient * Mathf.Lerp(1f, 0.85f, calm);
 
             for (int i = 0; i < spots.Length; i++)
             {
