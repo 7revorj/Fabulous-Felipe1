@@ -36,6 +36,7 @@ namespace Ghastly
             health = GetComponent<Health>();
             health.Died += OnDied;
             if (GetComponent<HeelySparks>() == null) gameObject.AddComponent<HeelySparks>();   // sparks off the wheels when dashing
+            if (GetComponent<Resurrection>() == null) gameObject.AddComponent<Resurrection>();   // two extra lives: holy light raises him
 
             move = new InputAction("Move", InputActionType.Value);
             move.AddCompositeBinding("2DVector")

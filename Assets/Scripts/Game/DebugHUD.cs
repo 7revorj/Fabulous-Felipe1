@@ -23,6 +23,7 @@ namespace Ghastly
             GUI.DrawTexture(new Rect(18, 18, 256 * p.Normalized, 18), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(16, 40, 400, 26), $"HP {p.Current}/{p.Max}", label);
+            Resurrection.DrawLives(286, 16);
             GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
                 "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
 

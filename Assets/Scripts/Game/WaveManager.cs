@@ -34,7 +34,11 @@ namespace Ghastly
 
         void Start()
         {
-            if (player != null) player.Died += () => { Music.Stop(1.5f); StartCoroutine(Restart()); };
+            if (player != null) player.Died += () =>
+            {
+                if (Resurrection.WillRise(player)) return;   // a life left: he'll be raised, the fight goes on
+                Music.Stop(1.5f); StartCoroutine(Restart());
+            };
             Music.Play("music_stage", 1f);   // carries on from the title screen if it's already playing
             StartCoroutine(BossFight());
         }
@@ -54,7 +58,8 @@ namespace Ghastly
             }
             InCutscene = false;
 
-            yield return new WaitUntil(() => Boss == null || Boss.IsDead || player.IsDead);
+            yield return new WaitUntil(() => Boss == null || Boss.IsDead || (player.IsDead && !Resurrection.WillRise(player)));
+            yield return new WaitWhile(() => Resurrection.WillRise(player));   // e.g. a stray kiss finished him while Felipe was down
             if (!player.IsDead)
             {
                 Music.Stop(0.6f);

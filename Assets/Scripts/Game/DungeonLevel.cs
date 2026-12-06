@@ -71,7 +71,11 @@ namespace Ghastly
         {
             fadeTarget = 0f;
             if (cameraFollow) cameraFollow.Bounds = levelBounds;
-            if (player) player.Died += () => { Music.Stop(1.5f); StartCoroutine(Restart()); };
+            if (player) player.Died += () =>
+            {
+                if (Resurrection.WillRise(player)) return;   // a life left: he'll be raised, the fight goes on
+                Music.Stop(1.5f); StartCoroutine(Restart());
+            };
             Music.Play("music_dungeon", 2f);   // the street theme comes back as Felipe climbs out
             nextDrip = Time.time + UnityEngine.Random.Range(1.5f, 4f);
         }
@@ -113,6 +117,9 @@ namespace Ghastly
                 StartCoroutine(ClimbOut());
         }
 
+        // Felipe is down for good (no resurrection coming).
+        bool GameOver => player.IsDead && !Resurrection.WillRise(player);
+
         static Vector2 Feet(Transform t) => (Vector2)t.position + Vector2.down * 0.38f;
 
         void ShowTitle(string title, string sub)
@@ -140,8 +147,8 @@ namespace Ghastly
                     Instantiate(s.prefab, s.position, Quaternion.identity);
                     yield return new WaitForSeconds(0.2f);
                 }
-                yield return new WaitUntil(() => EnemyBrain.Alive == 0 || player.IsDead);
-                if (player.IsDead) yield break;
+                yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
+                if (GameOver) yield break;
                 yield return new WaitForSeconds(0.5f);
             }
 
@@ -230,6 +237,7 @@ namespace Ghastly
             yield return new WaitUntil(() => fade >= 1f);
             yield return new WaitForSeconds(0.3f);
             if (anim) anim.speed = 1f;
+            Resurrection.CarryOver = true;   // his remaining lives come with him onto the street
             SceneManager.LoadScene(nextScene);
         }
 
@@ -256,6 +264,7 @@ namespace Ghastly
                 GUI.DrawTexture(new Rect(18, 18, 256 * player.Normalized, 18), Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
+                Resurrection.DrawLives(286, 16);
                 GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
                     "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
             }

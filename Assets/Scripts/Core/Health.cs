@@ -72,6 +72,14 @@ namespace Ghastly
             Changed?.Invoke(Current, maxHealth);
         }
 
+        /// <summary>Bring a dead character back at full health (e.g. Felipe's resurrection), untouchable for a moment.</summary>
+        public void Revive(float graceSeconds = 0f)
+        {
+            Current = maxHealth;
+            if (graceSeconds > 0f) SetInvulnerable(graceSeconds);
+            Changed?.Invoke(Current, maxHealth);
+        }
+
         public void SetInvulnerable(float seconds) =>
             invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
     }
