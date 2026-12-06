@@ -9,7 +9,8 @@ namespace Ghastly
     /// The disco ball power-up: Felipe can't be hurt for 8.5 seconds. A mirror ball lowers in at the top of the
     /// screen and swings coloured beams down over the floor (lighting it where they land) while its reflections drift
     /// across the room, and Felipe shines: a rainbow glow, sparkles and a shimmering tint. A timer bar sits under
-    /// his HP. Picking up another ball restarts the clock. Built entirely in code; added to the player by
+    /// his HP, and a disco song (music_fever) plays over the level music until it's over. Picking up another ball
+    /// restarts the clock. Built entirely in code; added to the player by
     /// HealthPickup and removes itself when the time is up.
     /// </summary>
     public class DiscoFever : MonoBehaviour
@@ -57,6 +58,7 @@ namespace Ghastly
             ending = false;
             nextBeat = Time.time;
             if (!rig) Build();
+            Music.Overlay("music_fever", 0.25f);   // the level music dips underneath; a second ball keeps the song going
             Sfx.Play("title_drop", 0.6f, 1.1f, 0f);
             Sfx.Play("glass_clink", 0.8f, 1.3f);
         }
@@ -149,7 +151,7 @@ namespace Ghastly
         {
             float t = Time.time - started, left = health ? health.ShieldLeft : 0f;
             if (!health || health.IsDead) left = 0f;
-            if (left <= 0f && !ending) { ending = true; endedAt = Time.time; Sfx.Play("title_whoosh", 0.4f, 1.2f, 0f); }
+            if (left <= 0f && !ending) { ending = true; endedAt = Time.time; Sfx.Play("title_whoosh", 0.4f, 1.2f, 0f); Music.EndOverlay(1f); }
 
             // The ball lowers in, hangs and turns; when the time is up it's pulled back up and everything goes.
             float half = cam ? cam.orthographicSize : 5f, halfW = half * (cam ? cam.aspect : 16f / 9f);
@@ -215,8 +217,8 @@ namespace Ghastly
                 s.sr.transform.localRotation = Quaternion.Euler(0f, 0f, u * 90f);
             }
 
-            // The club's 124 BPM, ticking quietly under it all.
-            if (!ending && Time.time >= nextBeat) { nextBeat += 60f / Bpm; Sfx.Play("strobe_tick", left < 2f ? 0.35f : 0.18f, 1.2f, 0.02f); }
+            // The song carries the beat; in the last two seconds a tick on it warns that the fever is running out.
+            if (!ending && Time.time >= nextBeat) { nextBeat += 60f / Bpm; if (left < 2f) Sfx.Play("strobe_tick", 0.35f, 1.2f, 0.02f); }
 
             if (ending && outT >= 1f) Finish();
         }
@@ -232,6 +234,7 @@ namespace Ghastly
 
         void OnDestroy()
         {
+            Music.EndOverlay(0.5f);   // already fading if it ran out; this covers Felipe or the scene going first
             if (rig) Destroy(rig.gameObject);
             if (bodyLight) Destroy(bodyLight.gameObject);
             foreach (var s in sparkles) if (s.sr) Destroy(s.sr.gameObject);
