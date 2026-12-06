@@ -160,19 +160,17 @@ namespace Ghastly
                 yield return null;
             }
 
-            // He rises out of the fall, held in the light: the fall played backwards, lifting off the ground.
+            // He rises out of the fall, held in the light and lifting off the ground: his Rise frames (lying, face in
+            // hands, kneeling, a first gasp, standing, arms up blazing gold) follow the lift.
             Sfx.Play("holy_rise", 0.9f, 1f, 0f);
-            if (anim)
-            {
-                foreach (var p in anim.parameters) if (p.type == AnimatorControllerParameterType.Trigger) anim.ResetTrigger(p.nameHash);
-                anim.SetBool("Dead", false);
-                anim.speed = 0f;
-            }
+            var poser = GetComponent<CharacterAnimator>();
+            if (poser) poser.PoseRise(0f);
             Vector3 ground = transform.position;
-            for (float t = 0f; t < 1.05f; t += Time.deltaTime)
+            const float riseTime = 1.4f;
+            for (float t = 0f; t < riseTime; t += Time.deltaTime)
             {
-                float u = Smooth(t / 1.05f);
-                if (anim) anim.Play("Die", 0, 1f - u);
+                float u = Smooth(t / riseTime);
+                if (poser) poser.PoseRise(u);
                 transform.position = ground + Vector3.up * Mathf.Sin(u * Mathf.PI) * 0.35f;
                 if (Time.time - voiceAt > 3.1f) subtitleAlpha = Mathf.MoveTowards(subtitleAlpha, 0f, Time.deltaTime * 2f);
                 Beam(1f, 1.7f + u * 0.4f); Motes(1.6f);
@@ -182,7 +180,8 @@ namespace Ghastly
 
             // Restored: a flash, a ring of light that throws enemies back, and he's ready.
             health.Revive(2.5f);
-            if (anim) { anim.speed = 1f; anim.Play("Idle", 0, 0f); }
+            if (poser) poser.FinishRise();   // the glow fades off him, then he's standing ready
+            else if (anim) { anim.speed = 1f; anim.Play("Idle", 0, 0f); }
             Sfx.Play("slam", 0.5f, 1.4f, 0f);
             if (follow) follow.Shake(0.25f, 0.35f);
             var flash = Quad(cam ? cam.transform : fx, "Flash", Tex.Square, new Color(1f, 0.97f, 0.85f, 0.85f), 20030);

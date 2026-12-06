@@ -4,8 +4,10 @@ namespace Ghastly
 {
     /// <summary>
     /// Feeds gameplay state into an Animator using the Felipe controller's parameters:
-    /// Speed (float), AttackSpeed (float), Attack/Hurt/Celebrate (triggers), Dead (bool).
+    /// Speed (float), AttackSpeed (float), Attack/Hurt/Celebrate/Victory (triggers), Dead (bool).
     /// Also flips the sprite to face left/right (side-view art is drawn facing right).
+    /// Felipe also has a "Victory" pose for the K.O. screen and a "Rise" state that Resurrection scrubs through
+    /// (<see cref="PoseRise"/>, <see cref="FinishRise"/>); both are built by AgentScripts/HookFelipe.cs.
     /// </summary>
     public class CharacterAnimator : MonoBehaviour
     {
@@ -29,6 +31,15 @@ namespace Ghastly
         static readonly int DeadId = Animator.StringToHash("Dead");
         static readonly int CelebrateId = Animator.StringToHash("Celebrate");
         static readonly int LeapId = Animator.StringToHash("Leap");
+        static readonly int VictoryId = Animator.StringToHash("Victory");
+        static readonly int RiseState = Animator.StringToHash("Rise");
+        static readonly int DieState = Animator.StringToHash("Die");
+        static readonly int StandState = Animator.StringToHash("Stand");
+        static readonly int IdleState = Animator.StringToHash("Idle");
+
+        /// <summary>Where the Rise clip peaks (on his feet, arms up in the light): 0..RisePeak is getting up,
+        /// RisePeak..1 the light fading off him. Matches HookFelipe.RiseClip (Rise_05 at 0.75 s of 1.5 s).</summary>
+        public const float RisePeak = 0.5f;
 
         TopDownMover mover;
         MeleeAttacker attacker;
@@ -83,6 +94,44 @@ namespace Ghastly
         public void Celebrate()
         {
             if (health == null || !health.IsDead) animator.SetTrigger(CelebrateId);
+        }
+
+        /// <summary>The K.O.-screen pose: arms up, laughing, held until he moves. Falls back to Celebrate on
+        /// controllers without a Victory trigger.</summary>
+        public void Victory()
+        {
+            if (health != null && health.IsDead) return;
+            animator.ResetTrigger(HurtId);
+            animator.ResetTrigger(CelebrateId);   // a wave-clear cheer can fire on the same frame; the pose wins
+            animator.SetTrigger(HasParam(VictoryId) ? VictoryId : CelebrateId);
+        }
+
+        bool HasParam(int id)
+        {
+            foreach (var p in animator.parameters) if (p.nameHash == id) return true;
+            return false;
+        }
+
+        /// <summary>Holds the getting-up pose at <paramref name="u"/> (0 = lying where he fell, 1 = on his feet, arms up
+        /// in the light). Call with 0 first. Without a Rise state the fall plays backwards instead.</summary>
+        public void PoseRise(float u)
+        {
+            u = Mathf.Clamp01(u);
+            if (u <= 0f)
+                foreach (var p in animator.parameters)
+                    if (p.type == AnimatorControllerParameterType.Trigger) animator.ResetTrigger(p.nameHash);
+            animator.SetBool(DeadId, false);
+            animator.speed = 0f;
+            if (animator.HasState(0, RiseState)) animator.Play(RiseState, 0, u * RisePeak);
+            else animator.Play(DieState, 0, 1f - u);
+        }
+
+        /// <summary>He's back: the rest of the Rise clip plays (the light fading off him), then he stands ready.</summary>
+        public void FinishRise()
+        {
+            animator.speed = 1f;
+            if (animator.HasState(0, RiseState)) animator.Play(RiseState, 0, RisePeak);
+            else animator.Play(animator.HasState(0, StandState) ? StandState : IdleState, 0, 0f);
         }
 
         readonly System.Collections.Generic.Dictionary<string, float> clipLengths = new();

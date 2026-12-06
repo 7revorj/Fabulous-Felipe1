@@ -105,11 +105,13 @@ namespace Ghastly
             Sfx.Play("ko_hit", 1f, 1f, 0f);
             Flash(0.9f);
             if (follow) { if (loser) follow.SetTarget(loser); follow.Shake(0.35f, 0.4f); }   // stays clamped: the push-in never shows past the stage
+            var winner = StrikeVictoryPose();
+            float slowEnd = koFreeze + 1.4f;
 
             for (float t = 0f; t < endAt; t += Time.unscaledDeltaTime)
             {
-                float slowEnd = koFreeze + 1.4f;
                 Time.timeScale = t < koFreeze ? 0f : t < slowEnd ? koSlowScale : Mathf.Lerp(koSlowScale, 1f, Smooth((t - slowEnd) / 0.5f));
+                if (winner && t >= slowEnd + 0.5f) { ReleaseWinner(winner); winner = null; }   // back to full speed: his hands again
                 float out_ = Smooth((t - clearAt) / 0.6f);   // 0 -> 1 as it clears away
                 cam.orthographicSize = Mathf.Lerp(Mathf.Lerp(startSize, koZoomTo, EaseOut((t - koFreeze) / 1.3f)), startSize, out_);
                 if (out_ > 0f && follow && follow.Target != returnTo) follow.SetTarget(returnTo);
@@ -121,8 +123,27 @@ namespace Ghastly
                 DrawWord(t, 0.2f, shineFrom: lastLand + 0.25f, exit: out_);
                 yield return null;
             }
+            if (winner) ReleaseWinner(winner);
             if (follow) follow.Clamped = true;
             Finish();
+        }
+
+        // Felipe throws his arms up for the K.O. and holds the pose through the slow motion (his controls wait).
+        // Returns his controller if it was paused, for ReleaseWinner.
+        static PlayerController StrikeVictoryPose()
+        {
+            var player = GameObject.FindWithTag("Player");
+            if (!player || (player.TryGetComponent(out Health h) && h.IsDead)) return null;
+            if (player.TryGetComponent(out TopDownMover mover)) mover.Stop();
+            if (player.TryGetComponent(out CharacterAnimator anim)) anim.Victory();
+            if (!player.TryGetComponent(out PlayerController pc) || !pc.enabled) return null;
+            pc.enabled = false;
+            return pc;
+        }
+
+        static void ReleaseWinner(PlayerController pc)
+        {
+            if (pc && !(pc.TryGetComponent(out Health h) && h.IsDead)) pc.enabled = true;
         }
 
         // ============================================================================================ GAME OVER (death)

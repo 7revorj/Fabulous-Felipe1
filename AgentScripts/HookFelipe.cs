@@ -42,6 +42,7 @@ public static class HookFelipe
         Param("Celebrate", AnimatorControllerParameterType.Trigger);
         Param("Kiss", AnimatorControllerParameterType.Trigger);
         Param("Bubble", AnimatorControllerParameterType.Trigger);
+        Param("Victory", AnimatorControllerParameterType.Trigger);
         Param("Dead", AnimatorControllerParameterType.Bool);
 
         var sm = ctrl.layers[0].stateMachine;
@@ -62,6 +63,22 @@ public static class HookFelipe
         var bubble = OneShotState(sm, "Bubble", new Vector3(500, -250, 0), BubbleLength,
             (0f, "Hurt_00"), (0.08f, "Hurt_01"), (0.16f, "Hurt_00"), (0.24f, "Hurt_01"),
             (0.3f, "Hurt_02"), (0.42f, "Celebrate_05"));
+
+        // Polish frames (SpriteBackups/build_felipe_polish.py).
+        // Hurt: snapped back from the blow (ouch marks, impact spark), settling, then the flinch recovering. Same 0.5 s.
+        hurt.motion = Clip("Hurt", 0.5f, false, (0f, "Hit_00"), (0.2f, "Hit_01"), (0.36f, "Hurt_01"));
+        // Victory (K.O. screen): crouch, spring up, then the arms-up laugh held with twinkles until he moves.
+        var victory = StateNamed(sm, "Victory", new Vector3(500, 50, 0));
+        victory.motion = Clip("Victory", 0.3f, false, (0f, "Victory_00"), (0.1f, "Victory_01"), (0.2f, "Victory_02"));
+        var victoryHold = StateNamed(sm, "VictoryHold", new Vector3(750, 50, 0));
+        victoryHold.motion = Clip("VictoryHold", 1.2f, true,
+            (0f, "Victory_02"), (0.3f, "Victory_03"), (0.6f, "Victory_04"), (0.9f, "Victory_05"));
+        // Rise (holy-light revive): Resurrection scrubs 0..RisePeak while he's lifted, then plays the rest as the glow
+        // fades. Rise_05 (arms up, blazing) lands at 0.75 of 1.5 s = CharacterAnimator.RisePeak.
+        var rise = StateNamed(sm, "Rise", new Vector3(250, 300, 0));
+        rise.motion = Clip("Rise", RiseLength, false,
+            (0f, "Rise_00"), (0.15f, "Rise_01"), (0.3f, "Rise_02"), (0.45f, "Rise_03"), (0.6f, "Rise_04"),
+            (0.75f, "Rise_05"), (1.05f, "Rise_06"), (1.3f, "Rise_07"));
 
         // Start clean so the script is re-runnable.
         foreach (var s in sm.states.Select(x => x.state))
@@ -88,11 +105,16 @@ public static class HookFelipe
         Go(hurt, stand, exitTime: 1f);
         Go(celebrate, stand, exitTime: 2f);   // two loops
         Go(celebrate, walk).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+        Go(victory, victoryHold, exitTime: 1f);
+        Go(victory, walk).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+        Go(victoryHold, walk).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");   // holds the pose until he moves
+        Go(rise, stand, exitTime: 1f);
+        Go(rise, walk).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
 
         // Any State, highest priority first.
         var toDie = Any(sm, die, false);
         toDie.AddCondition(AnimatorConditionMode.If, 0, "Dead");
-        foreach (var (state, trigger, self) in new[] { (hurt, "Hurt", true), (attack, "Attack", true), (kiss, "Kiss", true), (bubble, "Bubble", true), (celebrate, "Celebrate", false) })
+        foreach (var (state, trigger, self) in new[] { (hurt, "Hurt", true), (attack, "Attack", true), (kiss, "Kiss", true), (bubble, "Bubble", true), (victory, "Victory", false), (celebrate, "Celebrate", false) })
         {
             var t = Any(sm, state, self);
             t.AddCondition(AnimatorConditionMode.If, 0, trigger);
@@ -126,7 +148,29 @@ public static class HookFelipe
         return clip;
     }
 
-    public const float KissLength = 0.5f, BubbleLength = 0.6f;
+    public const float KissLength = 0.5f, BubbleLength = 0.6f, RiseLength = 1.5f;
+
+    static AnimatorState StateNamed(AnimatorStateMachine sm, string name, Vector3 pos) =>
+        sm.states.Select(x => x.state).FirstOrDefault(x => x.name == name) ?? sm.AddState(name, pos);
+
+    // Felipe_<name>.anim from sheet frames at the given times; the last frame holds until `length`.
+    static AnimationClip Clip(string name, float length, bool loop, params (float t, string sprite)[] frames)
+    {
+        string path = $"Assets/Animations/Felipe/Felipe_{name}.anim";
+        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
+        clip.frameRate = 60;
+        var sprites = AssetDatabase.LoadAllAssetsAtPath(SheetPath).OfType<Sprite>().ToDictionary(s => s.name);
+        var keys = frames.Select(f => new ObjectReferenceKeyframe { time = f.t, value = sprites[f.sprite] }).ToList();
+        keys.Add(new ObjectReferenceKeyframe { time = length, value = sprites[frames[^1].sprite] });
+        AnimationUtility.SetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"), keys.ToArray());
+        var settings = AnimationUtility.GetAnimationClipSettings(clip);
+        settings.loopTime = loop;
+        settings.stopTime = length;
+        AnimationUtility.SetAnimationClipSettings(clip, settings);
+        EditorUtility.SetDirty(clip);
+        return clip;
+    }
 
     // A one-shot state (Felipe_<name>.anim) that plays at the AttackSpeed parameter, like Attack.
     static AnimatorState OneShotState(AnimatorStateMachine sm, string name, Vector3 pos, float length, params (float t, string sprite)[] frames)
