@@ -14,7 +14,9 @@ namespace Ghastly
     public class ShiaBoss : MonoBehaviour
     {
         [SerializeField, Range(0f, 1f)] float threshold = 0.5f;
-        [SerializeField] string frenzyShout = "JUST... DO IT!";
+        [SerializeField] string frenzyShout = "JUST DO IT!!";
+        [Tooltip("Voice clip in Resources/Sfx for the frenzy shout. If it is there it plays over a quieter roar; if not, just the roar.")]
+        [SerializeField] string frenzyVoice = "shia_just_do_it";
         [SerializeField] float shoutTime = 1.5f;
         [SerializeField] Color frenzyTint = new(1f, 0.68f, 0.62f);
         [SerializeField] float frenzySpeed = 1.35f;
@@ -79,7 +81,9 @@ namespace Ghastly
             health.Immune = true;
             if (anim) anim.Celebrate();   // arms up, screaming
             Say(frenzyShout, shoutTime + 0.6f);
-            Sfx.Play("big_roar", 0.9f, 1.35f, 0f);
+            bool voiced = Sfx.Has(frenzyVoice);
+            if (voiced) Sfx.Play(frenzyVoice, 1f, 1f, 0f);
+            Sfx.Play("big_roar", voiced ? 0.35f : 0.9f, 1.35f, 0f);
             if (cam) cam.Shake(0.22f, 0.6f);
             HitStop.Freeze(0.06f);
 
