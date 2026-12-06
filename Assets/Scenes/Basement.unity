@@ -4728,24 +4728,43 @@ MonoBehaviour:
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 32, y: -0.82000005}
       wave: 0
+      boss: 0
     - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
       position: {x: 33, y: -3.62}
       wave: 0
+      boss: 0
     - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
       position: {x: 27, y: 1.0799999}
       wave: 0
-    - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
+      boss: 0
+    - prefab: {fileID: 5262785850190833826, guid: d5e4848d0dec446f08ea567803724055, type: 3}
+      position: {x: 35.2, y: -2.8200002}
+      wave: 0
+      boss: 0
+    - prefab: {fileID: 4169684497849916462, guid: 9928f9dacb0b94dbdaf3d7bd18ec41fd, type: 3}
       position: {x: 34, y: -2.2199998}
       wave: 1
+      boss: 0
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 18.5, y: -3.2199998}
       wave: 1
+      boss: 0
     - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
       position: {x: 31, y: -4.22}
       wave: 1
+      boss: 0
     - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
       position: {x: 24, y: 1.1800001}
       wave: 1
+      boss: 0
+    - prefab: {fileID: 5262785850190833826, guid: d5e4848d0dec446f08ea567803724055, type: 3}
+      position: {x: 16.8, y: -0.62}
+      wave: 1
+      boss: 0
+    - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
+      position: {x: 33, y: 0.58}
+      wave: 1
+      boss: 0
   - name: Back Corridor
     triggerX: 46.5
     arena:
@@ -4761,24 +4780,47 @@ MonoBehaviour:
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 57, y: -1.62}
       wave: 0
+      boss: 0
     - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
       position: {x: 59, y: -3.8199997}
       wave: 0
-    - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
+      boss: 0
+    - prefab: {fileID: 4169684497849916462, guid: 9928f9dacb0b94dbdaf3d7bd18ec41fd, type: 3}
       position: {x: 55, y: 0.88}
       wave: 0
+      boss: 0
+    - prefab: {fileID: 5262785850190833826, guid: d5e4848d0dec446f08ea567803724055, type: 3}
+      position: {x: 63.2, y: -2.42}
+      wave: 0
+      boss: 0
     - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
       position: {x: 58, y: -1.12}
       wave: 1
-    - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
+      boss: 0
+    - prefab: {fileID: 4169684497849916462, guid: 9928f9dacb0b94dbdaf3d7bd18ec41fd, type: 3}
       position: {x: 46, y: -4.02}
       wave: 1
+      boss: 0
     - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
       position: {x: 57, y: -3.2199998}
       wave: 1
+      boss: 0
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 52, y: -0.22000003}
       wave: 1
+      boss: 0
+    - prefab: {fileID: 5262785850190833826, guid: d5e4848d0dec446f08ea567803724055, type: 3}
+      position: {x: 44.8, y: -0.82000005}
+      wave: 1
+      boss: 0
+    - prefab: {fileID: 5262785850190833826, guid: d5e4848d0dec446f08ea567803724055, type: 3}
+      position: {x: 63.2, y: -4.02}
+      wave: 1
+      boss: 0
+    - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
+      position: {x: 60, y: 0.68}
+      wave: 1
+      boss: 0
   card: {fileID: 753123009}
   fallbackFx: {fileID: 0}
   circle: {fileID: 21300000, guid: bc13a266e11774f9d834204784c5a335, type: 3}

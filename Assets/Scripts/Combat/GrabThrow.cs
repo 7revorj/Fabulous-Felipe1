@@ -7,7 +7,7 @@ namespace Ghastly
     /// holds them in front of him, then hurls them across the floor for a big hit.
     /// The held target is kept stunned (so it can't attack or dash) and pinned at his hands. The brain is paused while
     /// he holds; it resumes from a short cooldown after the throw. Hitting him (or him dying) drops the target.
-    /// Needs a MeleeAttacker; the animator gets a "Throw" trigger as the throw comes out.
+    /// Needs a MeleeAttacker; the animator gets a "Hold" trigger on the grab and "Throw" as the throw comes out.
     /// </summary>
     [RequireComponent(typeof(MeleeAttacker), typeof(TopDownMover))]
     public class GrabThrow : MonoBehaviour
@@ -20,11 +20,12 @@ namespace Ghastly
         [SerializeField] float throwSpeed = 15f;
         [SerializeField] float throwStun = 0.65f;
         [SerializeField] float throwHitStop = 0.08f;
-        [Tooltip("Animator on the sprite; gets the Throw trigger.")]
+        [Tooltip("Animator on the sprite; gets the Hold and Throw triggers.")]
         [SerializeField] Animator animator;
 
         public bool IsHolding => held != null;
 
+        static readonly int HoldId = Animator.StringToHash("Hold");
         static readonly int ThrowId = Animator.StringToHash("Throw");
 
         MeleeAttacker attacker;
@@ -64,6 +65,7 @@ namespace Ghastly
             mover.Stop();
             mover.FacingLocked = true;
             held.Died += Drop;
+            if (animator) animator.SetTrigger(HoldId);
             Sfx.Play("slam", 0.5f, 1.3f);
         }
 
@@ -97,6 +99,7 @@ namespace Ghastly
         {
             if (!held) return;
             Release();
+            if (animator) animator.ResetTrigger(HoldId);
             heldMover = null; heldBody = null;
         }
 

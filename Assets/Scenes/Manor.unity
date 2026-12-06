@@ -9628,6 +9628,9 @@ MonoBehaviour:
     - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
       position: {x: 46, y: -4.22}
       wave: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 53, y: -2.42}
+      wave: 0
     - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
       position: {x: 51, y: -1.62}
       wave: 1
@@ -9658,6 +9661,9 @@ MonoBehaviour:
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 60, y: -3.2199998}
       wave: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 70.5, y: -0.82000005}
+      wave: 0
     - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
       position: {x: 70, y: -2.12}
       wave: 1
@@ -9669,6 +9675,9 @@ MonoBehaviour:
       wave: 1
     - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
       position: {x: 66, y: 0.48}
+      wave: 1
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 56, y: -3.42}
       wave: 1
   card: {fileID: 1010901232}
   music: music_club_muffled

@@ -14,8 +14,8 @@ using UnityEngine.Rendering;
 //   Raver    (The Basement)  glow-sticked raver who hangs back in the fog, then dashes in across the lane (a long lunge).
 //   Cultist  (Dungeon, Manor) hooded cultist, very swift: keeps his distance, sidesteps when rushed (Evade) and throws
 //                             hex orbs (Projectile.cs).
-// Each enemy has idle, walk, attack, hurt and K.O. animations. The raw SpriteCook spritesheets live in
-// SpriteBackups/NewEnemies/<Name>/<Anim>.png; Sheets() trims, scales and packs them into
+// Each enemy has idle, walk, attack, hurt and K.O. animations. SpriteCook drew each one as a single pose sheet,
+// SpriteBackups/NewEnemies/src/<Name>.png (17 poses in three bands); Sheets() cuts out, scales and packs them into
 // Assets/Sprites/NewEnemies/<Name>_Sheet.png, sliced into <Name>_<Anim>_<i> sprites with feet-centred pivots.
 // Prefabs are variants of Assets/Prefabs/Enemy.prefab (as the Os Caras are), saved next to them in Assets/Prefabs/OsCaras,
 // and driven by EnemyBrain. Run after CarasEnemies.All. Re-runnable:
@@ -28,7 +28,7 @@ public static class NewEnemies
     const string BasePrefab = "Assets/Prefabs/Enemy.prefab";
     const string PrefabDir = "Assets/Prefabs/OsCaras";
     const string HexPath = PrefabDir + "/Hex.prefab";
-    const int Cell = 256;
+    const int Cell = 320;
     static readonly string[] Anims = { "Idle", "Walk", "Attack", "Hurt", "KO" };
 
     enum Kind { Grab, Dash, Thrower }
@@ -49,40 +49,31 @@ public static class NewEnemies
     {
         new() { Name = "Bouncer", Kind = Kind.Grab, Height = 178, Hp = 110, Speed = 1.8f, Mass = 4f,
                 Dmg = 4, Kb = 0f, Stun = 0.3f, Startup = 0.5f, Active = 0.15f, Recovery = 0.45f,
-                Range = 0.7f, Box = new Vector2(0.95f, 0.55f), Lunge = 3f,
+                Range = 0.55f, Box = new Vector2(1.1f, 0.6f), Lunge = 3f,
                 AttackRange = 1.15f, MinDistance = 0.5f, Cooldown = 1.3f, Retreat = 0f, Lane = 0.2f,
-                Fps = new[] { 6f, 7f, 10f, 10f, 9f }, StrikeFrame = -1 },
-        new() { Name = "Raver", Kind = Kind.Dash, Height = 140, Hp = 30, Speed = 4.2f, Mass = 1f,
-                Dmg = 9, Kb = 8f, Stun = 0.3f, Startup = 0.35f, Active = 0.3f, Recovery = 0.45f,
-                Range = 0.45f, Box = new Vector2(0.9f, 0.55f), Lunge = 16f,
+                Fps = new[] { 3f, 7f, 10f, 8f, 7f }, StrikeFrame = 2 },
+        new() { Name = "Raver", Kind = Kind.Dash, Height = 145, Hp = 30, Speed = 4.2f, Mass = 1f,
+                Dmg = 9, Kb = 8f, Stun = 0.3f, Startup = 0.35f, Active = 0.45f, Recovery = 0.35f,
+                Range = 0.45f, Box = new Vector2(0.9f, 0.55f), Lunge = 21f,   // TopDownMover eases a lunge in: 21 carries ~3.7 units
                 AttackRange = 4.2f, MinDistance = 2.2f, Cooldown = 1.3f, Retreat = 3.5f, Lane = 0.25f,
-                Fps = new[] { 9f, 14f, 12f, 12f, 10f }, StrikeFrame = -1 },
-        new() { Name = "Cultist", Kind = Kind.Thrower, Height = 152, Hp = 80, Speed = 4.6f, Mass = 1.2f,
+                Fps = new[] { 5f, 10f, 12f, 8f, 7f }, StrikeFrame = 2 },
+        new() { Name = "Cultist", Kind = Kind.Thrower, Height = 150, Hp = 80, Speed = 4.6f, Mass = 1.2f,
                 Dmg = 10, Kb = 5f, Stun = 0.3f, Startup = 0.4f, Active = 0.08f, Recovery = 0.35f,
                 Range = 2f, Box = Vector2.zero, Lunge = 0f,
-                AttackRange = 6.5f, MinDistance = 3f, Cooldown = 0.8f, Retreat = 4f, Lane = 0.25f,
-                Fps = new[] { 7f, 12f, 12f, 12f, 10f }, StrikeFrame = -1 },
+                AttackRange = 6.5f, MinDistance = 3f, Cooldown = 1.0f, Retreat = 4f, Lane = 0.25f,
+                Fps = new[] { 3f, 10f, 12f, 8f, 7f }, StrikeFrame = 3 },
     };
 
     public static string All() => Sheets() + " | " + Build();
 
     // ================= Sheets =================
 
-    /// <summary>Raw layout of one SpriteCook spritesheet: a grid of equal cells, frames left-to-right, top-to-bottom.</summary>
-    public static (int cols, int rows) Grid(int w, int h, int frames)
-    {
-        // Pick the grid whose cells come out closest to square.
-        (int, int) best = (frames, 1); float bestErr = float.MaxValue;
-        for (int rows = 1; rows <= frames; rows++)
-        {
-            if (frames % rows != 0) continue;
-            int cols = frames / rows;
-            if (w % cols != 0 || h % rows != 0) continue;
-            float err = Mathf.Abs(Mathf.Log((w / (float)cols) / (h / (float)rows)));
-            if (err < bestErr) { bestErr = err; best = (cols, rows); }
-        }
-        return best;
-    }
+    // Each SpriteCook sheet is one still image: three bands of poses in reading order,
+    //   band 1: Idle x2, Walk x4    band 2: Attack x6    band 3: Hurt x2, KO x3
+    // Figures are found by the empty rows/columns between them, not a fixed grid (AI sheets aren't evenly spaced).
+    static readonly int[] BandCounts = { 6, 6, 5 };
+    static readonly (string anim, int count)[] Order = { ("Idle", 2), ("Walk", 4), ("Attack", 6), ("Hurt", 2), ("KO", 3) };
+    const byte AlphaCut = 40;
 
     public static string Sheets()
     {
@@ -92,82 +83,184 @@ public static class NewEnemies
         return string.Join("; ", report);
     }
 
-    static int FrameCount(string name, string anim)
+    // Splits [0, n) into runs of non-empty entries separated by at least minGap empty ones, then merges the
+    // smallest runs into their nearest neighbour until there are exactly want of them.
+    static List<(int a, int b)> Runs(int n, System.Func<int, int> weight, int minGap, int want, string what)
     {
-        string meta = $"{RawDir}/{name}/{anim}.frames";
-        return File.Exists(meta) ? int.Parse(File.ReadAllText(meta).Trim()) : 8;
+        var w = Enumerable.Range(0, n).Select(weight).ToArray();
+        int Sum((int a, int b) r) { int t = 0; for (int k = r.a; k < r.b; k++) t += w[k]; return t; }
+        var runs = new List<(int a, int b)>();
+        int i = 0;
+        while (i < n)
+        {
+            if (w[i] == 0) { i++; continue; }
+            int a = i, last = i;
+            for (int j = i; j < n; j++)
+            {
+                if (w[j] > 0) last = j;
+                else if (j - last >= minGap) break;
+            }
+            runs.Add((a, last + 1));
+            i = last + 1;
+        }
+        runs = runs.Where(r => Sum(r) > 12).ToList();   // specks
+        while (runs.Count > want)
+        {
+            int k = Enumerable.Range(0, runs.Count).OrderBy(x => Sum(runs[x])).First();
+            var r = runs[k];
+            int gapL = k > 0 ? r.a - runs[k - 1].b : int.MaxValue, gapR = k < runs.Count - 1 ? runs[k + 1].a - r.b : int.MaxValue;
+            int m = gapL <= gapR ? k - 1 : k + 1;
+            runs[m] = (Mathf.Min(runs[m].a, r.a), Mathf.Max(runs[m].b, r.b));
+            runs.RemoveAt(k);
+        }
+        while (runs.Count < want && runs.Count > 0)
+        {
+            // Two figures touching (an outstretched arm reaching the next pose): split the widest run at its thinnest column.
+            int k = Enumerable.Range(0, runs.Count).OrderByDescending(x => runs[x].b - runs[x].a).First();
+            var r = runs[k];
+            int lo = r.a + (r.b - r.a) / 4, hi = r.b - (r.b - r.a) / 4, cut = lo;
+            for (int c = lo; c < hi; c++) if (w[c] < w[cut]) cut = c;
+            runs[k] = (r.a, cut);
+            runs.Insert(k + 1, (cut, r.b));
+        }
+        if (runs.Count != want) throw new System.Exception($"{what}: found {runs.Count} parts, expected {want}");
+        return runs;
+    }
+
+    // Cuts one band into `want` figures, left to right, by 8-connected pixel blobs: big blobs are figures, small bits
+    // (a detached glow stick, a motion streak) join the nearest figure if they're within a few pixels and are dropped
+    // otherwise (a thrown orb in flight: the game spawns its own). Figures whose limbs touch get split at their
+    // thinnest column.
+    static List<(Color32[] px, int w, int h)> Segment(Color32[] all, int W, int yBot, int yTop, int want, string what)
+    {
+        int h = yTop - yBot;
+        var label = new int[W * h];
+        var blobs = new List<(int x0, int x1, int y0, int y1, List<int> px)>();
+        var stack = new Stack<int>();
+        for (int i = 0; i < W * h; i++)
+        {
+            if (label[i] != 0 || all[(yBot + i / W) * W + i % W].a < AlphaCut) continue;
+            var list = new List<int>();
+            int x0 = int.MaxValue, x1 = -1, y0 = int.MaxValue, y1 = -1;
+            label[i] = blobs.Count + 1; stack.Push(i);
+            while (stack.Count > 0)
+            {
+                int p = stack.Pop(), px = p % W, py = p / W;
+                list.Add(p);
+                x0 = Mathf.Min(x0, px); x1 = Mathf.Max(x1, px); y0 = Mathf.Min(y0, py); y1 = Mathf.Max(y1, py);
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int nx = px + dx, ny = py + dy;
+                    if (nx < 0 || ny < 0 || nx >= W || ny >= h) continue;
+                    int q = ny * W + nx;
+                    if (label[q] != 0 || all[(yBot + ny) * W + nx].a < AlphaCut) continue;
+                    label[q] = blobs.Count + 1; stack.Push(q);
+                }
+            }
+            blobs.Add((x0, x1 + 1, y0, y1 + 1, list));
+        }
+
+        int biggest = blobs.Max(b => b.px.Count);
+        var groups = blobs.Where(b => b.px.Count >= biggest * 0.25f).OrderBy(b => b.x0)
+            .Select(b => (x0: b.x0, x1: b.x1, px: new List<int>(b.px))).ToList();
+        foreach (var b in blobs.Where(b => b.px.Count < biggest * 0.25f))
+        {
+            int best = -1, bestGap = int.MaxValue;
+            for (int g = 0; g < groups.Count; g++)
+            {
+                int gap = Mathf.Max(0, Mathf.Max(groups[g].x0 - b.x1, b.x0 - groups[g].x1));
+                if (gap < bestGap) { bestGap = gap; best = g; }
+            }
+            // Within the figure's columns or right beside them: part of it. Further off: stray, drop it.
+            if (best >= 0 && bestGap <= 4 && b.px.Count >= 6)
+                groups[best] = (Mathf.Min(groups[best].x0, b.x0), Mathf.Max(groups[best].x1, b.x1), groups[best].px.Concat(b.px).ToList());
+        }
+        while (groups.Count > want)   // a figure in two big pieces: join the pair with the smallest gap
+        {
+            int k = Enumerable.Range(0, groups.Count - 1).OrderBy(g => groups[g + 1].x0 - groups[g].x1).First();
+            groups[k] = (groups[k].x0, Mathf.Max(groups[k].x1, groups[k + 1].x1), groups[k].px.Concat(groups[k + 1].px).ToList());
+            groups.RemoveAt(k + 1);
+        }
+        while (groups.Count < want && groups.Count > 0)   // touching figures: cut the widest at its thinnest column
+        {
+            int k = Enumerable.Range(0, groups.Count).OrderByDescending(g => groups[g].x1 - groups[g].x0).First();
+            var g0 = groups[k];
+            var colW = new int[W];
+            foreach (int p in g0.px) colW[p % W]++;
+            int lo = g0.x0 + (g0.x1 - g0.x0) / 4, hi = g0.x1 - (g0.x1 - g0.x0) / 4, cut = lo;
+            for (int c = lo; c < hi; c++) if (colW[c] < colW[cut]) cut = c;
+            groups[k] = (g0.x0, cut, g0.px.Where(p => p % W < cut).ToList());
+            groups.Insert(k + 1, (cut, g0.x1, g0.px.Where(p => p % W >= cut).ToList()));
+        }
+        if (groups.Count != want) throw new System.Exception($"{what}: found {groups.Count} figures, expected {want}");
+
+        var result = new List<(Color32[], int, int)>();
+        foreach (var g in groups)
+        {
+            int w = g.x1 - g.x0;
+            var outPx = new Color32[w * h];
+            foreach (int p in g.px) outPx[(p / W) * w + p % W - g.x0] = all[(yBot + p / W) * W + p % W];
+            result.Add((outPx, w, h));
+        }
+        return result;
     }
 
     static string PackSheet(Spec s)
     {
-        // 1. Cut every frame out of the raw sheets.
-        var frames = new List<(string anim, int i, Color32[] px, int w, int h)>();
-        foreach (var anim in Anims)
-        {
-            string path = $"{RawDir}/{s.Name}/{anim}.png";
-            if (!File.Exists(path)) throw new System.Exception($"missing {path}");
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            tex.LoadImage(File.ReadAllBytes(path));
-            int n = FrameCount(s.Name, anim);
-            var (cols, rows) = Grid(tex.width, tex.height, n);
-            int fw = tex.width / cols, fh = tex.height / rows;
-            var all = tex.GetPixels32();
-            for (int i = 0; i < n; i++)
-            {
-                int cx = i % cols, cyTop = i / cols;
-                int y0 = tex.height - (cyTop + 1) * fh;   // texture rows are bottom-up
-                var px = new Color32[fw * fh];
-                for (int y = 0; y < fh; y++)
-                for (int x = 0; x < fw; x++)
-                    px[y * fw + x] = all[(y0 + y) * tex.width + cx * fw + x];
-                frames.Add((anim, i, px, fw, fh));
-            }
-            Object.DestroyImmediate(tex);
-        }
+        // 1. Cut the figures out of the source sheet, in reading order.
+        string path = $"{RawDir}/src/{s.Name}.png";
+        if (!File.Exists(path)) throw new System.Exception($"missing {path}");
+        var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        tex.LoadImage(File.ReadAllBytes(path));
+        int W = tex.width, H = tex.height;
+        var all = tex.GetPixels32();
+        Object.DestroyImmediate(tex);
+        bool On(int x, int y) => all[y * W + x].a >= AlphaCut;   // y bottom-up
 
-        // 2. One scale for the whole character, from the idle frames' figure height, so poses keep their proportions.
-        int idleH = frames.Where(f => f.anim == "Idle").Select(f => Opaque(f.px, f.w, f.h).h).DefaultIfEmpty(1).Max();
+        // Bands top to bottom (texture rows are bottom-up, so count rows from the top).
+        var bands = Runs(H, r => { int y = H - 1 - r, c = 0; for (int x = 0; x < W; x++) if (On(x, y)) c++; return c; }, 4, BandCounts.Length, s.Name + " bands");
+        var figures = new List<(Color32[] px, int w, int h)>();
+        for (int bi = 0; bi < bands.Count; bi++)
+        {
+            int yTop = H - bands[bi].a, yBot = H - bands[bi].b;   // [yBot, yTop) in texture space
+            figures.AddRange(Segment(all, W, yBot, yTop, BandCounts[bi], $"{s.Name} band {bi + 1}"));
+        }
+        var frames = new List<(string anim, int i, Color32[] px, int w, int h)>();
+        int f0 = 0;
+        foreach (var (anim, count) in Order)
+            for (int i = 0; i < count; i++, f0++) frames.Add((anim, i, figures[f0].px, figures[f0].w, figures[f0].h));
+
+        // 2. One scale for the whole character, from the idle figures' height, so poses keep their proportions.
+        int idleH = frames.Where(f => f.anim == "Idle").Select(f => Opaque(f.px, f.w, f.h).h).Max();
         float scale = s.Height / (float)Mathf.Max(1, idleH);
 
-        // 3. Pack: one row per animation, one cell per frame, bottom-aligned with feet centred.
-        int maxCols = Anims.Max(a => frames.Count(f => f.anim == a));
+        // 3. Pack: one row per animation, one cell per frame, feet on the cell's baseline and centred on the pivot.
+        int maxCols = Order.Max(o => o.count);
         int outW = NextPow2(maxCols * Cell), outH = NextPow2(Anims.Length * Cell);
         var outPx = new Color32[outW * outH];
         var rects = new List<SpriteRect>();
+        const int Base = 6;
         for (int r = 0; r < Anims.Length; r++)
+        foreach (var f in frames.Where(f => f.anim == Anims[r]))
         {
-            var row = frames.Where(f => f.anim == Anims[r]).ToList();
-            // Feet anchor for the row: the first frame's feet, so motion within an animation (lunges, falls) is kept.
-            float rowFeet = -1f; int rowBottom = -1;
-            foreach (var f in row)
+            var b = Opaque(f.px, f.w, f.h);
+            var (crop, cw, ch) = Crop(f.px, f.w, b);
+            var (img, iw, ih) = Resize(crop, cw, ch, scale);
+            float feet = (FeetX(f.px, f.w, f.h, b.y) - b.x) * scale;
+            int cellX = f.i * Cell, cellY = (Anims.Length - 1 - r) * Cell;
+            int ox = Mathf.Clamp(Mathf.RoundToInt(Cell / 2f - feet), 0, Mathf.Max(0, Cell - iw));
+            for (int y = 0; y < Mathf.Min(ih, Cell - Base); y++)
+            for (int x = 0; x < Mathf.Min(iw, Cell - ox); x++)
+                outPx[(cellY + Base + y) * outW + cellX + ox + x] = img[y * iw + x];
+            rects.Add(new SpriteRect
             {
-                var b = Opaque(f.px, f.w, f.h);
-                if (b.w <= 0) continue;
-                var (crop, cw, ch) = Crop(f.px, f.w, b);
-                var (img, iw, ih) = Resize(crop, cw, ch, scale);
-                if (rowFeet < 0f)
-                {
-                    rowFeet = (FeetX(f.px, f.w, f.h, b.y) - b.x) * scale;
-                    rowBottom = b.y;
-                }
-                // Keep this frame's offset relative to the row's first frame in source space.
-                var first = Opaque(row[0].px, row[0].w, row[0].h);
-                float dx = (b.x - first.x) * scale, dy = (b.y - first.y) * scale;
-                int cellX = f.i * Cell, cellY = (Anims.Length - 1 - r) * Cell;
-                int ox = Mathf.RoundToInt(Cell / 2f - rowFeet + dx), oy = Mathf.RoundToInt(6 + Mathf.Max(0f, dy));
-                ox = Mathf.Clamp(ox, 0, Mathf.Max(0, Cell - iw)); oy = Mathf.Clamp(oy, 0, Mathf.Max(0, Cell - ih));
-                for (int y = 0; y < Mathf.Min(ih, Cell); y++)
-                for (int x = 0; x < Mathf.Min(iw, Cell); x++)
-                    outPx[(cellY + oy + y) * outW + cellX + ox + x] = img[y * iw + x];
-                rects.Add(new SpriteRect
-                {
-                    name = $"{s.Name}_{Anims[r]}_{f.i}",
-                    rect = new Rect(cellX, cellY, Cell, Cell),
-                    alignment = SpriteAlignment.Custom,
-                    pivot = new Vector2(0.5f, 6f / Cell),
-                    spriteID = GUID.Generate(),
-                });
-            }
+                name = $"{s.Name}_{Anims[r]}_{f.i}",
+                rect = new Rect(cellX, cellY, Cell, Cell),
+                alignment = SpriteAlignment.Custom,
+                pivot = new Vector2(0.5f, (float)Base / Cell),
+                spriteID = GUID.Generate(),
+            });
         }
 
         string outPath = $"{SheetDir}/{s.Name}_Sheet.png";
@@ -299,10 +392,11 @@ public static class NewEnemies
         }
         c["Attack"] = Clip(s.Name, "Attack", false, T, keys.ToArray());
 
-        if (s.Kind == Kind.Grab)   // the heave: the back half of the attack (arms swinging through), played on Throw
+        if (s.Kind == Kind.Grab)
         {
-            var back = attack.Skip(strike).ToArray();
-            c["Throw"] = Even(s.Name, "Throw", back, 14f, false, 0.25f);
+            // Hold: the grab pose, held while he has Felipe. Throw: the heave overhead and the hurl.
+            c["Hold"] = Clip(s.Name, "Hold", true, 0.5f, new[] { (0f, attack[strike]) });
+            c["Throw"] = Even(s.Name, "Throw", attack.Skip(strike + 1).ToArray(), 9f, false, 0.2f);
         }
         return c;
     }
@@ -339,13 +433,25 @@ public static class NewEnemies
     static AnimatorController MakeController(Spec s, Dictionary<string, AnimationClip> clips)
     {
         string path = $"{AnimDir}/{s.Name}.controller";
-        if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) AssetDatabase.DeleteAsset(path);
-        var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+        // Rebuild in place (deleting and recreating the asset would leave the prefabs pointing at the deleted one).
+        var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+        if (ctrl == null) ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+        else
+        {
+            ctrl.parameters = new AnimatorControllerParameter[0];
+            var old = ctrl.layers[0].stateMachine;
+            foreach (var st in old.states.ToArray()) old.RemoveState(st.state);
+            foreach (var t in old.anyStateTransitions.ToArray()) old.RemoveAnyStateTransition(t);
+        }
         ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
         ctrl.AddParameter(new AnimatorControllerParameter { name = "AttackSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
         foreach (var t in new[] { "Attack", "Hurt", "Celebrate" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
         ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
-        if (clips.ContainsKey("Throw")) ctrl.AddParameter("Throw", AnimatorControllerParameterType.Trigger);
+        if (clips.ContainsKey("Throw"))
+        {
+            ctrl.AddParameter("Hold", AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("Throw", AnimatorControllerParameterType.Trigger);
+        }
 
         var sm = ctrl.layers[0].stateMachine;
         AnimatorState Add(string n, AnimationClip m, Vector2 pos) { var st = sm.AddState(n, pos); st.motion = m; st.writeDefaultValues = true; return st; }
@@ -377,7 +483,9 @@ public static class NewEnemies
         if (clips.TryGetValue("Throw", out var throwClip))
         {
             var thr = Add("Throw", throwClip, new Vector2(900, -100));
+            var hold = Add("Hold", clips["Hold"], new Vector2(900, 0));
             Go(thr, idle, 1f);
+            triggers.Add((hold, "Hold", false));
             triggers.Add((thr, "Throw", false));
         }
         foreach (var (state, trig, self) in triggers)

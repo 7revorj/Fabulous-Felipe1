@@ -6518,6 +6518,10 @@ MonoBehaviour:
       position: {x: 36.5, y: -2.62}
       wave: 1
       boss: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 38.5, y: -1.62}
+      wave: 1
+      boss: 0
     bossTitle: 
     bossSubtitle: 
     bossMusic: 
@@ -6547,6 +6551,10 @@ MonoBehaviour:
       position: {x: 52, y: -0.02000001}
       wave: 0
       boss: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 58.5, y: -2.2199998}
+      wave: 0
+      boss: 0
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 56.5, y: -1.02}
       wave: 1
@@ -6557,6 +6565,10 @@ MonoBehaviour:
       boss: 0
     - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
       position: {x: 56, y: -3.42}
+      wave: 1
+      boss: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 42, y: -0.62}
       wave: 1
       boss: 0
     bossTitle: 

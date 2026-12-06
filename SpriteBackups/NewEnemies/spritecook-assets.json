@@ -1,0 +1,8 @@
+{
+  "style_reference": { "asset_id": "e39806e1-6b91-40b9-82a9-2e10eec9dc3a", "label": "Ghastly Os Caras style reference (OsCaras_Sheet.png)" },
+  "assets": [
+    { "asset_id": "97fa5f67-6943-439a-8866-fbd8e6f65faf", "file": "src/Bouncer.png", "label": "Club bouncer pose sheet" },
+    { "asset_id": "dcc706a5-0c4d-42d5-8857-5677b9b872b8", "file": "src/Raver.png", "label": "Raver pose sheet" },
+    { "asset_id": "361463c2-d397-4fe0-a2a1-0d76a3f1ac27", "file": "src/Cultist.png", "label": "Hooded cultist pose sheet" }
+  ]
+}
