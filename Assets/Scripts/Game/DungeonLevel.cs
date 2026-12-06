@@ -71,9 +71,6 @@ namespace Ghastly
         [Tooltip("The LEVEL 2 card, shown once he's in (it stands in for the first room's title).")]
         [SerializeField] LevelCard card;
 
-        [Header("FX")]
-        [SerializeField] Sprite circle;
-
         public bool Fighting { get; private set; }
         public bool Exiting { get; private set; }
         public bool Entering { get; private set; }
@@ -213,11 +210,10 @@ namespace Ghastly
                 foreach (var s in e.spawns)
                 {
                     if (s.wave != w || !s.prefab) continue;
-                    Emerge(s.position);
-                    yield return new WaitForSeconds(0.35f);
-                    var spawned = Instantiate(s.prefab, s.position, Quaternion.identity);
-                    if (s.boss) yield return BossEntrance(e, spawned);
-                    yield return new WaitForSeconds(0.2f);
+                    // In from off-screen; the boss walks all the way in before his name card comes up.
+                    var spawned = EnemyEntrance.Spawn(this, s.prefab, s.position, out var walk);
+                    if (s.boss) { yield return walk; yield return BossEntrance(e, spawned); }
+                    yield return new WaitForSeconds(0.3f);
                 }
                 if (Boss)
                 {
@@ -269,24 +265,6 @@ namespace Ghastly
             if (finish) yield return finish.KO(fallen ? fallen.transform : null);
             Boss = null;
             Music.Play("music_dungeon", 2f);
-        }
-
-        // A burst of grave-dust where an enemy steps out of the dark.
-        void Emerge(Vector2 at)
-        {
-            Sfx.Play("eyes", 0.35f, 0.7f, 0.1f);
-            if (!circle) return;
-            for (int i = 0; i < 9; i++)
-            {
-                var go = new GameObject("Dust");
-                go.transform.position = at + new Vector2(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(-0.3f, 0.6f));
-                go.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.35f, 0.7f);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = circle;
-                sr.color = new Color(0.12f, 0.1f, 0.14f, 0.75f);
-                sr.sortingOrder = 3000;
-                go.AddComponent<FadeOut>();
-            }
         }
 
         IEnumerator ClimbOut()

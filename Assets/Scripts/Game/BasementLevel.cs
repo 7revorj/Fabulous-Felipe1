@@ -145,11 +145,13 @@ namespace Ghastly
             }
         }
 
+        // Spawns an enemy just off-screen in its lane; it walks in through the crowd to its spot.
         GameObject SpawnEnemy(GameObject prefab, Vector2 at)
         {
-            var go = Instantiate(prefab, at, Quaternion.identity, holder);
+            var go = Instantiate(prefab, EnemyEntrance.OffScreen(at), Quaternion.identity, holder);
             Shade(go);
             go.transform.SetParent(null, true);   // wakes up now, recording the shaded colour as its own
+            StartCoroutine(EnemyEntrance.WalkIn(go, at));
             return go;
         }
 
@@ -311,10 +313,8 @@ namespace Ghastly
                 foreach (var s in e.spawns)
                 {
                     if (s.wave != w || !s.prefab) continue;
-                    Emerge(s.position + Vector2.down * 0.38f);
-                    yield return new WaitForSeconds(0.35f);
-                    SpawnEnemy(s.prefab, s.position);
-                    yield return new WaitForSeconds(0.2f);
+                    SpawnEnemy(s.prefab, s.position);   // walks in from off-screen
+                    yield return new WaitForSeconds(0.3f);
                 }
                 yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
                 if (GameOver) yield break;
@@ -377,7 +377,7 @@ namespace Ghastly
             PlayMusic("music_club", 2f);
         }
 
-        // A burst from the fog machine where an enemy steps out of the crowd.
+        // A burst from the fog machine (the door to the stair down).
         void Emerge(Vector2 at)
         {
             Sfx.Play("smoke_hiss", 0.45f, 1f, 0.1f);
