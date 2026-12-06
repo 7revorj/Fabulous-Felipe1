@@ -9,7 +9,7 @@ namespace Ghastly
     /// The fake final boss, played by WaveManager between the manhole climb-out and the real boss intro.
     /// An engine roars off-screen and Two Guys on Moto skid up the street: letterbox, "TWO GUYS ON MOTO / The Final
     /// Boss", boss music, boss bar. They make drive-by passes at Felipe until a grab lands: hit-stop, "os caras robou
-    /// sua celular!", and they ride off laughing with his phone held high. Felipe breathes out ("phew"), the rooftop
+    /// sua celular!", and they ride off laughing with his phone held high. Felipe cries "Meu celular!", the rooftop
     /// rumbles, he jumps out of his skin, and the gargoyle's intro takes over. The theft line and Felipe's lines use the
     /// ending's DialogueBox (narration, and Felipe with his portrait). Built by AgentScripts/MotoBossSetup.cs.
     /// </summary>
@@ -24,7 +24,7 @@ namespace Ghastly
         [SerializeField] string title = MotoBoss.Title;
         [SerializeField] string subtitle = "The Final Boss";
         [SerializeField] string stolen = "os caras robou sua celular!";
-        [SerializeField] string relief = "phew";
+        [SerializeField] string relief = "Meu celular!";
         [SerializeField] string startled = "!?";
         [Tooltip("Where they enter from (off the right edge) and where they skid to a stop, x relative to Felipe.")]
         [SerializeField] float enterX = 14f, parkOffset = 5.5f;
@@ -123,10 +123,9 @@ namespace Ghastly
             yield return new WaitUntil(() => !pm.IsStunned);
             pm.Stop();
 
-            // 5. Phew.
+            // 5. "Meu celular!"
             yield return new WaitForSeconds(0.35f);
             pm.FaceTowards(new Vector2(dir, 0f));   // watching them go
-            Sfx.Play("phew", 0.9f);
             yield return box.Felipe(relief, felipePortrait);
             yield return new WaitForSeconds(0.2f);
 
