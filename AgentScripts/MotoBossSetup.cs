@@ -90,12 +90,19 @@ public static class MotoBossSetup
             int bottom = int.MaxValue, top = -1, left = int.MaxValue, right = -1;
             for (int y = 0; y < f.h; y++) for (int x = 0; x < f.w; x++)
                 if (f.px[y * f.w + x].a > 0) { bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y); left = Mathf.Min(left, x); right = Mathf.Max(right, x); }
-            // the wheels: the inked span over the bottom few rows
-            int wl = int.MaxValue, wr = -1;
+            // the wheels: the inked span over the bottom few rows (centre), and the front wheel's leading edge
+            // over the bottom 40 rows (stable in every pose: the grab arm and exhaust puffs are all at the back)
+            int wl = int.MaxValue, wr = -1, front = -1;
             for (int y = bottom; y < bottom + 6; y++) for (int x = 0; x < f.w; x++)
                 if (f.px[y * f.w + x].a > 0) { wl = Mathf.Min(wl, x); wr = Mathf.Max(wr, x); }
-            return (bottom, top, left, right, cx: (wl + wr) * 0.5f);
+            for (int y = bottom; y < Mathf.Min(top, bottom + 40); y++) for (int x = 0; x < f.w; x++)
+                if (f.px[y * f.w + x].a > 0) front = Mathf.Max(front, x);
+            return (bottom, top, left, right, cx: (wl + wr) * 0.5f, front);
         }).ToList();
+        // Line every pose up on the front wheel, at the idle pose's distance from it to the wheels' centre
+        // (a wheelie lifts the front wheel off the bottom rows, which would drag the centre back).
+        float frontToCentre = info[0].front - info[0].cx;
+        info = info.Select(n => (n.bottom, n.top, n.left, n.right, cx: n.front - frontToCentre, n.front)).ToList();
         int idleH = info[0].top - info[0].bottom + 1;
         int ppu = Mathf.RoundToInt(idleH / Height);
 

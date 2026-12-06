@@ -104,8 +104,17 @@ namespace Ghastly
             StopCoroutine(fight);   // the grab pose turns into the phone held high by itself
             float dir = moto.Dir, away = dir * 15f;
             Sfx.Play("moto_away", 1f, 1f, 0f);
-            var drive = StartCoroutine(moto.DriveTo(new Vector2(away, moto.LaneY(moto.transform.position.y, moto.transform.position.x, away)), 17f, false, false));
-            yield return new WaitForSeconds(2.6f);
+            // Easing off to wave it about on the way across the screen, then flooring it off the edge.
+            IEnumerator Getaway()
+            {
+                Vector2 p0 = moto.transform.position;
+                float slowTo = Mathf.Clamp(pt.position.x + dir * 7.5f, -8.5f, 8.5f);
+                if ((slowTo - p0.x) * dir > 0.5f) yield return moto.DriveTo(new Vector2(slowTo, moto.LaneY(p0.y, p0.x, slowTo)), 5.5f, false, false);
+                Sfx.Play("moto_rev", 0.6f, 1.2f, 0f);
+                yield return moto.DriveTo(new Vector2(away, moto.LaneY(p0.y, p0.x, away)), 17f, false, false);
+            }
+            var drive = StartCoroutine(Getaway());
+            for (float t = 0f; t < 4.5f && moto && (away - moto.transform.position.x) * dir > 0.05f; t += Time.deltaTime) yield return null;
             StopCoroutine(drive);
             Boss = null;
             Destroy(go);
