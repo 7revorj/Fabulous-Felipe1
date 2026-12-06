@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e23915408bf54dcba9d6ce156d9faf23
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - glowShader: {fileID: 4800000, guid: cc56550bd5bf4f6c9bb5c435c77390ce, type: 3}
+  - mistShader: {fileID: 4800000, guid: 3ecb2fbb43114aaf8ab85ba60cda2ddd, type: 3}
+  - mirrorShader: {fileID: 4800000, guid: 38117f4703c74d78b0b9c1cffb963706, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
