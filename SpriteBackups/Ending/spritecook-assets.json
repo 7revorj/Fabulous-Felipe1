@@ -1,0 +1,16 @@
+{
+  "Trevor": { "asset_id": "78cb50ad-501b-4bf5-a6c8-9cc6310be469", "sha12": "6db8b210a952", "label": "Trevor pose sheet (src/Trevor.png)" },
+  "Marina": { "asset_id": "2d648704-6442-4400-90ad-61530c430c67", "sha12": "b910670f38d9", "label": "Marina pose sheet (src/Marina.png)" },
+  "AcaiShop": { "asset_id": "7a96ad22-20c1-4854-9f95-433b7f7e46b9", "sha12": "1b99ea0cc919", "label": "Felipe, Trevor and Marina in the açaí shop (src/AcaiShop.png)" },
+  "Trevor_alt": { "asset_id": "b50cd142-3fdd-4a82-9fc9-8d12d55da3eb", "label": "Trevor pose sheet, unused variation" },
+  "Marina_alt": { "asset_id": "96a8d644-8f52-462f-a95e-eb520ab54ca3", "label": "Marina pose sheet, unused variation" },
+  "AcaiShop_alt": { "asset_id": "303659d2-5c14-4904-9118-4ade861b164a", "label": "açaí shop still, unused variation" },
+  "references": {
+    "Trevor_photo": "b0f62887-5ae3-4676-8381-e07197d8aadb",
+    "Marina_photo": "0b001216-d561-473a-a530-1952bbbc8a01",
+    "Trevor_and_Marina_photo": "56906e1d-48be-4c32-8a96-43d30cb80d4f",
+    "Felipe_sheet": "bfebae1e-a9da-4bda-bb00-0723c39d4ea2",
+    "style_OsCaras_sheet": "e39806e1-6b91-40b9-82a9-2e10eec9dc3a",
+    "style_Raver_sheet": "dcc706a5-0c4d-42d5-8857-5677b9b872b8"
+  }
+}
