@@ -51,6 +51,8 @@ namespace Ghastly
         [SerializeField] Color telegraphColor = new(1f, 0.85f, 0.2f);
 
         public static int Alive { get; private set; }
+        /// <summary>Scales the rest between attacks (a boss phase can make him attack more often).</summary>
+        public float CooldownScale { get; set; } = 1f;
 
         /// <summary>Hold still and do nothing (e.g. during a boss phase change). Resumes from a short cooldown.</summary>
         public bool Paused
@@ -201,7 +203,7 @@ namespace Ghastly
                     break;
 
                 case State.Attacking:
-                    if (!attacker.IsAttacking) EnterState(State.Cooldown, cooldown);
+                    if (!attacker.IsAttacking) EnterState(State.Cooldown, cooldown * CooldownScale);
                     break;
 
                 case State.Cooldown:

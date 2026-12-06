@@ -380,7 +380,7 @@ public static class DungeonStage
             ("THE CATACOMBS", "Beneath Rua 1033", 0f),
             ("THE OSSUARY", "Where the gang buries its trouble", 21f),
             ("THE FLOODED NAVE", "The gang's back way to the street", 41f),
-            ("THE SHAFT", "Moonlight, at last", 61f),
+            ("THE SHAFT", "Moonlight, at last... and someone in the way", 61f),
         };
         var ap = lso.FindProperty("areas"); ap.arraySize = areas.Length;
         for (int i = 0; i < areas.Length; i++)
@@ -391,8 +391,12 @@ public static class DungeonStage
             e.FindPropertyRelative("startX").floatValue = areas[i].x;
         }
 
+        // Os Caras only: the gargoyle is saved for the final boss. The one in the wife-beater (Caras_Tank) is out of the
+        // regular rotation: he's Shia LaBeouf, the boss of this level, waiting at the foot of the ladder.
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
-            track = Prefab("OsCaras/Caras_Track"), tank = Prefab("OsCaras/Caras_Tank");   // Os Caras only: the gargoyle is saved for the final boss
+            track = Prefab("OsCaras/Caras_Track"), shia = Prefab("Bosses/ShiaLabeouf");
+        if (!shia) throw new System.Exception("Assets/Prefabs/Bosses/ShiaLabeouf.prefab is missing: run ShiaBossSetup.All first");
+        // fwd < 0: no gate ahead to open. boss: the spawn that gets the name card, boss bar and K.O.
         var fights = new (string name, float trigger, float x0, float back, float fwd, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
             ("Ossuary", 23f, 20f, 20f, 40f, new[]
@@ -403,7 +407,11 @@ public static class DungeonStage
             ("Flooded Nave", 43f, 40f, 40f, 60f, new[]
             {
                 (cap, new Vector2(55f, -2.0f), 0), (track, new Vector2(57f, -4.2f), 0), (afro, new Vector2(52f, -0.4f), 0),
-                (tank, new Vector2(56.5f, -1.4f), 1), (big, new Vector2(44.5f, -4.4f), 1), (track, new Vector2(56f, -3.8f), 1),
+                (cap, new Vector2(56.5f, -1.4f), 1), (big, new Vector2(44.5f, -4.4f), 1), (track, new Vector2(56f, -3.8f), 1),
+            }),
+            ("Shia LaBeouf", 64.5f, 60f, 60f, -1f, new[]
+            {
+                (shia, new Vector2(72f, -1.8f), 0),
             }),
         };
         var ep = lso.FindProperty("encounters"); ep.arraySize = fights.Length;
@@ -412,9 +420,14 @@ public static class DungeonStage
             var f = fights[i]; var e = ep.GetArrayElementAtIndex(i);
             e.FindPropertyRelative("name").stringValue = f.name;
             e.FindPropertyRelative("triggerX").floatValue = f.trigger;
-            e.FindPropertyRelative("arena").rectValue = new Rect(f.x0, Bottom, 20f, Top - Bottom);
+            e.FindPropertyRelative("arena").rectValue = new Rect(f.x0, Bottom, Mathf.Min(20f, W - f.x0), Top - Bottom);
             SetArray(e.FindPropertyRelative("closeOnEnter"), new[] { gates[f.back] });
-            SetArray(e.FindPropertyRelative("openOnClear"), new[] { gates[f.fwd] });
+            SetArray(e.FindPropertyRelative("openOnClear"), f.fwd >= 0f ? new[] { gates[f.fwd] } : new DungeonGate[0]);
+            bool bossRoom = f.spawns.Any(sp => sp.p == shia);
+            e.FindPropertyRelative("bossTitle").stringValue = bossRoom ? "SHIA LABEOUF" : "";
+            e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Actual cannibal" : "";
+            e.FindPropertyRelative("bossMusic").stringValue = bossRoom ? "music_boss" : "";
+            e.FindPropertyRelative("bossIntro").floatValue = 1.8f;
             var sp = e.FindPropertyRelative("spawns"); sp.arraySize = f.spawns.Length;
             for (int j = 0; j < f.spawns.Length; j++)
             {
@@ -422,6 +435,7 @@ public static class DungeonStage
                 s.FindPropertyRelative("prefab").objectReferenceValue = f.spawns[j].p;
                 s.FindPropertyRelative("position").vector2Value = f.spawns[j].at + Vector2.up * FeetToRoot;
                 s.FindPropertyRelative("wave").intValue = f.spawns[j].wave;
+                s.FindPropertyRelative("boss").boolValue = f.spawns[j].p == shia;
             }
         }
         lso.ApplyModifiedPropertiesWithoutUndo();
