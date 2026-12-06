@@ -11,7 +11,7 @@ namespace Ghastly
 
         void OnGUI()
         {
-            if (waves == null || waves.Player == null) return;
+            if (waves == null || waves.Player == null || waves.InEnding) return;
             label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Color.white } };
             big ??= new GUIStyle(label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
 

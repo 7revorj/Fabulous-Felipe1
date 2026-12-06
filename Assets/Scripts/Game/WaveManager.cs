@@ -31,6 +31,8 @@ namespace Ghastly
         public Health Boss { get; private set; }
         public bool InCutscene { get; private set; }
         public bool Victory { get; private set; }
+        /// <summary>The ending cutscene is playing (the HUD hides).</summary>
+        public bool InEnding { get; private set; }
 
         void Start()
         {
@@ -68,6 +70,8 @@ namespace Ghastly
                 Victory = true;
                 Sfx.Play("victory", 0.9f, 1f, 0f, 0.9f);   // after the boss's death crash
                 WaveCleared?.Invoke();   // player celebrates
+                var ending = FindAnyObjectByType<EndingCutscene>();
+                if (ending) { InCutscene = InEnding = true; yield return ending.Play(player); }   // the door, Trevor & Marina, açaí
             }
         }
 
