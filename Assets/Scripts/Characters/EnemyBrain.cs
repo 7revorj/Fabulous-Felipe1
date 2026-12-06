@@ -319,6 +319,7 @@ namespace Ghastly
             attacker.Cancel();
             if (breath) breath.Cancel();
             foreach (var c in GetComponentsInChildren<Collider2D>()) c.enabled = false;
+            HealthPickup.TryDrop(transform.position, health.HasSuperArmor);   // maybe a lipstick; bosses drop a disco ball
             Destroy(gameObject, corpseTime);
             enabled = false;
         }
