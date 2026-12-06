@@ -2387,7 +2387,7 @@ public static class ManorArt
         // gallery
         P("Bookcase", 38.1f, 1.25f), P("Bookcase", 50.4f, 1.25f),
         P("SuitOfArmour", 40.6f, 1.1875f), P("SuitOfArmour", 47.4f, 1.1875f),
-        P("TVShelf", TVX, TVY), P("NeonSign_Manor", TVX, 4.75f),
+        P("TVShelf", TVX, TVY), P("NeonSign_Manor", TVX, 4.4f),
         P("Armchair", 42.0f, 0.625f), P("Armchair", 46.0f, 0.625f), P("BistroTable", 52.6f, 0.75f),
         // chapel
         P("PipeOrgan", OrganX, OrganY), P("RoseWindow", RoseX, RoseY),

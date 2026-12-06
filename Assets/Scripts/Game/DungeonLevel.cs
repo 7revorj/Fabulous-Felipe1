@@ -374,10 +374,9 @@ namespace Ghastly
                 GUI.color = Color.Lerp(new Color(0.9f, 0.2f, 0.2f), new Color(0.3f, 0.9f, 0.4f), player.Normalized);
                 GUI.DrawTexture(new Rect(18, 18, 256 * player.Normalized, 18), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
+                Hud.Text(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
                 Resurrection.DrawLives(286, 16);
-                GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
-                    "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
+                Hud.ControlsHint(label);
 
                 // Boss health bar along the bottom.
                 if (Boss != null && !Boss.IsDead && !bossIntroPlaying)
@@ -390,7 +389,7 @@ namespace Ghastly
                     GUI.color = frenzied ? Color.Lerp(new Color(0.95f, 0.3f, 0.05f), new Color(1f, 0.65f, 0.15f), pulse) : new Color(0.85f, 0.12f, 0.1f);
                     GUI.DrawTexture(new Rect(bx, by, w * Boss.Normalized, 18), Texture2D.whiteTexture);
                     GUI.color = frenzied ? new Color(1f, 0.7f, 0.35f) : Color.white;
-                    GUI.Label(new Rect(bx, by - 28, w, 26), frenzied ? bossName + "  -  FRENZY" : bossName, label);
+                    Hud.Text(new Rect(bx, by - 28, w, 26), frenzied ? bossName + "  -  FRENZY" : bossName, label);
                     GUI.color = Color.white;
                 }
             }
@@ -404,14 +403,15 @@ namespace Ghastly
                 GUI.color = bossTitle ? new Color(1f, 0.22f, 0.15f, a) : new Color(0.86f, 0.8f, 0.92f, a);
                 GUI.Label(new Rect(0, y, Screen.width, 60), titleText, titleStyle);
                 GUI.color = bossTitle ? new Color(1f, 0.85f, 0.75f, a) : new Color(0.75f, 0.35f, 0.35f, a);
-                GUI.Label(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
+                Hud.Text(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
             }
 
-            if (goAlpha > 0f && !Fighting && !Exiting)
+            if (goAlpha > 0f && !Fighting && !Exiting && player)
             {
-                float blink = Mathf.Repeat(Time.time * 2.5f, 1f) < 0.6f ? 1f : 0f;
-                GUI.color = new Color(1f, 0.85f, 0.3f, Mathf.Clamp01(goAlpha) * blink);
-                GUI.Label(new Rect(Screen.width - 260, Screen.height * 0.45f, 220, 60), "GO  ▶", big);
+                // The next fight's trigger, or once the boss is down, the ladder up to the manhole.
+                Vector2 feet = Feet(player.transform);
+                Vector2 target = encounterIndex < encounters.Length ? new Vector2(encounters[encounterIndex].triggerX + 0.5f, feet.y) : ladderBase;
+                GoSign.Draw(goAlpha, feet, target);
             }
 
             if (fade > 0f)

@@ -418,10 +418,9 @@ namespace Ghastly
                 GUI.color = Color.Lerp(new Color(0.9f, 0.2f, 0.2f), new Color(0.3f, 0.9f, 0.4f), player.Normalized);
                 GUI.DrawTexture(new Rect(18, 18, 256 * player.Normalized, 18), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
+                Hud.Text(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
                 Resurrection.DrawLives(286, 16);
-                GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
-                    "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
+                Hud.ControlsHint(label);
             }
 
             if (titleAlpha > 0f)
@@ -433,14 +432,15 @@ namespace Ghastly
                 GUI.color = new Color(1f, 0.85f, 0.97f, a);
                 GUI.Label(new Rect(0, y, Screen.width, 60), titleText, titleStyle);
                 GUI.color = new Color(0.55f, 0.85f, 1f, a);
-                GUI.Label(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
+                Hud.Text(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
             }
 
-            if (goAlpha > 0f && !Fighting && !Exiting && !InCutscene)
+            if (goAlpha > 0f && !Fighting && !Exiting && !InCutscene && player)
             {
-                float blink = Mathf.Repeat(Time.time * 2.5f, 1f) < 0.6f ? 1f : 0f;
-                GUI.color = new Color(1f, 0.5f, 0.85f, Mathf.Clamp01(goAlpha) * blink);
-                GUI.Label(new Rect(Screen.width - 260, Screen.height * 0.45f, 220, 60), "GO  ▶", big);
+                // The next fight's trigger, or once the club is clear, the old iron door.
+                Vector2 feet = Feet(player.transform);
+                Vector2 target = encounterIndex < encounters.Length ? new Vector2(encounters[encounterIndex].triggerX + 0.5f, feet.y) : doorFeet;
+                GoSign.Draw(goAlpha, feet, target, new Color(1f, 0.5f, 0.85f));
             }
 
             if (fade > 0f)

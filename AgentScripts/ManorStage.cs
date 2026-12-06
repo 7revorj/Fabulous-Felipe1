@@ -45,7 +45,7 @@ public static class ManorStage
         ("Candelabra", new(15.3125f, 1f)), ("Candelabra", new(35f, 1f)),
         ("Bookcase", new(38.09375f, 1.25f)), ("Bookcase", new(50.40625f, 1.25f)),
         ("SuitOfArmour", new(40.59375f, 1.1875f)), ("SuitOfArmour", new(47.40625f, 1.1875f)),
-        ("TVShelf", new(44f, 1.25f)), ("NeonSign_Manor", new(44f, 4.75f)),
+        ("TVShelf", new(44f, 1.25f)), ("NeonSign_Manor", new(44f, 4.4f)),
         ("Armchair", new(42f, 0.625f)), ("Armchair", new(46f, 0.625f)), ("BistroTable", new(52.59375f, 0.75f)),
         ("PipeOrgan", new(58f, 1.1875f)), ("RoseWindow", new(64f, 4.125f)),
         ("Candelabra", new(55.3125f, 1f)), ("Candelabra", new(61f, 1f)), ("Candelabra", new(66.90625f, 1f)), ("Candelabra", new(71.40625f, 1f)),
