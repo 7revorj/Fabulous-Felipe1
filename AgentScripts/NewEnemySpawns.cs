@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Puts the new regular enemies (Bouncer, Raver, Cultist; see NewEnemies.cs) into the saved Basement, Dungeon and Manor
+// Puts the new regular enemies (Bouncer, Raver, Cultist, Ghost; see NewEnemies.cs) into the saved Basement, Dungeon and Manor
 // scenes without rebuilding them: only the named encounters' spawn lists are replaced, everything else in the scene is
 // left as it is. The lists match the fights tables in BasementStage / DungeonStage / ManorStage, so a later rebuild from
 // those scripts gives the same spawns. Caras_Tank (Shia) and the gargoyle stay out of regular spawns. Re-runnable:
@@ -14,7 +14,8 @@ public static class NewEnemySpawns
 
     static (string p, float x, float y, int wave) S(string p, float x, float y, int wave) => (p, x, y, wave);
     const string Cap = "OsCaras/Caras_Cap", Afro = "OsCaras/Caras_Afro", Big = "OsCaras/Caras_Big", Track = "OsCaras/Caras_Track",
-        Bouncer = "OsCaras/Bouncer", Raver = "OsCaras/Raver", Cultist = "OsCaras/Cultist";
+        Bouncer = "OsCaras/Bouncer", Raver = "OsCaras/Raver", Cultist = "OsCaras/Cultist",
+        Ghost = "OsCaras/Ghost";
 
     public static string All()
     {
@@ -42,6 +43,7 @@ public static class NewEnemySpawns
                 ["Ossuary"] = new[]
                 {
                     S(Cap, 36.5f, -1.0f, 0), S(Afro, 35f, -4.2f, 0),
+                    S(Ghost, 33.5f, 0.3f, 0),
                     S(Big, 37f, 0.6f, 1), S(Track, 23f, -3.6f, 1), S(Cap, 36.5f, -3.0f, 1),
                     S(Cultist, 38.5f, -2.0f, 1),
                 },
@@ -51,15 +53,23 @@ public static class NewEnemySpawns
                     S(Cultist, 58.5f, -2.6f, 0),
                     S(Cap, 56.5f, -1.4f, 1), S(Big, 44.5f, -4.4f, 1), S(Track, 56f, -3.8f, 1),
                     S(Cultist, 42f, -1.0f, 1),
+                    S(Ghost, 48f, -2.8f, 1),
                 },
             }),
             Patch("Assets/Scenes/Manor.unity", "Ghastly.ManorLevel", new()
             {
+                ["Grand Hall"] = new[]
+                {
+                    S(Cap, 30f, -1.5f, 0), S(Afro, 32f, -4f, 0), S(Track, 25f, 0.3f, 0),
+                    S(Big, 33f, -2.6f, 1), S(Cap, 20f, -4.2f, 1), S(Afro, 28f, 0.2f, 1),
+                    S(Ghost, 34.5f, -0.8f, 1),
+                },
                 ["Gallery"] = new[]
                 {
                     S(Track, 50f, -1f, 0), S(Cap, 52f, -3.8f, 0), S(Afro, 46f, -4.6f, 0),
                     S(Cultist, 53f, -2.8f, 0),
                     S(Big, 51f, -2f, 1), S(Track, 41f, -4.8f, 1), S(Cap, 48f, 0f, 1),
+                    S(Ghost, 44f, -1.8f, 1),
                 },
                 ["Chapel"] = new[]
                 {
@@ -67,6 +77,7 @@ public static class NewEnemySpawns
                     S(Cultist, 70.5f, -1.2f, 0),
                     S(Track, 70f, -2.5f, 1), S(Big, 63f, -4.6f, 1), S(Cap, 58f, -0.6f, 1), S(Afro, 66f, 0.1f, 1),
                     S(Cultist, 56f, -3.8f, 1),
+                    S(Ghost, 62f, -0.8f, 1),
                 },
             }),
         };

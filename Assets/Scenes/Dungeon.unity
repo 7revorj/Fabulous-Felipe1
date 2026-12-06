@@ -6506,6 +6506,10 @@ MonoBehaviour:
       position: {x: 35, y: -3.8199997}
       wave: 0
       boss: 0
+    - prefab: {fileID: 1816904938302748722, guid: ea608a66883284160b8c7b1de91f9b0c, type: 3}
+      position: {x: 33.5, y: 0.68}
+      wave: 0
+      boss: 0
     - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
       position: {x: 37, y: 0.98}
       wave: 1
@@ -6571,6 +6575,10 @@ MonoBehaviour:
       position: {x: 42, y: -0.62}
       wave: 1
       boss: 0
+    - prefab: {fileID: 1816904938302748722, guid: ea608a66883284160b8c7b1de91f9b0c, type: 3}
+      position: {x: 48, y: -2.42}
+      wave: 1
+      boss: 0
     bossTitle: 
     bossSubtitle: 
     bossMusic: 
@@ -6634,6 +6642,7 @@ MonoBehaviour:
   subtitle: The catacombs beneath Rua 1033
   autoDelay: -1
   hold: 2.6
+  art: {fileID: 0}
 --- !u!1 &653123883
 GameObject:
   m_ObjectHideFlags: 0

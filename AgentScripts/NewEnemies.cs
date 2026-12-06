@@ -14,12 +14,15 @@ using UnityEngine.Rendering;
 //   Raver    (The Basement)  glow-sticked raver who hangs back in the fog, then dashes in across the lane (a long lunge).
 //   Cultist  (Dungeon, Manor) hooded cultist, very swift: keeps his distance, sidesteps when rushed (Evade) and throws
 //                             hex orbs (Projectile.cs).
+//   Ghost    (Dungeon, Manor) shackled phantom: hovers see-through, phases out (invisible, unhittable) to drift in, then
+//                             snaps solid to lunge with a chill claw swipe (GhostPhase.cs). Dissolves when beaten.
 // Each enemy has idle, walk, attack, hurt and K.O. animations. SpriteCook drew each one as a single pose sheet,
 // SpriteBackups/NewEnemies/src/<Name>.png (17 poses in three bands); Sheets() cuts out, scales and packs them into
 // Assets/Sprites/NewEnemies/<Name>_Sheet.png, sliced into <Name>_<Anim>_<i> sprites with feet-centred pivots.
 // Prefabs are variants of Assets/Prefabs/Enemy.prefab (as the Os Caras are), saved next to them in Assets/Prefabs/OsCaras,
 // and driven by EnemyBrain. Run after CarasEnemies.All. Re-runnable:
 //   NewEnemies.All()   (= Sheets() + Build())
+//   NewEnemies.Ghost() (the ghost only: leaves the other three prefabs and the Hex as they are)
 public static class NewEnemies
 {
     const string RawDir = "SpriteBackups/NewEnemies";
@@ -31,7 +34,7 @@ public static class NewEnemies
     const int Cell = 320;
     static readonly string[] Anims = { "Idle", "Walk", "Attack", "Hurt", "KO" };
 
-    enum Kind { Grab, Dash, Thrower }
+    enum Kind { Grab, Dash, Thrower, Phase }
 
     class Spec
     {
@@ -62,9 +65,20 @@ public static class NewEnemies
                 Range = 2f, Box = Vector2.zero, Lunge = 0f,
                 AttackRange = 6.5f, MinDistance = 3f, Cooldown = 1.0f, Retreat = 4f, Lane = 0.25f,
                 Fps = new[] { 3f, 10f, 12f, 8f, 7f }, StrikeFrame = 3 },
+        new() { Name = "Ghost", Kind = Kind.Phase, Height = 150, Hp = 45, Speed = 3.2f, Mass = 0.8f,
+                Dmg = 8, Kb = 6f, Stun = 0.35f, Startup = 0.45f, Active = 0.3f, Recovery = 0.45f,
+                Range = 0.5f, Box = new Vector2(0.95f, 0.6f), Lunge = 13f,   // ~2.3 units, shorter than the raver's dash
+                AttackRange = 2.6f, MinDistance = 0.9f, Cooldown = 1.5f, Retreat = 0f, Lane = 0.3f,
+                Fps = new[] { 3f, 7f, 12f, 8f, 6f }, StrikeFrame = 3 },
     };
 
     public static string All() => Sheets() + " | " + Build();
+
+    public static string Ghost()
+    {
+        Directory.CreateDirectory(SheetDir);
+        return PackSheet(Roster.First(s => s.Name == "Ghost")) + " | " + Build("Ghost");
+    }
 
     // ================= Sheets =================
 
@@ -344,13 +358,14 @@ public static class NewEnemies
 
     static Dictionary<string, Sprite> sprites;
 
-    public static string Build()
+    public static string Build(string only = null)
     {
         Directory.CreateDirectory(AnimDir);
-        var hex = BuildHex();
+        var hex = only == null || only == "Cultist" ? BuildHex() : null;
         var made = new List<string>();
         foreach (var s in Roster)
         {
+            if (only != null && s.Name != only) continue;
             sprites = AssetDatabase.LoadAllAssetsAtPath($"{SheetDir}/{s.Name}_Sheet.png").OfType<Sprite>().ToDictionary(x => x.name);
             if (sprites.Count == 0) throw new System.Exception($"no sprites in {SheetDir}/{s.Name}_Sheet.png: run Sheets first");
             var clips = MakeClips(s);
@@ -584,18 +599,24 @@ public static class NewEnemies
                 {
                     Kind.Dash => new Color(0.55f, 1f, 0.55f),      // glow-stick green
                     Kind.Thrower => new Color(0.85f, 0.55f, 1f),   // hex violet
+                    Kind.Phase => new Color(0.6f, 1f, 0.9f),       // spectral sea-green
                     _ => new Color(1f, 0.8f, 0.35f),
                 };
             });
             var slash = inst.transform.Find("Slash").GetComponent<SpriteRenderer>();
-            slash.color = s.Kind == Kind.Dash ? new Color(0.5f, 1f, 0.6f, 0.7f) : new Color(1f, 0.62f, 0.2f, 0.75f);
+            slash.color = s.Kind switch
+            {
+                Kind.Dash => new Color(0.5f, 1f, 0.6f, 0.7f),
+                Kind.Phase => new Color(0.7f, 1f, 0.95f, 0.6f),
+                _ => new Color(1f, 0.62f, 0.2f, 0.75f),
+            };
             Set(inst.GetComponent<MeleeAttacker>(), so =>
             {
                 so.FindProperty("moveMultiplierWhileAttacking").floatValue = 0f;
                 var a = so.FindProperty("combo");
                 a.arraySize = 1;
                 var p = a.GetArrayElementAtIndex(0);
-                p.FindPropertyRelative("name").stringValue = s.Kind switch { Kind.Grab => "Grab", Kind.Dash => "Dash", _ => "Hex" };
+                p.FindPropertyRelative("name").stringValue = s.Kind switch { Kind.Grab => "Grab", Kind.Dash => "Dash", Kind.Phase => "Chill", _ => "Hex" };
                 p.FindPropertyRelative("damage").intValue = s.Dmg;
                 p.FindPropertyRelative("knockback").floatValue = s.Kb;
                 p.FindPropertyRelative("hitStun").floatValue = s.Stun;
@@ -631,6 +652,18 @@ public static class NewEnemies
                     so.FindProperty("duration").floatValue = 0.2f;
                     so.FindProperty("cooldown").floatValue = 1.2f;
                 });
+            }
+            if (s.Kind == Kind.Phase)
+            {
+                var g = inst.GetComponent<GhostPhase>(); if (!g) g = inst.AddComponent<GhostPhase>();
+                Set(g, so =>
+                {
+                    so.FindProperty("body").objectReferenceValue = sr;
+                    so.FindProperty("bobber").objectReferenceValue = spriteTr;
+                });
+                // Long enough to watch it dissolve (GhostPhase fades it out over the K.O.).
+                Set(inst.GetComponent<EnemyBrain>(), so => so.FindProperty("corpseTime").floatValue = 1f);
+                inst.transform.Find("Shadow").localScale = Vector3.Scale(inst.transform.Find("Shadow").localScale, new Vector3(0.8f, 0.8f, 1));
             }
             return PrefabUtility.SaveAsPrefabAsset(inst, $"{PrefabDir}/{s.Name}.prefab");
         }
