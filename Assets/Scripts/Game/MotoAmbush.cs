@@ -28,6 +28,12 @@ namespace Ghastly
         [SerializeField] string startled = "!?";
         [Tooltip("Where they enter from (off the right edge) and where they skid to a stop, x relative to Felipe.")]
         [SerializeField] float enterX = 14f, parkOffset = 5.5f;
+        [Tooltip("Seconds Felipe stands listening to the engine (his dance cut short) before they come into view.")]
+        [SerializeField] float listenTime = 1.1f;
+        [Tooltip("Top speed of the arrival up the street (they brake to a stop beside him).")]
+        [SerializeField] float arriveSpeed = 10f;
+        [Tooltip("The stand-off once they've stopped: seconds before the title card and boss bar.")]
+        [SerializeField] float standoff = 1.6f;
 
         /// <summary>The moto's Health while they're on the street (shown on the boss bar), else null.</summary>
         public Health Boss { get; private set; }
@@ -53,10 +59,11 @@ namespace Ghastly
             cutscene(true);
             Freeze();
 
-            // 1. An engine screams up the street; they skid to a stop beside him.
+            // 1. An engine screams up the street, cutting his manhole dance short; they skid to a stop beside him.
             Sfx.Play("moto_rev", 1f, 0.9f, 0f);
-            yield return new WaitForSeconds(0.5f);
-            pm.FaceTowards(Vector2.right);
+            if (anim) anim.Play("Idle", 0, 0f);   // the dance stops dead
+            pm.FaceTowards(Vector2.right);         // ...what was that?
+            yield return new WaitForSeconds(listenTime);
             float laneY = Mathf.Clamp(pt.position.y, -4.6f, 0.4f);
             float parkX = Mathf.Clamp(pt.position.x + parkOffset, -7.5f, 7.5f);
             if (Mathf.Abs(parkX - pt.position.x) < 3f) parkX = pt.position.x - parkOffset;
@@ -65,11 +72,16 @@ namespace Ghastly
             var moto = go.GetComponent<MotoBoss>();
             Boss = go.GetComponent<Health>();
             Sfx.Play("moto_pass", 0.9f, 0.9f, 0f);
-            yield return moto.DriveTo(new Vector2(parkX, moto.LaneY(laneY, pt.position.x, parkX)), 16f);
+            yield return moto.DriveTo(new Vector2(parkX, moto.LaneY(laneY, pt.position.x, parkX)), arriveSpeed);
             moto.Face(pt.position.x - parkX);
             pm.FaceTowards(new Vector2(Mathf.Sign(parkX - pt.position.x), 0f));
             Sfx.Play("slam", 0.35f, 1.6f);
             Shake(0.08f, 0.2f);
+
+            // A stand-off: they sit there idling at him for a beat before anything is announced.
+            yield return new WaitForSeconds(standoff * 0.55f);
+            Sfx.Play("moto_rev", 0.55f, 1.05f, 0f);
+            yield return new WaitForSeconds(standoff * 0.45f);
 
             // 2. The title card, played completely straight.
             Music.Stop(0.3f);
