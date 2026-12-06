@@ -4,9 +4,9 @@ using UnityEngine.Rendering.Universal;
 namespace Ghastly
 {
     /// <summary>
-    /// A health pickup an enemy drops when it dies: a lipstick (small heal) or, rarer, a disco ball (big heal; bosses
-    /// always drop one). It pops out of the body, bounces, bobs with a glow, and heals Felipe when he walks over it,
-    /// but only while he's hurt, so it waits for him. It blinks out after a while if he leaves it.
+    /// A pickup an enemy drops when it dies: a lipstick (heals, and only taken while Felipe is hurt, so it waits for
+    /// him) or, rarer, a disco ball power-up (bosses always drop one): DiscoFever, 8.5 s of invulnerability under a
+    /// mirror ball. It pops out of the body, bounces and bobs with a glow, and blinks out after a while if he leaves it.
     /// Art lives in Resources/UI (AgentScripts/UiArt.cs); everything is built in code, so no prefab or scene wiring.
     /// </summary>
     public class HealthPickup : MonoBehaviour
@@ -18,7 +18,7 @@ namespace Ghastly
         const float LowHealthBonus = 0.25f;   // added while Felipe is below LowHealth
         const float LowHealth = 0.35f;
         const float DiscoShare = 0.25f;       // of the drops, how many are disco balls
-        const int LipstickHeal = 20, DiscoHeal = 45;
+        const int LipstickHeal = 20;
         const float Life = 14f, BlinkFor = 3f;
         const float ReachX = 0.6f, ReachY = 0.4f;   // pickup radius around his feet (y is squashed: it's a floor)
         const float FeetToRoot = 0.38f;             // characters' root sits this far above their feet
@@ -110,7 +110,7 @@ namespace Ghastly
             born = Time.time;
             popVel = 4.2f;   // it pops up out of the body
             height = 0.2f;
-            healed = kind == Kind.Lipstick ? LipstickHeal : DiscoHeal;
+            healed = kind == Kind.Lipstick ? LipstickHeal : 0;
         }
 
         void Update()
@@ -158,35 +158,40 @@ namespace Ghastly
                 if (t > Life) { Destroy(gameObject); return; }
             }
 
-            if (!landed || player == null || player.IsDead || player.Current >= player.Max) return;
+            if (!landed || player == null || player.IsDead) return;
+            if (kind == Kind.Lipstick && player.Current >= player.Max) return;   // the power-up is always worth taking
             Vector2 d = (Vector2)(player.transform.position - Vector3.up * FeetToRoot - transform.position);
             if ((d.x / ReachX) * (d.x / ReachX) + (d.y / ReachY) * (d.y / ReachY) > 1f) return;
 
-            int before = player.Current;
-            player.Heal(healed);
-            healed = player.Current - before;
             collectedAt = Time.time;
             sprite.enabled = shadow.enabled = true;
-            if (kind == Kind.Lipstick) Sfx.Play("kiss_pop", 0.8f, 1.15f);
-            else { Sfx.Play("glass_clink", 0.7f, 1.2f); Sfx.Play("holy_rise", 0.35f, 1.6f, 0f); }
+            if (kind == Kind.Lipstick)
+            {
+                int before = player.Current;
+                player.Heal(healed);
+                healed = player.Current - before;
+                Sfx.Play("kiss_pop", 0.8f, 1.15f);
+            }
+            else DiscoFever.Activate(player);
         }
 
-        // "+20" floats up from where it was picked up.
+        // "+20" (or "DISCO FEVER!") floats up from where it was picked up.
         GUIStyle style;
         void OnGUI()
         {
-            if (collectedAt < 0f || healed <= 0) return;
+            if (collectedAt < 0f || (kind == Kind.Lipstick && healed <= 0)) return;
+            string text = kind == Kind.Lipstick ? "+" + healed : "DISCO FEVER!";
             var cam = Camera.main;
             if (!cam) return;
             float u = Mathf.Clamp01((Time.time - collectedAt) / CollectTime);
             Vector3 sp = cam.WorldToScreenPoint(transform.position + Vector3.up * (1.1f + u * 0.5f));
             style ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             style.fontSize = Mathf.RoundToInt(Screen.height / 30f);
-            var r = new Rect(sp.x - 60, Screen.height - sp.y - 20, 120, 40);
+            var r = new Rect(sp.x - 160, Screen.height - sp.y - 20, 320, 40);
             GUI.color = new Color(0f, 0f, 0f, 1f - u);
-            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), "+" + healed, style);
+            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), text, style);
             GUI.color = kind == Kind.Lipstick ? new Color(1f, 0.45f, 0.65f, 1f - u) : new Color(0.7f, 0.95f, 1f, 1f - u);
-            GUI.Label(r, "+" + healed, style);
+            GUI.Label(r, text, style);
             GUI.color = Color.white;
         }
     }

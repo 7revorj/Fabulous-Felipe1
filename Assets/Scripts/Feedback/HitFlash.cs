@@ -39,7 +39,7 @@ namespace Ghastly
         {
             if (health.IsDead) return;
             // Blink while invulnerable (e.g. during a dash).
-            bool hidden = health.IsInvulnerable && !health.Immune && Mathf.Repeat(Time.time * 20f, 1f) > 0.5f;
+            bool hidden = health.IsInvulnerable && !health.Immune && !health.Shielded && Mathf.Repeat(Time.time * 20f, 1f) > 0.5f;
             var c = target.color;
             c.a = hidden ? 0.35f : 1f;
             target.color = c;

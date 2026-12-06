@@ -62,8 +62,8 @@ namespace Ghastly
                 var target = col.GetComponentInParent<Health>();
                 if (target != null)
                 {
-                    if (target.Immune && target.Team != team)
-                    {   // e.g. a boss mid phase-change: the shot splashes off harmlessly rather than passing through
+                    if ((target.Immune || target.Shielded) && target.Team != team)
+                    {   // e.g. a boss mid phase-change, or Felipe under the disco ball: the shot splashes off harmlessly
                         transform.position = hits[i].centroid;
                         End();
                         return;

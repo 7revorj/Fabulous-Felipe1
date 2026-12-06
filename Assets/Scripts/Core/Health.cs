@@ -29,16 +29,24 @@ namespace Ghastly
         public Team Team => team;
         public bool IsDead => Current <= 0;
         public bool HasSuperArmor => superArmor;
-        public bool IsInvulnerable => Immune || Time.time < invulnerableUntil;
+        public bool IsInvulnerable => Immune || Shielded || Time.time < invulnerableUntil;
         /// <summary>Can't be hurt, without the invulnerability blink (e.g. a boss mid phase-change).</summary>
         public bool Immune { get; set; }
+        /// <summary>
+        /// Can't be hurt for a while thanks to a power-up (Disco Fever). Kept apart from Immune, which cutscenes
+        /// switch on and off, so neither cancels the other. No blink: the power-up has its own look.
+        /// </summary>
+        public bool Shielded => Time.time < shieldedUntil;
+        public float ShieldLeft => Mathf.Max(0f, shieldedUntil - Time.time);
+        /// <summary>Shield for this many seconds from now (a second pickup restarts the clock).</summary>
+        public void Shield(float seconds) => shieldedUntil = Time.time + seconds;
         public float Normalized => maxHealth > 0 ? (float)Current / maxHealth : 0f;
 
         public event Action<DamageInfo> Damaged;
         public event Action<int, int> Changed;   // current, max
         public event Action Died;
 
-        float invulnerableUntil;
+        float invulnerableUntil, shieldedUntil = -1f;
 
         void Awake() => Current = maxHealth;
 
