@@ -12,10 +12,12 @@ namespace Ghastly
     /// beat-locked strobe, an occasional laser fan and mirror-ball sparkles. No pink or purple light anywhere.
     /// Enemies are turned into silhouettes (ClubSilhouette) as they appear. One per scene.
     ///
-    /// The strobe only ever lights the subjects in the room (Felipe, enemies, the DJ, the crowd): silhouettes flare
-    /// their outline, everyone else gets a ClubStrobeSubject overlay. The screen, the floor, the fog and the global
-    /// light never flash. Photosensitivity: about one flash a second on beats 1 and 3, eased in and out over ~0.3 s
-    /// rather than popped, and hard-limited to 2 in any second (well under WCAG 2.3.1's 3).
+    /// The strobe lights the room like a light, by each thing's own colours. The subjects (Felipe, enemies, the DJ, the
+    /// crowd) take the full flash and are briefly seen in colour: silhouettes show their colours through the black
+    /// and flare their outline, everyone else gets a ClubStrobeSubject overlay. Every other sprite in the room (the
+    /// bar, stools, speakers, booth, columns, crates, door, signs, the back wall) takes a softer overlay. The floor,
+    /// the fog, the global light and the screen as a whole never flash. Photosensitivity: about one flash a second on
+    /// beats 1 and 3, eased in and out over ~0.3 s rather than popped, and hard-limited to 2 in any second (well under WCAG 2.3.1's 3).
     /// </summary>
     [DisallowMultipleComponent]
     public class ClubAtmosphere : MonoBehaviour
@@ -59,6 +61,10 @@ namespace Ghastly
         [SerializeField] bool silhouetteEnemies = true;
         [Tooltip("Let the strobe catch Felipe, the DJ and the crowd too (enemies catch it on their silhouette rim).")]
         [SerializeField] bool strobeSubjects = true;
+        [Tooltip("Let the strobe catch every other sprite in the room as well (never the floor).")]
+        [SerializeField] bool strobeProps = true;
+        [Tooltip("How strongly the strobe lights props and the back wall, by their own colours.")]
+        [SerializeField, Range(0f, 2f)] float propFlash = 0.8f;
 
         [Header("Assets (assigned by default; runtime fallbacks use Shader.Find)")]
         [SerializeField] Shader fogShader;
@@ -81,7 +87,8 @@ namespace Ghastly
 
         struct Layer { public MeshRenderer r; public Material m; public float yMin, yMax; }
         readonly List<Layer> layers = new();
-        Material flashMat;
+        Material flashMat, propFlashMat, floorFlashMat;
+        readonly HashSet<SpriteRenderer> strobeSeen = new();
         Mesh quad;
         Camera cam;
 
@@ -135,7 +142,19 @@ namespace Ghastly
             if (!fogShader) fogShader = Shader.Find("Ghastly/ClubFog");
             if (!flashShader) flashShader = Shader.Find("Ghastly/ClubFlash");
             if (silhouetteMaterial) ClubSilhouette.Material = silhouetteMaterial;
-            if (flashShader) ClubStrobeSubject.Material = flashMat = new Material(flashShader) { name = "ClubFlash (runtime)" };
+            if (flashShader)
+            {
+                ClubStrobeSubject.Material = flashMat = new Material(flashShader) { name = "ClubFlash (runtime)" };
+                // Props: lit by their colours only, no outline. The floor sprite: the same, above the wall line only.
+                propFlashMat = new Material(flashShader) { name = "ClubFlash Prop (runtime)" };
+                propFlashMat.SetFloat("_Body", propFlash);
+                propFlashMat.SetFloat("_Lift", 0f);
+                propFlashMat.SetFloat("_Rim", 0f);
+                floorFlashMat = new Material(propFlashMat) { name = "ClubFlash Wall (runtime)" };
+                floorFlashMat.SetFloat("_MinY", wallY);
+                ClubStrobeSubject.PropMaterial = propFlashMat;
+                ClubStrobeSubject.FloorMaterial = floorFlashMat;
+            }
 
             quad = new Mesh { name = "ClubQuad" };
             quad.SetVertices(new[] { new Vector3(0, 0), new Vector3(1, 0), new Vector3(0, 1), new Vector3(1, 1) });
@@ -385,7 +404,7 @@ namespace Ghastly
 
         void UpdateStrobe()
         {
-            // Only the subjects take this (their shaders read _ClubStrobe); the global light just follows Calm.
+            // Only the overlays and silhouettes take this (their shaders read _ClubStrobe); the global light just follows Calm.
             float t = Time.realtimeSinceStartup - flashAt;
             float k = t < FlashRise ? Mathf.SmoothStep(0f, 1f, t / FlashRise)
                     : t < FlashRise + FlashFall ? Mathf.SmoothStep(1f, 0f, (t - FlashRise) / FlashFall) : 0f;
@@ -419,6 +438,7 @@ namespace Ghastly
                 nextScan = now + 0.25f;
                 if (silhouetteEnemies) SilhouetteEnemies();
                 if (strobeSubjects) StrobeSubjects();
+                if (strobeProps) StrobeProps();
             }
         }
 
@@ -490,10 +510,31 @@ namespace Ghastly
                 if (!d.GetComponent<ClubStrobeSubject>()) ClubStrobeSubject.Apply(d.gameObject);
         }
 
+        void StrobeProps()
+        {
+            // Every other sprite in the room, each on its own. Characters are left to StrobeSubjects (run first), the
+            // copies, silhouettes and health bars are skipped, and the floor sprite only lights above the wall line.
+            var silhouette = ClubSilhouette.Material;
+            strobeSeen.RemoveWhere(r => !r);   // shots, sparks and pickups come and go
+            foreach (var r in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude))
+            {
+                if (!strobeSeen.Add(r)) continue;
+                var m = r.sharedMaterial;
+                if (ClubStrobeSubject.IsFlash(m) || (silhouette && m == silhouette)) continue;
+                var owner = r.GetComponentInParent<ClubStrobeSubject>();
+                if ((owner && owner.KindOf == ClubStrobeSubject.Kind.Subject) || r.GetComponentInParent<Health>() || r.GetComponentInParent<Dancer>()
+                    || r.GetComponentInParent<WorldHealthBar>() || r.GetComponentInParent<BasementFallbackFx>()) continue;
+                bool floor = r.name == "Floor" || (r.sprite && r.sprite.name.StartsWith("BasementFloor"));
+                ClubStrobeSubject.Apply(r.gameObject, floor ? ClubStrobeSubject.Kind.Floor : ClubStrobeSubject.Kind.Prop);
+            }
+        }
+
         void OnDestroy()
         {
             foreach (var l in layers) if (l.m) Destroy(l.m);
             if (flashMat) Destroy(flashMat);
+            if (propFlashMat) Destroy(propFlashMat);
+            if (floorFlashMat) Destroy(floorFlashMat);
             if (quad) Destroy(quad);
         }
 
