@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine;
 // Pickup and UI pixel art, drawn in code (Point filtered, uncompressed), written to Assets/Resources/UI so the game
 // loads it by name (HealthPickup, BossPortrait, LevelCard):
 //  - Pickup_Lipstick, Pickup_DiscoBall_0..7 (a turning mirror ball), Pickup_Shadow: 32 px/unit, pivot bottom-centre,
-//  - Portrait_Shia, Portrait_Gargoyle, Portrait_DJBlackout: 80x80 framed busts cropped from the bosses' own sprite sheets,
+//  - Portrait_Shia, Portrait_Gargoyle, Portrait_DJBlackout, Portrait_TwoGuysOnMoto: 80x80 framed busts cropped from the bosses' own sprite sheets,
 //  - LevelCard_1..4: 192x64 framed scenes shown over the LEVEL cards (street, dungeon, basement, manor).
 // Run: unity command script run --file AgentScripts/UiArt.cs --entry UiArt.BuildAssets
 // Writes only Assets/Resources/UI/. Re-runnable.
@@ -15,6 +16,7 @@ public static class UiArt
     const string CarasPng = "Assets/Sprites/OsCaras/OsCaras_Sheet.png";
     const string GargoylePng = "Assets/Sprites/Gargoyle/Gargoyle_Sheet.png";
     const string DJPng = "Assets/Sprites/DJBoss/DJ_Sheet.png";
+    const string MotoPng = "Assets/Sprites/MotoBoss/Moto_Sheet.png";
     const int PPU = 32;
     public const int DiscoFrames = 8;
 
@@ -265,6 +267,31 @@ public static class UiArt
         // DJ Blackout: DJ_Idle_0 (top-left cell of DJ_Sheet, mohawk tip at y 2130); mohawk, visor and headphones,
         // in a hot-pink frame on a club-cyan glow.
         Portrait("Portrait_DJBlackout", DJPng, 161, 2062, C(214, 58, 160), C(40, 168, 214), C(20, 10, 40));
+        // Two Guys on Moto (the fake final boss): both helmets, from Moto_Idle_0 (the top-left cell of Moto_Sheet),
+        // found from the art since the cell size depends on the cut; chrome frame on a sodium-orange streetlight glow.
+        if (File.Exists(MotoPng) && HelmetsCrop(MotoPng, out int mx, out int my))
+            Portrait("Portrait_TwoGuysOnMoto", MotoPng, mx, my, C(170, 176, 186), C(214, 120, 48), C(26, 14, 22));
+    }
+
+    // The 72 px crop over the riders' heads in the sheet's top-left frame: centred on the ink in its top 40 rows,
+    // with the helmet tops 4 px under the crop's top edge.
+    static bool HelmetsCrop(string sheet, out int sx, out int sy)
+    {
+        sx = sy = 0;
+        var sprite = AssetDatabase.LoadAllAssetsAtPath(sheet).OfType<Sprite>().FirstOrDefault(s => s.name == "Moto_Idle_0");
+        if (!sprite) return false;
+        var r = sprite.rect;
+        var px = LoadPng(sheet, out int w);
+        int top = -1;
+        for (int y = (int)r.yMax - 1; y >= (int)r.y && top < 0; y--)
+            for (int x = (int)r.x; x < (int)r.xMax; x++) if (px[y * w + x].a > 40) { top = y; break; }
+        if (top < 0) return false;
+        int x0 = int.MaxValue, x1 = -1;
+        for (int y = top; y > top - 40 && y >= (int)r.y; y--)
+            for (int x = (int)r.x; x < (int)r.xMax; x++) if (px[y * w + x].a > 40) { x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); }
+        sx = Mathf.Clamp((x0 + x1) / 2 - 36, 0, w - 72);
+        sy = Mathf.Max(0, top + 4 - 72 + 1);
+        return true;
     }
 
     static void Portrait(string name, string sheet, int sx, int sy, Color32 frame, Color32 bgCentre, Color32 bgEdge)

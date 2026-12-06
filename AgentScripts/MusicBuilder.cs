@@ -8,6 +8,7 @@ using UnityEngine;
 //  music_stage: the main theme. Title screen and street fight. A minor, 118 BPM Brazilian disco-funk:
 //               four-on-the-floor kick, samba surdo and tamborim, syncopated synth bass, funky stabs, a lead hook.
 //  music_boss:  the boss fight. D minor, 140 BPM: church organ, distorted lead riff, driving bass and drums.
+//  music_acai:  the ending, in the açaí shop and under the credits. D major, 128 BPM bossa nova.
 //  music_dungeon: below the streets. D minor, 66 BPM, slow and cold: a sub drone, a dark pad with a Phrygian
 //               Eb turn, glassy bells echoing off the walls, a ghostly whistle melody, a far-off heartbeat drum,
 //               water dripping somewhere in the dark and a draught moaning through the tunnels. A cavernous reverb.
@@ -656,6 +657,61 @@ public static class MusicBuilder
         Master("music_fever", 0.32f, 0.26f);
     }
 
+    // The ending: Felipe, Trevor and Marina in the açaí shop, then the credits. D major, 128 BPM bossa nova:
+    // nylon-ish plucked chords strummed on the bossa pattern, a soft bass on one and three with its fifth on the
+    // "and", rim clicks on the clave, a shaker, a light kick, a warm pad and a breathy flute melody with an echo.
+    static void Acai()
+    {
+        rng = new System.Random(2026);
+        Setup(16, 128f, 0.05f);
+        int[][] chords =
+        {
+            new[] { 54, 57, 61, 64 }, new[] { 54, 57, 61, 64 },   // Dmaj9
+            new[] { 56, 62, 66, 68 }, new[] { 56, 62, 66, 68 },   // E9
+            new[] { 55, 59, 62, 66 }, new[] { 55, 61, 64, 66 },   // Em9, A13
+            new[] { 54, 57, 61, 64 }, new[] { 55, 58, 61, 64 },   // Dmaj9, A7b9
+            new[] { 55, 59, 62, 66 }, new[] { 55, 58, 62, 64 },   // Gmaj7, Gm6
+            new[] { 54, 57, 61, 64 }, new[] { 54, 57, 59, 63 },   // F#m7, B7
+            new[] { 55, 59, 62, 66 }, new[] { 55, 61, 64, 66 },   // Em9, A13
+            new[] { 54, 57, 61, 64 }, new[] { 54, 57, 61, 64 },   // Dmaj9
+        };
+        int[] roots = { 38, 38, 40, 40, 40, 33, 38, 33, 43, 43, 42, 35, 40, 33, 38, 38 };
+        var tune = new List<(int, float, float, int)>
+        {
+            (0,0,6,78),(0,6,2,76),(0,8,6,74),(0,14,2,73), (1,0,12,76),(1,12,4,69),
+            (2,0,6,80),(2,6,2,78),(2,8,6,74),(2,14,2,71), (3,0,12,78),(3,12,4,76),
+            (4,0,4,79),(4,4,4,78),(4,8,4,76),(4,12,4,74), (5,0,6,73),(5,6,2,74),(5,8,8,76),
+            (6,0,6,81),(6,6,2,78),(6,8,8,74),             (7,0,4,73),(7,4,4,76),(7,8,4,79),(7,12,4,82),
+            (8,0,8,83),(8,8,4,81),(8,12,4,79),            (9,0,8,82),(9,8,8,76),
+            (10,0,6,81),(10,6,2,80),(10,8,8,76),          (11,0,6,78),(11,6,2,75),(11,8,8,81),
+            (12,0,6,79),(12,6,2,78),(12,8,8,74),          (13,0,4,76),(13,4,4,73),(13,8,8,69),
+            (14,0,16,74),                                 (15,4,2,69),(15,6,2,71),(15,8,2,73),(15,10,6,76),
+        };
+        float strum = 0.007f * SR;
+        for (int bar = 0; bar < 16; bar++)
+        {
+            int r = roots[bar];
+            // bass: root on one (long), fifth on the "and" of two, root on three, fifth leading on.
+            foreach (var (st, len, iv) in new (float, float, int)[] { (0, 5, 0), (6, 2, 7), (8, 5, 0), (14, 2, 7) })
+                Note(Kind.Bass, At(bar, st), len * stepLen / SR * 0.85f, r + iv, 0.42f, 0.05f);
+            // guitar: the bossa comping pattern, alternating between two bars, each chord strummed low to high
+            var hits = bar % 2 == 0 ? new[] { 0f, 3f, 6f, 10f, 12f } : new[] { 2f, 4f, 7f, 10f, 13f };
+            foreach (float st in hits)
+                for (int k = 0; k < 4; k++)
+                    Note(Kind.Pluck, At(bar, st) + Mathf.RoundToInt(k * strum), 1.4f * stepLen / SR, chords[bar][k], 0.085f, 0.28f);
+            foreach (int n in chords[bar]) Note(Kind.Pad, At(bar, 0), 16 * stepLen / SR, n - 12, 0.035f, 0.4f);
+            // percussion
+            Kick(At(bar, 0), 0.32f); Kick(At(bar, 6), 0.18f); Kick(At(bar, 8), 0.28f); Kick(At(bar, 14), 0.18f);
+            foreach (float st in bar % 2 == 0 ? new[] { 0f, 3f, 6f, 10f, 13f } : new[] { 2f, 6f, 10f })
+                Tamborim(At(bar, st), 0.12f);
+            for (int st = 0; st < 16; st++) Hat(At(bar, st), st % 4 == 2 ? 0.16f : 0.08f, false);
+            if (bar == 0 || bar == 8) Crash(At(bar, 0), 0.12f);
+        }
+        foreach (var (b, st, len, n) in tune)
+            Note(Kind.Whistle, At(b, st), len * stepLen / SR * 0.93f, n, 0.15f, 0.35f, 0.22f);
+        Master("music_acai", 0.4f, 0.25f, 1.4f, 0.78f, 0.3f, 1.3f);
+    }
+
     static void Import(string n)
     {
         var imp = (AudioImporter)AssetImporter.GetAtPath($"{Dir}/{n}.wav");
@@ -692,5 +748,15 @@ public static class MusicBuilder
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         Import("music_dungeon");
         return $"rendered music_dungeon ({N / (float)SR:0.0} s loop) in {sw.ElapsedMilliseconds} ms";
+    }
+
+    // Renders only the ending's bossa, leaving the other tracks untouched.
+    public static string AcaiOnly()
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        Acai();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        Import("music_acai");
+        return $"rendered music_acai ({N / (float)SR:0.0} s loop) in {sw.ElapsedMilliseconds} ms";
     }
 }

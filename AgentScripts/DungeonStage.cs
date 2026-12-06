@@ -398,6 +398,9 @@ public static class DungeonStage
         // The hooded cultist: a swift skirmisher who keeps his distance and throws hexes. One per room, the room's mini-boss.
         GameObject cultist = Prefab("OsCaras/Cultist");
         if (!cultist) throw new System.Exception("Assets/Prefabs/OsCaras/Cultist.prefab is missing: run NewEnemies.All first");
+        // The shackled ghost: hovers in, phases out of reach, then lunges with a chill swipe.
+        GameObject ghost = Prefab("OsCaras/Ghost");
+        if (!ghost) throw new System.Exception("Assets/Prefabs/OsCaras/Ghost.prefab is missing: run NewEnemies.Ghost first");
         if (!shia) throw new System.Exception("Assets/Prefabs/Bosses/ShiaLabeouf.prefab is missing: run ShiaBossSetup.All first");
         // fwd < 0: no gate ahead to open. boss: the spawn that gets the name card, boss bar and K.O.
         var fights = new (string name, float trigger, float x0, float back, float fwd, (GameObject p, Vector2 at, int wave)[] spawns)[]
@@ -405,6 +408,7 @@ public static class DungeonStage
             ("Ossuary", 23f, 20f, 20f, 40f, new[]
             {
                 (cap, new Vector2(36.5f, -1.0f), 0), (afro, new Vector2(35f, -4.2f), 0),
+                (ghost, new Vector2(33.5f, 0.3f), 0),
                 (big, new Vector2(37f, 0.6f), 1), (track, new Vector2(23f, -3.6f), 1), (cap, new Vector2(36.5f, -3.0f), 1),
                 (cultist, new Vector2(38.5f, -2.0f), 1),
             }),
@@ -414,6 +418,7 @@ public static class DungeonStage
                 (cultist, new Vector2(58.5f, -2.6f), 0),
                 (cap, new Vector2(56.5f, -1.4f), 1), (big, new Vector2(44.5f, -4.4f), 1), (track, new Vector2(56f, -3.8f), 1),
                 (cultist, new Vector2(42f, -1.0f), 1),
+                (ghost, new Vector2(48f, -2.8f), 1),
             }),
             ("Shia LaBeouf", 64.5f, 60f, 60f, -1f, new[]
             {

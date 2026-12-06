@@ -1,0 +1,10 @@
+{
+  "style_references": [
+    { "asset_id": "e39806e1-6b91-40b9-82a9-2e10eec9dc3a", "label": "Ghastly Os Caras style reference (OsCaras_Sheet.png)" },
+    { "asset_id": "0b37be92-2626-4780-8cd5-225455d3c6a2", "label": "DJ Blackout pose sheet" }
+  ],
+  "assets": [
+    { "asset_id": "f57b5433-e032-402a-96c2-65c054496c0f", "file": "src/Moto.png", "sha12": "8c9353b3e67e", "label": "Two Guys on Moto pose sheet (used): idle x2, ride x2, snatch, getaway" },
+    { "asset_id": "42f87ce8-0558-4d91-acca-1739bba10f76", "file": "candidates/A.png", "sha12": "17e01fc58085", "label": "Two Guys on Moto pose sheet (alternate)" }
+  ]
+}

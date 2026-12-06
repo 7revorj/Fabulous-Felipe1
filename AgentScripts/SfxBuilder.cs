@@ -529,6 +529,68 @@ public static class SfxBuilder
         imp.defaultSampleSettings = s; imp.forceToMono = true; imp.SaveAndReimport();
     }
 
+    // ---------- Two Guys on Moto: a little single-cylinder street bike ----------
+    // Engine: a narrow firing pulse at the firing rate plus a saw at twice it, a rough low-passed exhaust noise that
+    // swells with each firing, and hard drive. The rate (Hz) and level follow curves over time.
+    static void Engine(Buf b, Func<float, float> rate, Func<float, float> amp, float start = 0f, float len = -1f)
+    {
+        float l = len < 0 ? b.Dur - start : len;
+        b.Osc(p => Sq(p, 0.22f) * (0.75f + 0.25f * Noise()), rate, amp, start, l);
+        b.Osc(Saw, t => rate(t) * 2.01f, t => amp(t) * 0.45f, start, l);
+        b.Noise(t => rate(t) * 14f, t => amp(t) * 0.55f, start, l, 0f);
+    }
+
+    static void Moto()
+    {
+        { // moto_rev: two throttle blips, brap... BRAAP
+            var b = new Buf(1.3f);
+            Engine(b, t => t < 0.5f ? 34f + 70f * Mathf.Sin(Mathf.Clamp01(t / 0.45f) * Mathf.PI) : 34f + 105f * Mathf.Sin(Mathf.Clamp01((t - 0.52f) / 0.72f) * Mathf.PI * 0.85f),
+                t => 0.55f * Mathf.Clamp01(t * 30f) * (t > 1.15f ? Mathf.Clamp01((1.3f - t) / 0.15f) : 1f));
+            b.Drive(2.2f); b.Crush(14);
+            Save("moto_rev", b, 0.8f);
+        }
+        { // moto_pass: flat out past the listener, the pitch dropping as it goes by (Doppler)
+            var b = new Buf(1.6f);
+            const float pass = 0.6f;
+            Engine(b, t => 118f * (t < pass ? Lerp(1.12f, 1.08f, t / pass) : Lerp(0.86f, 0.8f, (t - pass) / 1f)) * (1f + 0.02f * Mathf.Sin(t * 50f)),
+                t => 0.9f / (1f + 9f * (t - pass) * (t - pass)) * Mathf.Clamp01(t * 6f));
+            b.Noise(t => 900f, t => 0.25f / (1f + 30f * (t - pass) * (t - pass)));   // the wind of it
+            b.Drive(1.8f); b.Crush(14);
+            Save("moto_pass", b, 0.85f);
+        }
+        { // moto_away: pulling away through two gear changes, fading down the street
+            var b = new Buf(2.8f);
+            Engine(b, t => { float g = t < 0.8f ? t / 0.8f : t < 1.7f ? (t - 0.8f) / 0.9f : (t - 1.7f) / 1.1f; return Lerp(70f, 135f, g) * (t < 0.8f ? 1f : t < 1.7f ? 0.92f : 0.86f); },
+                t => 0.8f * Exp(t, 1.1f) * Mathf.Clamp01(t * 20f));
+            b.Drive(1.8f); b.Crush(14);
+            Save("moto_away", b, 0.8f);
+        }
+        { // snatch: a quick grab, a swipe of air and a click
+            var b = new Buf(0.3f);
+            b.Noise(t => ExpSweep(600f, 6000f, t / 0.18f), t => 0.6f * Exp(t, 0.07f) * Mathf.Clamp01(t * 200f));
+            b.Osc(p => Sq(p), t => 1900f, t => 0.25f * Exp(t, 0.012f), 0.11f, 0.05f);
+            Save("snatch", b, 0.6f);
+        }
+        { // phew: a breathy sigh of relief, "ph" then a falling "ew"
+            var b = new Buf(0.9f);
+            b.Noise(t => 3000f, t => 0.35f * Exp(t, 0.05f), 0f, 0.12f);
+            b.Band(t => Lerp(900f, 420f, t / 0.7f), 6f, t => 0.7f * Mathf.Clamp01(t * 12f) * Exp(t, 0.35f), 0.05f, 0.8f);
+            b.Band(t => Lerp(2200f, 1500f, t / 0.7f), 8f, t => 0.3f * Mathf.Clamp01(t * 12f) * Exp(t, 0.3f), 0.05f, 0.8f);
+            Save("phew", b, 0.55f);
+        }
+    }
+
+    /// <summary>Renders only the moto sounds (moto_rev, moto_pass, moto_away, snatch, phew), leaving the others untouched.</summary>
+    public static string MotoOnly()
+    {
+        Directory.CreateDirectory(Dir);
+        made.Clear(); rng = new System.Random(1717);
+        Moto();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        foreach (var n in made) Import(n);
+        return $"{made.Count} sounds: {string.Join(", ", made)}";
+    }
+
     // Renders only the dungeon sounds (drips, iron gate, manhole lid), leaving the others untouched.
     public static string DungeonOnly()
     {
@@ -766,6 +828,9 @@ public static class SfxBuilder
 
         // ================= Dungeon =================
         Dungeon();
+
+        // ================= Two Guys on Moto =================
+        Moto();
 
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         foreach (var n in made) Import(n);

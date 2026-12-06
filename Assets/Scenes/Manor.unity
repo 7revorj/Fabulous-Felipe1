@@ -9606,6 +9606,9 @@ MonoBehaviour:
     - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
       position: {x: 28, y: 0.58}
       wave: 1
+    - prefab: {fileID: 1816904938302748722, guid: ea608a66883284160b8c7b1de91f9b0c, type: 3}
+      position: {x: 34.5, y: -0.42000002}
+      wave: 1
   - name: Gallery
     triggerX: 38.5
     arena:
@@ -9639,6 +9642,9 @@ MonoBehaviour:
       wave: 1
     - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
       position: {x: 48, y: 0.38}
+      wave: 1
+    - prefab: {fileID: 1816904938302748722, guid: ea608a66883284160b8c7b1de91f9b0c, type: 3}
+      position: {x: 44, y: -1.42}
       wave: 1
   - name: Chapel
     triggerX: 56.5
@@ -9678,6 +9684,9 @@ MonoBehaviour:
       wave: 1
     - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
       position: {x: 56, y: -3.42}
+      wave: 1
+    - prefab: {fileID: 1816904938302748722, guid: ea608a66883284160b8c7b1de91f9b0c, type: 3}
+      position: {x: 62, y: -0.42000002}
       wave: 1
   card: {fileID: 1010901232}
   music: music_club_muffled
@@ -9724,6 +9733,7 @@ MonoBehaviour:
   subtitle: Somebody's house, above the club
   autoDelay: -1
   hold: 2.6
+  art: {fileID: 0}
 --- !u!4 &1010901233
 Transform:
   m_ObjectHideFlags: 0
