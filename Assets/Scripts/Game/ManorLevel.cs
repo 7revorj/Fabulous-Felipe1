@@ -27,6 +27,8 @@ namespace Ghastly
         public ManorDoor[] closeOnEnter;
         public ManorDoor[] openOnClear;
         public ManorSpawn[] spawns;
+        [Tooltip("Optional sfx played as the doors shut and the fight begins.")]
+        public string sting;
     }
 
     [Serializable]
@@ -38,9 +40,11 @@ namespace Ghastly
     }
 
     /// <summary>
-    /// Level 4, played first: the Dark Manor. Felipe wakes on a vampire's canopy bed as lightning flashes, fights his
-    /// way room by room (the doors slam shut behind him and swing open once a room is cleared), and when the chapel
-    /// falls quiet the bookcase slides aside on a stair down to the club. Built by AgentScripts/ManorStage.cs.
+    /// Level 4, played first: the Dark Manor. Felipe wakes on a vampire's canopy bed to a clock tolling and a lightning
+    /// strike, fights his way room by room (the doors slam shut behind him and swing open once a room is cleared), and
+    /// when the chapel falls quiet the bookcase slides aside on a stair down to the club. The storm, candlelight, mist,
+    /// cobwebs, bats and mirror belong to <see cref="ManorAtmosphere"/>; this plays the thunder on its cue, flashes the
+    /// painted stained glass with its lightning and runs the music, rain and room sounds. Built by AgentScripts/ManorStage.cs.
     /// </summary>
     public class ManorLevel : MonoBehaviour
     {
@@ -50,8 +54,17 @@ namespace Ghastly
         [SerializeField] ManorArea[] areas;
         [SerializeField] ManorEncounter[] encounters;
         [SerializeField] LevelCard card;
-        [SerializeField] string music = "music_club_muffled";
         [SerializeField] float restartDelay = 2f;
+
+        [Header("Audio")]
+        [SerializeField] string music = "music_manor";
+        [Tooltip("The music box heard while he lies on the bed.")]
+        [SerializeField] string calmMusic = "music_manor_calm";
+        [Tooltip("Looping rain on the glass under everything (Resources/Sfx).")]
+        [SerializeField] string rain = "rain_window";
+        [SerializeField, Range(0f, 1f)] float rainVolume = 0.32f;
+        [Tooltip("Seconds between random floorboard creaks while he walks (random in this range).")]
+        [SerializeField] Vector2 creakGap = new(6f, 16f);
 
         [Header("Waking up")]
         [Tooltip("Where his feet are while he lies on the bed (the rig is turned on its back, head toward the pillows).")]
@@ -60,17 +73,17 @@ namespace Ghastly
         [SerializeField] float lieRootY = 1.2f;
         [Tooltip("Where he lands, feet on the floor, when he swings off the bed.")]
         [SerializeField] Vector2 standFeet = new(5.6f, 0.35f);
-        [SerializeField] float lieTime = 1.8f;
+        [SerializeField] float lieTime = 3.2f;
 
-        [Header("Storm")]
+        [Header("Atmosphere")]
+        [SerializeField] ManorAtmosphere atmosphere;
+        [Tooltip("The painted stained glass: tinted cold between strikes, flaring white with the atmosphere's lightning.")]
         [SerializeField] SpriteRenderer[] stainedGlass;
-        [SerializeField] Light2D lightning;
         [SerializeField] Color glassIdle = new(0.72f, 0.66f, 0.74f);
-        [SerializeField] Vector2 lightningGap = new(7f, 15f);
-
-        [Header("Chandeliers")]
+        [Tooltip("Chandelier roots handed to the atmosphere to sway on their chains.")]
         [SerializeField] Transform[] chandeliers;
-        [SerializeField] float swingDegrees = 2.2f;
+        [Tooltip("Invisible glass masks over the painted mirrors, handed to the atmosphere as vampire mirrors.")]
+        [SerializeField] SpriteRenderer[] mirrors;
 
         [Header("The way out")]
         [SerializeField] SpriteRenderer secretBookcase;
@@ -79,6 +92,8 @@ namespace Ghastly
         [Tooltip("Feet position at the foot of the hidden stair; walking here leaves the level.")]
         [SerializeField] Vector2 exitFeet = new(69f, 1.25f);
         [SerializeField] string nextScene = "Basement";
+        [Tooltip("Plays as he goes down; its tail is the club track's lead-in, so the next scene loads as it ends.")]
+        [SerializeField] string stairSound = "stair_down_bass";
 
         [Header("FX")]
         [SerializeField] Sprite circle;
@@ -89,11 +104,10 @@ namespace Ghastly
         bool secretOpened;
 
         int areaShown = -1, encounterIndex;
-        float titleAlpha, goAlpha, fade = 1f, fadeTarget, fadeSpeed = 1.4f, nextLightning, flash;
+        float titleAlpha, goAlpha, fade = 1f, fadeTarget, fadeSpeed = 1.4f, nextCreak;
         string titleText, subText;
         GUIStyle titleStyle, subStyle, label, big;
-        float[] chandelierPhase;
-        float lightningBase;
+        AudioSource rainSource;
 
         void Start()
         {
@@ -103,22 +117,53 @@ namespace Ghastly
                 if (Resurrection.WillRise(player)) return;
                 Music.Stop(1.5f); StartCoroutine(Restart());
             };
-            Music.Play(music, 3f);
-            chandelierPhase = new float[chandeliers.Length];
-            for (int i = 0; i < chandelierPhase.Length; i++) chandelierPhase[i] = i * 1.7f;
-            if (lightning) { lightningBase = lightning.intensity; lightning.intensity = 0f; }
+            if (!atmosphere) atmosphere = ManorAtmosphere.Instance ? ManorAtmosphere.Instance : FindAnyObjectByType<ManorAtmosphere>();
+            if (atmosphere)
+            {
+                foreach (var c in chandeliers) if (c) atmosphere.Register(c);
+                foreach (var m in mirrors) if (m) atmosphere.RegisterMirror(m);
+                atmosphere.Thunder += OnThunder;
+            }
             foreach (var g in stainedGlass) if (g) g.color = glassIdle;
             if (stairGlow) stairGlow.enabled = false;
-            nextLightning = Time.time + 2f;
+            StartRain();
+            nextCreak = Time.time + UnityEngine.Random.Range(creakGap.x, creakGap.y);
             if (card) areaShown = 0;
             if (player) StartCoroutine(Wake());
-            else fadeTarget = 0f;
+            else { fadeTarget = 0f; Music.Play(music, 2f); }
         }
 
-        // He comes to on the vampire's bed: a flash of lightning, then he sits up and swings off onto the floor.
+        void OnDestroy()
+        {
+            if (atmosphere) atmosphere.Thunder -= OnThunder;
+        }
+
+        // The thunder follows each flash; the shorter the delay the closer the strike, so the nearer, louder clap.
+        void OnThunder(float delay)
+        {
+            bool near = delay < 0.8f;
+            float vol = near ? Mathf.Lerp(0.95f, 0.75f, Mathf.InverseLerp(0.3f, 0.8f, delay)) : Mathf.Lerp(0.7f, 0.5f, Mathf.InverseLerp(0.8f, 1.5f, delay));
+            Sfx.Play((near ? "thunder_near_" : "thunder_far_") + UnityEngine.Random.Range(0, 2), vol, 1f, 0.05f);
+            if (cameraFollow && near) cameraFollow.Shake(0.05f, 0.35f);
+        }
+
+        void StartRain()
+        {
+            var clip = Resources.Load<AudioClip>("Sfx/" + rain);
+            if (!clip) return;
+            rainSource = gameObject.AddComponent<AudioSource>();
+            rainSource.clip = clip; rainSource.loop = true; rainSource.playOnAwake = false; rainSource.spatialBlend = 0f;
+            rainSource.volume = 0f;
+            rainSource.Play();
+        }
+
+        // He comes to on the vampire's bed: the music box, a clock tolling somewhere in the house, then lightning, and
+        // he sits up and swings off onto the floor as the manor's theme kicks in.
         IEnumerator Wake()
         {
             Entering = true;
+            if (atmosphere) atmosphere.Calm = true;
+            Music.Play(calmMusic, 1.5f);
             var t = player.transform;
             var pc = player.GetComponent<PlayerController>();
             var body = player.GetComponent<Rigidbody2D>();
@@ -139,11 +184,13 @@ namespace Ghastly
             if (anim) anim.SetFloat("Speed", 0f);
 
             fadeSpeed = 0.5f; fadeTarget = 0f;
+            Sfx.Play("clock_toll", 0.55f, 1f, 0f, 0.6f);
             yield return new WaitForSeconds(lieTime);
-            Strike();
+            if (atmosphere) { atmosphere.Calm = false; atmosphere.Strike(); }
             yield return new WaitForSeconds(0.7f);
 
-            Sfx.Play("swing", 0.3f, 0.7f);
+            Sfx.Play("bed_creak", 0.8f, 1f, 0.03f);
+            Music.Play(music, 2.5f);
             Vector3 rootFrom = t.position, rootTo = (Vector3)standFeet + Vector3.up * 0.38f;
             Vector3 rigFrom = rig ? rig.position : Vector3.zero;
             for (float u = 0f; u < 1f; u += Time.deltaTime / 0.85f)
@@ -160,7 +207,7 @@ namespace Ghastly
             t.position = rootTo;
             if (rig) { rig.localPosition = rigLocal; rig.localRotation = Quaternion.identity; }
             foreach (var r in hidden) if (r) r.enabled = true;
-            Sfx.Play("stairs_step_0", 0.5f, 0.9f);
+            Sfx.Play("floor_creak_0", 0.6f);
             body.simulated = true;
             player.Immune = false;
             if (pc) pc.enabled = true;
@@ -174,16 +221,15 @@ namespace Ghastly
             fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime * fadeSpeed);
             titleAlpha = Mathf.MoveTowards(titleAlpha, 0f, Time.deltaTime * 0.3f);
             goAlpha = Mathf.MoveTowards(goAlpha, 0f, Time.deltaTime * 0.25f);
-            Storm();
-            for (int i = 0; i < chandeliers.Length; i++)
-                if (chandeliers[i])
-                    chandeliers[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 0.8f + chandelierPhase[i]) * swingDegrees + flash * 1.5f);
+            if (rainSource) rainSource.volume = rainVolume * Sfx.Volume * (1f - fade * 0.6f) * (Exiting ? 0.3f : 1f);
+            FlashGlass();
 
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !Exiting)
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
             if (player == null || player.IsDead || Exiting || Entering) return;
             float x = player.transform.position.x;
+            Creaks();
 
             for (int i = areas.Length - 1; i >= 0; i--)
                 if (x >= areas[i].startX)
@@ -201,30 +247,23 @@ namespace Ghastly
                 StartCoroutine(GoDown());
         }
 
-        // Lightning behind the stained glass now and then: two quick flashes, then thunder.
-        void Storm()
+        // The painted glass follows the atmosphere's lightning, so the art and the shafts it throws flash as one.
+        void FlashGlass()
         {
-            if (Time.time >= nextLightning)
-            {
-                nextLightning = Time.time + UnityEngine.Random.Range(lightningGap.x, lightningGap.y);
-                Strike();
-            }
-            flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 3.5f);
-            if (lightning) lightning.intensity = lightningBase * flash;
-            var c = Color.Lerp(glassIdle, Color.white * 1.6f, flash);
-            foreach (var g in stainedGlass) if (g) { c.a = 1f; g.color = c; }
+            float flash = atmosphere ? atmosphere.LightningLevel : 0f;
+            var c = Color.Lerp(glassIdle, Color.white * 1.6f, Mathf.Clamp01(flash * 1.3f));
+            c.a = 1f;
+            foreach (var g in stainedGlass) if (g) g.color = c;
         }
 
-        void Strike() => StartCoroutine(Strikes());
-
-        IEnumerator Strikes()
+        // Old boards: now and then one complains under his feet.
+        void Creaks()
         {
-            flash = 1f;
-            yield return new WaitForSeconds(0.12f);
-            flash = 0.35f;
-            yield return new WaitForSeconds(0.08f);
-            flash = 0.9f;
-            Sfx.Play("rumble", 0.55f, 0.75f, 0.1f, UnityEngine.Random.Range(0.3f, 0.9f));
+            if (Time.time < nextCreak) return;
+            var body = player.GetComponent<Rigidbody2D>();
+            if (!body || body.linearVelocity.sqrMagnitude < 0.5f) return;
+            nextCreak = Time.time + UnityEngine.Random.Range(creakGap.x, creakGap.y);
+            Sfx.Play("floor_creak_" + UnityEngine.Random.Range(0, 3), 0.45f, 1f, 0.08f);
         }
 
         static Vector2 Feet(Transform t) => (Vector2)t.position + Vector2.down * 0.38f;
@@ -240,6 +279,7 @@ namespace Ghastly
         {
             Fighting = true;
             foreach (var d in e.closeOnEnter) if (d) d.Close();
+            if (!string.IsNullOrEmpty(e.sting)) Sfx.Play(e.sting, 0.8f, 1f, 0f, 0.25f);
             if (cameraFollow) cameraFollow.Bounds = e.arena;
             yield return new WaitForSeconds(0.6f);
 
@@ -286,21 +326,26 @@ namespace Ghastly
             }
         }
 
-        // The chapel is quiet: somewhere a stone grinds, and the bookcase slides aside on a stair going down.
+        // The chapel is quiet: a draft from below snuffs a candle, the bookcase grinds aside on a stair going down,
+        // and bats pour out of the dark behind it.
         IEnumerator OpenSecret()
         {
             secretOpened = true;
             yield return new WaitForSeconds(0.8f);
-            Sfx.Play("door_iron_grind", 0.7f, 0.8f, 0f);
-            if (cameraFollow) cameraFollow.Shake(0.06f, 0.9f);
-            yield return new WaitForSeconds(0.7f);
+            Sfx.Play("candle_snuff", 0.7f);
+            yield return new WaitForSeconds(0.5f);
+            Sfx.Play("bookcase_slide", 0.85f, 1f, 0f);
+            if (cameraFollow) cameraFollow.Shake(0.06f, 1.2f);
+            yield return new WaitForSeconds(1.6f);
             if (secretBookcase && secretOpen) secretBookcase.sprite = secretOpen;
             if (stairGlow) stairGlow.enabled = true;
-            Sfx.Play("slam", 0.35f, 0.6f, 0f);
+            if (atmosphere && secretBookcase) atmosphere.BatBurst((Vector2)secretBookcase.transform.position + Vector2.up * 1.6f, 7);
+            Sfx.Play("bats_flutter", 0.6f);
             ShowTitle("THE HIDDEN STAIR", "The music is coming from below");
         }
 
-        // Into the opening and down the stair: he shrinks into the dark, the screen fades, and we cut to the club.
+        // Into the opening and down the stair: he shrinks into the dark as the club's bass rises out of the stairwell,
+        // and the next scene loads just as that sound ends on the club track's loop point.
         IEnumerator GoDown()
         {
             Exiting = true;
@@ -312,26 +357,31 @@ namespace Ghastly
             var body = player.GetComponent<Rigidbody2D>();
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
+            if (atmosphere) atmosphere.Calm = true;
             var t = player.transform;
             var anim = t.GetComponentInChildren<Animator>();
             var renderers = t.GetComponentsInChildren<SpriteRenderer>();
             foreach (var r in renderers) if (r.name == "Shadow" || r.GetComponentInParent<WorldHealthBar>(true)) r.enabled = false;
-            Music.Stop(1.6f);
-            Sfx.Play("stairs_step_1", 0.5f, 0.9f);
+
+            var stair = Resources.Load<AudioClip>("Sfx/" + stairSound);
+            float length = stair ? stair.length : 2.5f;
+            float started = Time.unscaledTime;
+            Music.Stop(1.2f);
+            Sfx.Play(stairSound, 1f, 1f, 0f);
+
             Vector3 from = t.position, to = new(exitFeet.x, exitFeet.y + 1.25f + 0.38f);
             Vector3 s0 = t.localScale;
-            fadeSpeed = 0.9f; fadeTarget = 1f;
-            for (float u = 0f; u < 1f; u += Time.deltaTime / 1.6f)
+            float walk = Mathf.Min(1.6f, length * 0.45f);
+            for (float u = 0f; u < 1f; u += Time.deltaTime / walk)
             {
                 t.position = Vector3.Lerp(from, to, u) + Vector3.down * Mathf.Abs(Mathf.Sin(u * Mathf.PI * 5f)) * 0.05f;
                 t.localScale = s0 * Mathf.Lerp(1f, 0.6f, u);
                 if (anim) anim.SetFloat("Speed", 1.2f);
                 foreach (var r in renderers) if (r.enabled) { var c = r.color; c.r = c.g = c.b = Mathf.Lerp(1f, 0.15f, u); r.color = c; }
-                if (u > 0.4f && Mathf.Repeat(u * 5f, 1f) < Time.deltaTime / 1.6f * 5f) Sfx.Play("stairs_step_" + UnityEngine.Random.Range(0, 3), 0.35f, 0.9f);
                 yield return null;
             }
-            yield return new WaitUntil(() => fade >= 1f);
-            yield return new WaitForSeconds(0.3f);
+            fadeSpeed = 1f / Mathf.Max(0.5f, length - walk - 0.4f); fadeTarget = 1f;
+            yield return new WaitUntil(() => Time.unscaledTime - started >= length - 0.05f);
             Resurrection.CarryOver = true;
             SceneManager.LoadScene(nextScene);
         }

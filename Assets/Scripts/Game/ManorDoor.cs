@@ -35,8 +35,8 @@ namespace Ghastly
         // A quick squash on the swap, so the change reads as the leaves swinging rather than a cut.
         IEnumerator Swing(bool closing)
         {
-            if (closing) Sfx.Play("door_iron_slam", 0.6f, 0.8f);
-            else Sfx.Play("gate_scrape", 0.6f, 0.7f);
+            if (closing) Sfx.Play("door_heavy_slam", 0.8f);
+            else Sfx.Play("door_heavy_open", 0.75f);
             var t = art ? art.transform : null;
             Vector3 s0 = t ? t.localScale : Vector3.one;
             float dur = closing ? 0.12f : 0.45f;

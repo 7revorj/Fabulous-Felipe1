@@ -92,6 +92,43 @@ public static class ManorStage
     }
     static Sprite[] Frames(string baseName) => new[] { Spr(baseName + "_0"), Spr(baseName + "_1"), Spr(baseName + "_2") };
 
+    // The glass of the dressing-table mirror painted in the floor art (ManorArt.DressingTable: frame x 7.64-8.96,
+    // y 2.25-4.75, a 4 px moulding, arched top), as an alpha mask the atmosphere's mirror veil draws through.
+    const float MirrorX = 8.3f, MirrorGlassB = 2.375f, MirrorGlassT = 4.625f, MirrorArchR = 0.535f;
+    const int MirrorW = 34, MirrorH = 72;
+    static readonly Vector2 MirrorCenter = new(MirrorX, (MirrorGlassB + MirrorGlassT) * 0.5f);
+    static Sprite MirrorSprite()
+    {
+        string path = $"{ArtDir}/MirrorGlass.png";
+        if (!File.Exists(path))
+        {
+            var tex = new Texture2D(MirrorW, MirrorH, TextureFormat.RGBA32, false);
+            float archC = MirrorGlassT - MirrorArchR;
+            for (int j = 0; j < MirrorH; j++)
+            for (int i = 0; i < MirrorW; i++)
+            {
+                float x = MirrorX + (i + 0.5f - MirrorW * 0.5f) / 32f, y = MirrorGlassB + (j + 0.5f) / 32f;
+                bool inside = y <= archC || (x - MirrorX) * (x - MirrorX) + (y - archC) * (y - archC) <= MirrorArchR * MirrorArchR;
+                tex.SetPixel(i, j, inside ? Color.white : Color.clear);
+            }
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = 32f;
+            ti.filterMode = FilterMode.Point;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            var st = new TextureImporterSettings(); ti.ReadTextureSettings(st);
+            st.spriteAlignment = (int)SpriteAlignment.Center; ti.SetTextureSettings(st);
+            ti.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
     static SpriteRenderer Sprite(Transform parent, string name, Sprite s, int order, Vector3 pos, bool isUnlit = false)
     {
         var sr = new GameObject(name).AddComponent<SpriteRenderer>();
@@ -239,15 +276,14 @@ public static class ManorStage
                     stairGlow = Light(lights, "Stair_Glow", pos + new Vector2(0f, 1.6f), new Color(0.8f, 0.2f, 0.6f), 1.4f, 3.2f);
                     break;
 
-                // ---- hanging from the ceiling: they sway, flames and light with them ----
+                // ---- hanging from the ceiling: ManorAtmosphere sways them and lights their candle glow and floor pool ----
                 case "Chandelier":
                 {
                     var root = new GameObject($"Chandelier_{pos.x}").transform;
                     root.SetParent(hanging, false); root.position = pos;
                     Sprite(root, "Art", Spr(name), -880, pos);
-                    var l = Light(root, "Light", pos + new Vector2(0f, -0.9f), Candle, 0.9f, 5f);
                     for (int i = 0; i < ChandelierFlames.Length; i++)
-                        Flame(root, "ChandelierFlame", pos + ChandelierFlames[i], -879, i == 0 ? l : null, 0.15f);
+                        Flame(root, "ChandelierFlame", pos + ChandelierFlames[i], -879, null, 0.15f);
                     chandeliers.Add(root);
                     break;
                 }
@@ -324,9 +360,32 @@ public static class ManorStage
         var rl = Light(painted, "VotiveRack_Light", new Vector2(64f, 2.4f), Candle, 1.1f, 3.6f);
         for (int i = 0; i < RackFlames.Length; i++) Flame(painted, "ChandelierFlame", RackFlames[i], -990, i == 0 ? rl : null, 0.12f);
 
-        // Lightning: one wide cold light the storm flashes behind the glass.
-        var lightning = Light(lights, "Lightning", new Vector2(W * 0.5f, 5f), new Color(0.72f, 0.78f, 1f), 1.3f, 48f);
-        lightning.pointLightInnerRadius = 20f; lightning.falloffIntensity = 0.3f;
+        // The vampire's mirror over the dressing table: an invisible mask of the painted glass, which ManorAtmosphere
+        // fills with a smoky shimmer that reflects nobody.
+        var mirror = Sprite(arena, "MirrorGlass", MirrorSprite(), -989, MirrorCenter);
+        mirror.color = new Color(1f, 1f, 1f, 0f);
+
+        // ---- Atmosphere: storm through the stained glass, chandelier candlelight, ambient, dust, mist, cobwebs, bats ----
+        var atmo = new GameObject("Atmosphere").AddComponent<ManorAtmosphere>();
+        var aso = new SerializedObject(atmo);
+        aso.FindProperty("level").rectValue = new Rect(0, Bottom, W, Top - Bottom);
+        aso.FindProperty("wallY").floatValue = WallBase;
+        var winProp = aso.FindProperty("windows");
+        var wins = Placement.Where(p => p.name is "WindowGlass" or "RoseWindow").ToList();
+        winProp.arraySize = wins.Count;
+        for (int i = 0; i < wins.Count; i++)
+        {
+            var e = winProp.GetArrayElementAtIndex(i);
+            bool rose = wins[i].name == "RoseWindow";
+            var s = Spr(wins[i].name);
+            e.FindPropertyRelative("center").vector2Value = wins[i].pos;
+            e.FindPropertyRelative("size").vector2Value = new Vector2(s.rect.width, s.rect.height) / s.pixelsPerUnit * (rose ? 0.92f : 0.95f);
+            e.FindPropertyRelative("rose").boolValue = rose;
+        }
+        var chProp = aso.FindProperty("chandeliers");
+        chProp.arraySize = chandeliers.Count;
+        for (int i = 0; i < chandeliers.Count; i++) chProp.GetArrayElementAtIndex(i).vector2Value = chandeliers[i].position;
+        aso.ApplyModifiedPropertiesWithoutUndo();
 
         // ---- Player, asleep on the bed (ManorLevel lays him down and wakes him) ----
         var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab"));
@@ -357,8 +416,9 @@ public static class ManorStage
         lso.FindProperty("lieRootY").floatValue = 1.2f;
         lso.FindProperty("standFeet").vector2Value = new Vector2(5.6f, 0.2f);
         SetArray(lso.FindProperty("stainedGlass"), glass);
-        SetObj(lso, "lightning", lightning);
+        SetObj(lso, "atmosphere", atmo);
         SetArray(lso.FindProperty("chandeliers"), chandeliers);
+        SetArray(lso.FindProperty("mirrors"), new[] { mirror });
         SetObj(lso, "secretBookcase", secret);
         SetObj(lso, "secretOpen", Spr("SecretBookcase_Open"));
         SetObj(lso, "stairGlow", stairGlow);
@@ -383,19 +443,19 @@ public static class ManorStage
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
             track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is Shia (the dungeon's boss), the gargoyle the finale
-        var fights = new (string name, float trigger, Rect arena, float[] close, float[] open, (GameObject p, Vector2 at, int wave)[] spawns)[]
+        var fights = new (string name, float trigger, Rect arena, float[] close, float[] open, string sting, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
-            ("Grand Hall", 16.5f, new Rect(14f, Bottom, 22f, Top - Bottom), new[] { 14f }, new[] { 36f }, new[]
+            ("Grand Hall", 16.5f, new Rect(14f, Bottom, 22f, Top - Bottom), new[] { 14f }, new[] { 36f }, "", new[]
             {
                 (cap, new Vector2(30f, -1.5f), 0), (afro, new Vector2(32f, -4f), 0), (track, new Vector2(25f, 0.3f), 0),
                 (big, new Vector2(33f, -2.6f), 1), (cap, new Vector2(20f, -4.2f), 1), (afro, new Vector2(28f, 0.2f), 1),
             }),
-            ("Gallery", 38.5f, new Rect(35f, Bottom, 20f, Top - Bottom), new[] { 36f }, new[] { 54f }, new[]
+            ("Gallery", 38.5f, new Rect(35f, Bottom, 20f, Top - Bottom), new[] { 36f }, new[] { 54f }, "", new[]
             {
                 (track, new Vector2(50f, -1f), 0), (cap, new Vector2(52f, -3.8f), 0), (afro, new Vector2(46f, -4.6f), 0),
                 (big, new Vector2(51f, -2f), 1), (track, new Vector2(41f, -4.8f), 1), (cap, new Vector2(48f, 0f), 1),
             }),
-            ("Chapel", 56.5f, new Rect(52f, Bottom, 20f, Top - Bottom), new[] { 54f }, new float[0], new[]
+            ("Chapel", 56.5f, new Rect(52f, Bottom, 20f, Top - Bottom), new[] { 54f }, new float[0], "organ_sting", new[]
             {
                 (big, new Vector2(66f, -1.5f), 0), (afro, new Vector2(68f, -4f), 0), (cap, new Vector2(60f, -3.6f), 0),
                 (track, new Vector2(70f, -2.5f), 1), (big, new Vector2(63f, -4.6f), 1), (cap, new Vector2(58f, -0.6f), 1), (afro, new Vector2(66f, 0.1f), 1),
@@ -408,6 +468,7 @@ public static class ManorStage
             e.FindPropertyRelative("name").stringValue = f.name;
             e.FindPropertyRelative("triggerX").floatValue = f.trigger;
             e.FindPropertyRelative("arena").rectValue = f.arena;
+            e.FindPropertyRelative("sting").stringValue = f.sting;
             SetArray(e.FindPropertyRelative("closeOnEnter"), f.close.Select(x => doors[x]).ToList());
             SetArray(e.FindPropertyRelative("openOnClear"), f.open.Select(x => doors[x]).ToList());
             var sp = e.FindPropertyRelative("spawns"); sp.arraySize = f.spawns.Length;
