@@ -383,6 +383,9 @@ public static class ManorStage
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
             track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is Shia (the dungeon's boss), the gargoyle the finale
+        // The hooded cultists keep the vampire's house: swift, keep their distance and throw hexes.
+        GameObject cultist = Prefab("OsCaras/Cultist");
+        if (!cultist) throw new Exception("Assets/Prefabs/OsCaras/Cultist.prefab is missing: run NewEnemies.All first");
         var fights = new (string name, float trigger, Rect arena, float[] close, float[] open, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
             ("Grand Hall", 16.5f, new Rect(14f, Bottom, 22f, Top - Bottom), new[] { 14f }, new[] { 36f }, new[]
@@ -393,12 +396,15 @@ public static class ManorStage
             ("Gallery", 38.5f, new Rect(35f, Bottom, 20f, Top - Bottom), new[] { 36f }, new[] { 54f }, new[]
             {
                 (track, new Vector2(50f, -1f), 0), (cap, new Vector2(52f, -3.8f), 0), (afro, new Vector2(46f, -4.6f), 0),
+                (cultist, new Vector2(53f, -2.8f), 0),
                 (big, new Vector2(51f, -2f), 1), (track, new Vector2(41f, -4.8f), 1), (cap, new Vector2(48f, 0f), 1),
             }),
             ("Chapel", 56.5f, new Rect(52f, Bottom, 20f, Top - Bottom), new[] { 54f }, new float[0], new[]
             {
                 (big, new Vector2(66f, -1.5f), 0), (afro, new Vector2(68f, -4f), 0), (cap, new Vector2(60f, -3.6f), 0),
+                (cultist, new Vector2(70.5f, -1.2f), 0),
                 (track, new Vector2(70f, -2.5f), 1), (big, new Vector2(63f, -4.6f), 1), (cap, new Vector2(58f, -0.6f), 1), (afro, new Vector2(66f, 0.1f), 1),
+                (cultist, new Vector2(56f, -3.8f), 1),
             }),
         };
         var ep = lso.FindProperty("encounters"); ep.arraySize = fights.Length;

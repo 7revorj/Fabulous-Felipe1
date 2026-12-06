@@ -276,6 +276,7 @@ public static class BasementStage
     }
 
     static GameObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/{path}.prefab");
+    static GameObject Need(string path) => Prefab(path) ?? throw new System.Exception($"Assets/Prefabs/{path}.prefab is missing: run NewEnemies.All first");
 
     static Type FindType(string name) => TypeCache.GetTypesDerivedFrom<MonoBehaviour>().FirstOrDefault(t => t.Name == name);
 
@@ -546,17 +547,23 @@ public static class BasementStage
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
             track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is Shia (the dungeon's boss), the gargoyle the finale
+        // The club's own: the bouncer (grabs and throws) and ravers who dash in out of the fog at the arena's edges.
+        GameObject bouncer = Need("OsCaras/Bouncer"), raver = Need("OsCaras/Raver");
         var fights = new (string name, float trigger, float x0, float[] close, float[] open, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
             ("Dance Floor", 19.5f, 16f, new[] { 16f }, new[] { 36f }, new[]
             {
                 (cap, new Vector2(32f, -1.2f), 0), (afro, new Vector2(33f, -4.0f), 0), (track, new Vector2(27f, 0.7f), 0),
-                (big, new Vector2(34f, -2.6f), 1), (cap, new Vector2(18.5f, -3.6f), 1), (afro, new Vector2(31f, -4.6f), 1), (track, new Vector2(24f, 0.8f), 1),
+                (raver, new Vector2(35.2f, -3.2f), 0),
+                (bouncer, new Vector2(34f, -2.6f), 1), (cap, new Vector2(18.5f, -3.6f), 1), (afro, new Vector2(31f, -4.6f), 1), (track, new Vector2(24f, 0.8f), 1),
+                (raver, new Vector2(16.8f, -1.0f), 1), (big, new Vector2(33f, 0.2f), 1),
             }),
             ("Back Corridor", 46.5f, 44f, new[] { 44f }, new float[0], new[]
             {
-                (cap, new Vector2(57f, -2.0f), 0), (track, new Vector2(59f, -4.2f), 0), (afro, new Vector2(55f, 0.5f), 0),
-                (big, new Vector2(58f, -1.5f), 1), (big, new Vector2(46f, -4.4f), 1), (track, new Vector2(57f, -3.6f), 1), (cap, new Vector2(52f, -0.6f), 1),
+                (cap, new Vector2(57f, -2.0f), 0), (track, new Vector2(59f, -4.2f), 0), (bouncer, new Vector2(55f, 0.5f), 0),
+                (raver, new Vector2(63.2f, -2.8f), 0),
+                (big, new Vector2(58f, -1.5f), 1), (bouncer, new Vector2(46f, -4.4f), 1), (track, new Vector2(57f, -3.6f), 1), (cap, new Vector2(52f, -0.6f), 1),
+                (raver, new Vector2(44.8f, -1.2f), 1), (raver, new Vector2(63.2f, -4.4f), 1), (afro, new Vector2(60f, 0.3f), 1),
             }),
         };
         var ep = lso.FindProperty("encounters"); ep.arraySize = fights.Length;

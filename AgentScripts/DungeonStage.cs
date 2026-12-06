@@ -367,12 +367,12 @@ public static class DungeonStage
 
         // "LEVEL 2", shown once he's out of the stairwell (it stands in for the first room's title).
         var card = gm.AddComponent<LevelCard>();
-        var cso = new SerializedObject(card);
-        cso.FindProperty("number").intValue = 2;
-        cso.FindProperty("title").stringValue = "THE DUNGEON";
-        cso.FindProperty("subtitle").stringValue = "The catacombs beneath Rua 1033";
-        cso.FindProperty("autoDelay").floatValue = -1f;
-        cso.ApplyModifiedPropertiesWithoutUndo();
+        var cardSo = new SerializedObject(card);
+        cardSo.FindProperty("number").intValue = 2;
+        cardSo.FindProperty("title").stringValue = "THE DUNGEON";
+        cardSo.FindProperty("subtitle").stringValue = "The catacombs beneath Rua 1033";
+        cardSo.FindProperty("autoDelay").floatValue = -1f;
+        cardSo.ApplyModifiedPropertiesWithoutUndo();
         SetObj(lso, "card", card);
 
         var areas = new (string t, string s, float x)[]
@@ -395,6 +395,9 @@ public static class DungeonStage
         // regular rotation: he's Shia LaBeouf, the boss of this level, waiting at the foot of the ladder.
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
             track = Prefab("OsCaras/Caras_Track"), shia = Prefab("Bosses/ShiaLabeouf");
+        // The hooded cultist: a swift skirmisher who keeps his distance and throws hexes. One per room, the room's mini-boss.
+        GameObject cultist = Prefab("OsCaras/Cultist");
+        if (!cultist) throw new System.Exception("Assets/Prefabs/OsCaras/Cultist.prefab is missing: run NewEnemies.All first");
         if (!shia) throw new System.Exception("Assets/Prefabs/Bosses/ShiaLabeouf.prefab is missing: run ShiaBossSetup.All first");
         // fwd < 0: no gate ahead to open. boss: the spawn that gets the name card, boss bar and K.O.
         var fights = new (string name, float trigger, float x0, float back, float fwd, (GameObject p, Vector2 at, int wave)[] spawns)[]
@@ -403,11 +406,14 @@ public static class DungeonStage
             {
                 (cap, new Vector2(36.5f, -1.0f), 0), (afro, new Vector2(35f, -4.2f), 0),
                 (big, new Vector2(37f, 0.6f), 1), (track, new Vector2(23f, -3.6f), 1), (cap, new Vector2(36.5f, -3.0f), 1),
+                (cultist, new Vector2(38.5f, -2.0f), 1),
             }),
             ("Flooded Nave", 43f, 40f, 40f, 60f, new[]
             {
                 (cap, new Vector2(55f, -2.0f), 0), (track, new Vector2(57f, -4.2f), 0), (afro, new Vector2(52f, -0.4f), 0),
+                (cultist, new Vector2(58.5f, -2.6f), 0),
                 (cap, new Vector2(56.5f, -1.4f), 1), (big, new Vector2(44.5f, -4.4f), 1), (track, new Vector2(56f, -3.8f), 1),
+                (cultist, new Vector2(42f, -1.0f), 1),
             }),
             ("Shia LaBeouf", 64.5f, 60f, 60f, -1f, new[]
             {
