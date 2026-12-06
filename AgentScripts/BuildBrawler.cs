@@ -101,6 +101,7 @@ public static class BuildBrawler
         var attacker = root.AddComponent<MeleeAttacker>();
         root.AddComponent<HitFlash>();
         facing.gameObject.AddComponent<FacingIndicator>();
+        facing.gameObject.SetActive(false); // placeholder marker; real sprites show facing
 
         // Health bar: left-pivoted fill by parenting under an anchor at the bar's left edge.
         var barRoot = new GameObject("HealthBar");
