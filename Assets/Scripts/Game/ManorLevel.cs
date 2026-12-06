@@ -191,7 +191,9 @@ namespace Ghastly
             if (anim) { anim.Play("Die", 0, 1f); anim.speed = 0f; }
             PlayMusic("music_manor_calm", 0.5f);
             fade = 1f; fadeTarget = 0f;
-            yield return new WaitForSeconds(2.2f);
+            yield return new WaitForSeconds(0.6f);
+            Sfx.Play("clock_toll", 0.6f, 1f, 0f);   // a grandfather clock somewhere in the house
+            yield return new WaitForSeconds(1.6f);
 
             // Lightning; he stirs and sits up (the fall played backwards), the old bed creaking.
             Strike();
@@ -383,6 +385,7 @@ namespace Ghastly
             }
 
             fadeTarget = 1f;
+            Sfx.Play("candle_snuff", 0.5f, 1f, 0.05f);   // the draught from below puts out a candle behind him
             if (rain) rain.volume *= 0.5f;
             yield return new WaitUntil(() => fade >= 1f);
             yield return new WaitForSeconds(0.4f);
