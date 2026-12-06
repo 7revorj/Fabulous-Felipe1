@@ -126,7 +126,7 @@ namespace Ghastly
                     if (!f.sprite) continue;
                     var pr = new Rect(px, by + 6f, 38f, 38f);
                     Slice(portraitFrameTex, pr, 2);
-                    var tr = f.sprite.textureRect;
+                    var tr = f.sprite.rect;   // the full cell: textureRect is trimmed to the opaque pixels
                     var tex = f.sprite.texture;
                     var reg = f.region.width > 0f ? f.region : new Rect(0, 0, 1, 1);
                     var uv = new Rect((tr.x + reg.x * tr.width) / tex.width, (tr.y + reg.y * tr.height) / tex.height,

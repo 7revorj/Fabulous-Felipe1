@@ -30,14 +30,17 @@ public static class EndingSetup
     const int Cell = 320;
     const byte AlphaCut = 40;
 
-    class Spec { public string Name; public int Height; public Rect Head; }
+    // Bands: figures per row of the source sheet. Poses: what each figure is, in reading order ("-" = skip it).
+    class Spec { public string Name; public int Height; public int[] Bands; public string[] Poses; }
     static readonly Spec[] Cast =
     {
         // Height: px at 100 PPU (Felipe and the Os Caras are ~145). Trevor is tall, Marina petite.
-        new() { Name = "Trevor", Height = 166 },
-        new() { Name = "Marina", Height = 136 },
+        // Trevor's sheet drew an extra standing pose between his waves and cheers: skipped.
+        new() { Name = "Trevor", Height = 166, Bands = new[] { 6, 5 },
+                Poses = new[] { "Idle", "Idle", "Walk", "Walk", "Walk", "Walk", "Wave", "Wave", "-", "Cheer", "Cheer" } },
+        new() { Name = "Marina", Height = 136, Bands = new[] { 6, 4 },
+                Poses = new[] { "Idle", "Idle", "Walk", "Walk", "Walk", "Walk", "Wave", "Wave", "Cheer", "Cheer" } },
     };
-    static readonly int[] BandCounts = { 6, 4 };
     static readonly (string anim, int count)[] Order = { ("Idle", 2), ("Walk", 4), ("Wave", 2), ("Cheer", 2) };
     static readonly string[] Anims = { "Idle", "Walk", "Wave", "Cheer" };
 
@@ -65,14 +68,19 @@ public static class EndingSetup
         KeyOutBackground(all, W, H);
         bool On(int x, int y) => all[y * W + x].a >= AlphaCut;
 
-        var bands = Runs(H, r => { int y = H - 1 - r, c = 0; for (int x = 0; x < W; x++) if (On(x, y)) c++; return c; }, 4, BandCounts.Length, s.Name + " bands");
+        var bands = Runs(H, r => { int y = H - 1 - r, c = 0; for (int x = 0; x < W; x++) if (On(x, y)) c++; return c; }, 4, s.Bands.Length, s.Name + " bands");
         var figures = new List<(Color32[] px, int w, int h)>();
         for (int bi = 0; bi < bands.Count; bi++)
-            figures.AddRange(Segment(all, W, H - bands[bi].b, H - bands[bi].a, BandCounts[bi], $"{s.Name} band {bi + 1}"));
+            figures.AddRange(Segment(all, W, H - bands[bi].b, H - bands[bi].a, s.Bands[bi], $"{s.Name} band {bi + 1}"));
         var frames = new List<(string anim, int i, Color32[] px, int w, int h)>();
-        int f0 = 0;
-        foreach (var (anim, count) in Order)
-            for (int i = 0; i < count; i++, f0++) frames.Add((anim, i, figures[f0].px, figures[f0].w, figures[f0].h));
+        var seen = new Dictionary<string, int>();
+        for (int f0 = 0; f0 < figures.Count && f0 < s.Poses.Length; f0++)
+        {
+            string anim = s.Poses[f0];
+            if (anim == "-") continue;
+            seen.TryGetValue(anim, out int i); seen[anim] = i + 1;
+            frames.Add((anim, i, figures[f0].px, figures[f0].w, figures[f0].h));
+        }
 
         int idleH = frames.Where(f => f.anim == "Idle").Select(f => Opaque(f.px, f.w, f.h).h).Max();
         float scale = s.Height / (float)Mathf.Max(1, idleH);

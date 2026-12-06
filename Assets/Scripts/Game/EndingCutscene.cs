@@ -54,7 +54,8 @@ namespace Ghastly
             pm.ClearAim(); pm.Stop();
             // Nothing should hurt him now; and the walk-off leaves the arena, so let him through its walls.
             foreach (var c in player.GetComponentsInChildren<Collider2D>()) c.enabled = false;
-            foreach (var bar in player.GetComponentsInChildren<WorldHealthBar>()) bar.gameObject.SetActive(false);   // no HUD in the ending
+            foreach (var bar in player.GetComponentsInChildren<WorldHealthBar>(true))   // no HUD in the ending: renderers off,
+                foreach (var r in bar.GetComponentsInChildren<Renderer>(true)) r.enabled = false;   // since Refresh re-activates the bar
 
             Camera cam = cameraFollow ? cameraFollow.GetComponent<Camera>() : Camera.main;
             float baseSize = cam.orthographicSize;
