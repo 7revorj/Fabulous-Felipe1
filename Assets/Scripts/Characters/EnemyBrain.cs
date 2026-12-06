@@ -19,6 +19,8 @@ namespace Ghastly
         [SerializeField] float windup = 0.35f;
         [SerializeField] float cooldown = 0.9f;
         [SerializeField] float corpseTime = 0.6f;
+        [Tooltip("Drops a lipstick or disco ball on death (HealthPickup's odds; bosses always drop). Off for the gargoyle.")]
+        [SerializeField] bool dropsLoot = true;
         [Tooltip("Ranged enemies: back away between attacks when the target is closer than this. 0 = off.")]
         [SerializeField] float retreatRange;
 
@@ -320,7 +322,7 @@ namespace Ghastly
             attacker.Cancel();
             if (breath) breath.Cancel();
             foreach (var c in GetComponentsInChildren<Collider2D>()) c.enabled = false;
-            HealthPickup.TryDrop(transform.position, health.HasSuperArmor);   // maybe a lipstick; bosses drop a disco ball
+            if (dropsLoot) HealthPickup.TryDrop(transform.position, health.HasSuperArmor);   // maybe a lipstick; bosses drop a disco ball
             Destroy(gameObject, corpseTime);
             enabled = false;
         }

@@ -224,6 +224,7 @@ public static class GargoyleStatue
             Set(inst.GetComponent<EnemyBrain>(), so =>
             {
                 so.FindProperty("aggroRange").floatValue = 40f;
+                so.FindProperty("dropsLoot").boolValue = false;   // the final boss leaves nothing behind
                 so.FindProperty("attackRange").floatValue = 2.0f;
                 so.FindProperty("minAttackDistance").floatValue = 0.9f;
                 so.FindProperty("laneTolerance").floatValue = 0.32f;
