@@ -14,7 +14,8 @@ namespace Ghastly
     ///           photosensitivity limiter, never around it), with a small pool of sight around Felipe, while records
     ///           keep coming. With the strobe turned off in settings the dark is lighter and doesn't pulse.
     /// Before the fight he's immune and just plays, nodding to the beat. At half health he finishes the bar, shouts and
-    /// comes back frenzied. Felipe has to come right up to the front of the booth to hit him: his hurtbox reaches out
+    /// comes back frenzied, and his music cuts to its faster version (music_djboss_fast, 140 BPM): the beat clock follows
+    /// it, so everything he does speeds up with the tempo. Felipe has to come right up to the front of the booth to hit him: his hurtbox reaches out
     /// over the decks. Built by AgentScripts/DJBossSetup.cs.
     /// </summary>
     [RequireComponent(typeof(Health))]
@@ -68,6 +69,9 @@ namespace Ghastly
         [SerializeField] Color frenzyTint = new(1f, 0.7f, 0.85f);
         [SerializeField] float shoveRadius = 4f;
         [SerializeField] float shoveSpeed = 11f;
+        [Tooltip("Cut straight in on the shout's downbeat (Resources/Music): the frenzy loop, faster. ClubBeat follows its tempo, " +
+                 "so every beat-timed move speeds up with it.")]
+        [SerializeField] string frenzyMusic = "music_djboss_fast";
 
         [Header("Speech")]
         [SerializeField] float speechHeight = 2.4f;
@@ -268,6 +272,7 @@ namespace Ghastly
 
         void Shout()
         {
+            Music.Play(frenzyMusic, 0f);   // the tempo jumps on this downbeat; the next beat comes on the new track's grid
             Frenzied = true;
             pattern = PhaseTwo;
             patternPos = -1;

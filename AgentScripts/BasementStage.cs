@@ -601,6 +601,7 @@ public static class BasementStage
             e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Resident DJ of Club Subterra" : "";
             e.FindPropertyRelative("bossLine").stringValue = bossRoom ? "It seems nobody told you..." : "";
             e.FindPropertyRelative("bossLine2").stringValue = bossRoom ? "It's a PRIVATE PARTY!!" : "";
+            e.FindPropertyRelative("bossMusic").stringValue = "music_djboss";   // his fight loop; the frenzy loop is on DJBoss
         }
         lso.ApplyModifiedPropertiesWithoutUndo();
 

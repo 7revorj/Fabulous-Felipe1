@@ -30,6 +30,8 @@ namespace Ghastly
         [Tooltip("Optional second line, said bossLineDelay seconds later: the punchline, with his name card.")]
         public string bossLine2;
         public float bossLineDelay = 1.8f;
+        [Tooltip("His fight track (Resources/Music), dropped in from the top when the fight starts; ClubBeat locks to it.")]
+        public string bossMusic = "music_djboss";
         [Tooltip("Seconds from the music cutting out to him starting to fight.")]
         public float bossIntro = 3f;
     }
@@ -368,7 +370,7 @@ namespace Ghastly
             if (cameraFollow) cameraFollow.Shake(0.14f, 0.4f);
             yield return new WaitForSeconds(Mathf.Max(0.5f, e.bossIntro - 1.4f));
 
-            PlayMusic("music_club", 0.05f);   // from sample 0: ClubBeat locks bar 1 to it
+            PlayMusic(Has(e.bossMusic) ? e.bossMusic : "music_club", 0.05f);   // from sample 0: ClubBeat locks bar 1 to it
             if (crowd) crowd.volume = 0.5f * Sfx.Volume;
             yield return new WaitForSeconds(0.8f);
             bossIntroPlaying = false;

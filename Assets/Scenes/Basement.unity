@@ -4764,6 +4764,7 @@ MonoBehaviour:
     bossLine: It seems nobody told you...
     bossLine2: It's a PRIVATE PARTY!!
     bossLineDelay: 1.8
+    bossMusic: music_djboss
     bossIntro: 3
   - name: Back Corridor
     triggerX: 46.5
@@ -4827,6 +4828,7 @@ MonoBehaviour:
     bossLine: 
     bossLine2: 
     bossLineDelay: 1.8
+    bossMusic: music_djboss
     bossIntro: 3
   card: {fileID: 753123009}
   fallbackFx: {fileID: 0}
