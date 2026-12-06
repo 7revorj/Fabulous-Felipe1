@@ -41,7 +41,7 @@ public static class EndingSetup
     static readonly (string anim, int count)[] Order = { ("Idle", 2), ("Walk", 4), ("Wave", 2), ("Cheer", 2) };
     static readonly string[] Anims = { "Idle", "Walk", "Wave", "Cheer" };
 
-    public static string All() => Sheets() + " | " + Art() + " | " + Street() + " | " + EndingScene();
+    public static string All() => Sheets() + " | " + Art() + " | " + Still() + " | " + Street() + " | " + EndingScene();
 
     // ============================================================ character sheets
 
@@ -352,13 +352,13 @@ public static class EndingSetup
         for (int y = 0; y < lh; y++)
         for (int x = 0; x < LeafW; x++)
         {
-            Color32 c = (x + y) % 11 == 0 ? LacquerLo : Lacquer;
+            Color32 c = x % 6 == 3 && (y / 7 + x) % 4 != 0 ? LacquerLo : Lacquer;   // vertical grain
             bool panel(int x0, int y0, int x1, int y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
             foreach (var (x0, y0, x1, y1) in new[] { (5, 6, 26, 33), (5, 41, 26, 71) })
                 if (panel(x0, y0, x1, y1))
                 {
                     if (x == x0 || y == y1) c = LacquerHi; else if (x == x1 || y == y0) c = LacquerLo;
-                    else c = (x - x0 + y) % 13 == 0 ? LacquerLo : Lacquer;
+                    else c = (x - x0) % 5 == 2 && (y / 6) % 3 != 1 ? LacquerLo : Lacquer;
                 }
             if (x == 0 || x == LeafW - 1 || y == lh - 1) c = Out;
             if (x == 1) c = LacquerHi;
@@ -403,7 +403,14 @@ public static class EndingSetup
             tw[y * 7 + x] = (Mathf.Abs(x - 3) + Mathf.Abs(y - 3)) <= 1 ? new Color32(255, 255, 255, 255) : new Color32(255, 236, 200, 170);
         Save("Twinkle", tw, 7, 7, 32f, new Vector2(0.5f, 0.5f));
 
-        // The açaí shop still, kept as SpriteCook drew it.
+        AssetDatabase.SaveAssets();
+        return $"door {DW}x{DH} @ {DoorPPU:0.0} PPU, leaf, hallway, spill, twinkle";
+    }
+
+    // The açaí shop still, kept as SpriteCook drew it.
+    public static string Still()
+    {
+        Directory.CreateDirectory(Dir);
         string src = $"{RawDir}/AcaiShop.png";
         if (!File.Exists(src)) throw new System.Exception($"missing {src}");
         File.Copy(src, $"{Dir}/AcaiShop.png", true);
@@ -411,7 +418,7 @@ public static class EndingSetup
         var imp = SpriteImporter($"{Dir}/AcaiShop.png", 100, SpriteImportMode.Single);
         imp.maxTextureSize = 4096; imp.SaveAndReimport();
         AssetDatabase.SaveAssets();
-        return $"door {DW}x{DH} @ {DoorPPU:0.0} PPU, leaf, hallway, spill, twinkle, açaí still";
+        return $"açaí still {imp.GetType().Name} imported";
     }
 
     static Sprite Save(string name, Color32[] px, int w, int h, float ppu, Vector2 pivot)
