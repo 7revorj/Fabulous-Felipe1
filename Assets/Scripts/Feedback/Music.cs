@@ -16,6 +16,17 @@ namespace Ghastly
         string playing;
         float[] target = new float[2], speed = new float[2];
 
+        /// <summary>Seconds into the currently playing track (0 when none), so visuals can lock to the beat.</summary>
+        public static float PlaybackTime
+        {
+            get
+            {
+                if (!instance || instance.playing == null) return 0f;
+                var s = instance.src[instance.cur];
+                return s.isPlaying && s.clip ? (float)s.timeSamples / s.clip.frequency : 0f;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => instance = null;
 
