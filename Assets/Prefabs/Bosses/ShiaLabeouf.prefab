@@ -380,7 +380,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ghastly.ShiaBoss
   threshold: 0.5
-  frenzyShout: JUST... DO IT!
+  frenzyShout: JUST DO IT!!
   shoutTime: 1.5
   frenzyTint: {r: 1, g: 0.68, b: 0.62, a: 1}
   frenzySpeed: 1.35

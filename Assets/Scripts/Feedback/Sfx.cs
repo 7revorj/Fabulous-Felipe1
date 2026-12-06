@@ -35,6 +35,14 @@ namespace Ghastly
             }
         }
 
+        /// <summary>Whether Resources/Sfx has a clip by this name (for optional sounds, e.g. a voice line).</summary>
+        public static bool Has(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            if (!clips.TryGetValue(name, out var clip)) clips[name] = clip = Resources.Load<AudioClip>("Sfx/" + name);
+            return clip;
+        }
+
         public static void Play(string name, float volume = 1f, float pitch = 1f, float pitchJitter = 0.04f, float delay = 0f)
         {
             if (string.IsNullOrEmpty(name)) return;

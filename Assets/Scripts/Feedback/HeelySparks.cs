@@ -61,6 +61,7 @@ namespace Ghastly
 
         void Update()
         {
+            if (pool == null) return;   // the pool went with the old scene (it lives in world space, not under Felipe)
             float dt = Time.deltaTime;
             if (mover != null && mover.IsDashing)
             {
@@ -80,7 +81,7 @@ namespace Ghastly
             for (int i = 0; i < sparks.Length; i++)
             {
                 ref var s = ref sparks[i];
-                if (!s.t.gameObject.activeSelf) continue;
+                if (s.t == null || !s.t.gameObject.activeSelf) continue;
                 s.age += dt;
                 if (s.age >= s.life) { s.t.gameObject.SetActive(false); continue; }
                 s.vel.y -= gravity * dt;
