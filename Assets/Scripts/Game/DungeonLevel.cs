@@ -72,7 +72,18 @@ namespace Ghastly
             fadeTarget = 0f;
             if (cameraFollow) cameraFollow.Bounds = levelBounds;
             if (player) player.Died += () => { Music.Stop(1.5f); StartCoroutine(Restart()); };
-            Music.Play("music_stage", 1f);   // carries on from the title screen, and on into the street
+            Music.Play("music_dungeon", 2f);   // the street theme comes back as Felipe climbs out
+            nextDrip = Time.time + UnityEngine.Random.Range(1.5f, 4f);
+        }
+
+        float nextDrip;
+
+        // Water dripping somewhere in the dark, now and then.
+        void Drips()
+        {
+            if (Time.time < nextDrip) return;
+            nextDrip = Time.time + UnityEngine.Random.Range(2.5f, 7f);
+            Sfx.Play("drip_" + UnityEngine.Random.Range(0, 3), UnityEngine.Random.Range(0.25f, 0.5f), 1f, 0.12f);
         }
 
         void Update()
@@ -80,6 +91,7 @@ namespace Ghastly
             fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime * 1.4f);
             titleAlpha = Mathf.MoveTowards(titleAlpha, 0f, Time.deltaTime * 0.3f);
             goAlpha = Mathf.MoveTowards(goAlpha, 0f, Time.deltaTime * 0.25f);
+            if (!Exiting) Drips();
 
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !Exiting)
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -212,7 +224,8 @@ namespace Ghastly
             }
 
             // The cover scrapes aside above, moonlight floods in, and we cut to the street.
-            Sfx.Play("slam", 0.5f, 1.6f, 0f);
+            Sfx.Play("manhole_clank", 0.7f, 1f, 0f);
+            Music.Stop(1.2f);
             fadeTarget = 1f;
             yield return new WaitUntil(() => fade >= 1f);
             yield return new WaitForSeconds(0.3f);
@@ -222,7 +235,9 @@ namespace Ghastly
 
         IEnumerator Restart()
         {
-            yield return new WaitForSeconds(restartDelay);
+            var finish = FindAnyObjectByType<FinishSequence>();
+            if (finish) yield return finish.GameOver(player ? player.transform : null);   // ends on a black screen
+            else yield return new WaitForSeconds(restartDelay);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
@@ -243,7 +258,6 @@ namespace Ghastly
                 GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
                 GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
                     "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
-                if (player.IsDead) GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "K.O.", big);
             }
 
             if (titleAlpha > 0f)

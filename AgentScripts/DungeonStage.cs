@@ -413,6 +413,12 @@ public static class DungeonStage
         }
         lso.ApplyModifiedPropertiesWithoutUndo();
 
+        // GAME OVER when Felipe dies down here, the same finish as on the street.
+        var finish = new GameObject("Finish").AddComponent<FinishSequence>();
+        var fin = new SerializedObject(finish);
+        SetObj(fin, "unlit", unlit);
+        fin.ApplyModifiedPropertiesWithoutUndo();
+
         EditorSceneManager.SaveScene(scene, ScenePath);
         if (previous.IsValid()) SceneManager.SetActiveScene(previous);
         EditorSceneManager.CloseScene(scene, true);

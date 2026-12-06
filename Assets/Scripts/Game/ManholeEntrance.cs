@@ -120,8 +120,7 @@ namespace Ghastly
             }
             cover.position = coverRest;
             cover.rotation = Quaternion.Euler(0, 0, -8f);
-            Sfx.Play("hit", 0.7f, 1.7f);
-            Sfx.Play("slam", 0.35f, 2f, 0.05f, 0.12f);   // the rattle as it settles
+            Sfx.Play("manhole_clank", 0.8f, 1f, 0.03f);   // the lid drops and rattles flat
             Dust(coverRest, 6, 0.6f);
             if (cameraFollow) cameraFollow.Shake(0.08f, 0.2f);
             yield return new WaitForSeconds(0.35f);

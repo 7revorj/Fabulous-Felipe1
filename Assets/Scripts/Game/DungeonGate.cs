@@ -50,7 +50,7 @@ namespace Ghastly
         IEnumerator Animate(bool closing)
         {
             if (closing) Sfx.Play("slam", 0.55f, 1.35f);
-            else Sfx.Play("rumble", 0.7f, 1.2f);
+            else Sfx.Play("gate_scrape", 0.75f);
             float dur = closing ? closeTime : openTime;
             float start = Time.time;
             bool slammed = false;

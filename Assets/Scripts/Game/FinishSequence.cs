@@ -104,7 +104,7 @@ namespace Ghastly
             float lastLand = Last.landAt, clearAt = lastLand + koHold, endAt = clearAt + 0.7f;
             Sfx.Play("ko_hit", 1f, 1f, 0f);
             Flash(0.9f);
-            if (follow) { follow.Clamped = false; if (loser) follow.SetTarget(loser); follow.Shake(0.35f, 0.4f); }
+            if (follow) { if (loser) follow.SetTarget(loser); follow.Shake(0.35f, 0.4f); }   // stays clamped: the push-in never shows past the stage
 
             for (float t = 0f; t < endAt; t += Time.unscaledDeltaTime)
             {
@@ -139,7 +139,7 @@ namespace Ghastly
             bool stung = false;
             Sfx.Play("ko_hit", 0.9f, 0.85f, 0f);
             Flash(0.6f);
-            if (follow) { follow.Clamped = false; if (victim) follow.SetTarget(victim); follow.Shake(0.25f, 0.3f); }
+            if (follow) { if (victim) follow.SetTarget(victim); follow.Shake(0.25f, 0.3f); }   // stays clamped: the push-in never shows past the stage
             prompt = "PRESS ANY KEY";
 
             for (float t = 0f; t < endAt; t += Time.unscaledDeltaTime)
