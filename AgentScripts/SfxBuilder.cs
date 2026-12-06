@@ -371,6 +371,175 @@ public static class SfxBuilder
         SR = keep;
     }
 
+    // ---------- dungeon ambience (not chip) ----------
+    // A stone room: four damped combs and two allpasses (Schroeder), mixed in on top of the dry sound.
+    static void Room(Buf b, float size, float fb, float wet, float damp = 0.45f, float predelay = 0.012f)
+    {
+        float[] ms = { 29.7f, 37.1f, 41.1f, 43.7f };
+        var wetBus = new float[b.N];
+        int pre = (int)(predelay * SR);
+        for (int k = 0; k < ms.Length; k++)
+        {
+            var buf = new float[Mathf.Max(1, (int)(ms[k] * 0.001f * SR * size))]; int bi = 0; float lp = 0f;
+            for (int i = 0; i < b.N; i++)
+            {
+                float x = i >= pre ? b.s[i - pre] : 0f;
+                float y = buf[bi];
+                lp += (y - lp) * (1f - damp);
+                buf[bi] = x + lp * fb; bi = (bi + 1) % buf.Length;
+                wetBus[i] += y * 0.25f;
+            }
+        }
+        foreach (float apMs in new[] { 5.0f, 1.7f })
+        {
+            var buf = new float[(int)(apMs * 0.001f * SR)]; int bi = 0;
+            for (int i = 0; i < b.N; i++)
+            {
+                float bv = buf[bi], y = -0.7f * wetBus[i] + bv;
+                buf[bi] = wetBus[i] + 0.7f * y; bi = (bi + 1) % buf.Length;
+                wetBus[i] = y;
+            }
+        }
+        for (int i = 0; i < b.N; i++) b.s[i] += wetBus[i] * wet;
+    }
+
+    // Rings an excitation signal through a bank of resonant band-passes (metal modes) into the buffer.
+    static void Resonate(Buf b, float[] exc, (float f, float q, float g)[] modes)
+    {
+        foreach (var (f, q, g) in modes)
+        {
+            float w = 2f * Mathf.PI * f / SR, alpha = Mathf.Sin(w) / (2f * q), cw = Mathf.Cos(w), a0 = 1f + alpha;
+            float x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (int i = 0; i < b.N; i++)
+            {
+                float x = exc[i];
+                float y = (alpha * x - alpha * x2 + 2f * cw * y1 - (1f - alpha) * y2) / a0;
+                x2 = x1; x1 = x; y2 = y1; y1 = y;
+                b.s[i] += y * g;
+            }
+        }
+    }
+
+    // One strike on heavy cast iron: inharmonic ringing modes, a contact click and a dull body thump.
+    // ratio shifts the modes a touch (a different edge of the lid hitting), bright tilts toward the upper modes.
+    static void IronStrike(Buf b, float at, float amp, float ratio, float bright, float ring)
+    {
+        float[] f = { 212f, 487f, 803f, 1176f, 1590f, 2290f, 3120f, 4370f };
+        float[] d = { 0.75f, 0.55f, 0.42f, 0.32f, 0.24f, 0.16f, 0.1f, 0.06f };
+        float[] g = { 0.7f, 1f, 0.8f, 0.65f, 0.5f, 0.38f, 0.28f, 0.18f };
+        for (int k = 0; k < f.Length; k++)
+        {
+            float fk = f[k] * ratio, dk = d[k] * ring, gk = amp * g[k] * Mathf.Lerp(1f, 0.35f + 1.3f * bright, k / (f.Length - 1f)) * 0.35f;
+            b.Osc(Sine, t => fk * (1f + 0.004f * Exp(t, 0.05f)), t => gk * Exp(t, dk) * Mathf.Clamp01(t * 4000f), at, dk * 6f);
+        }
+        b.Noise(t => 9000f, t => amp * 0.9f * Exp(t, 0.0018f), at, 0.03f);                                  // the contact click
+        b.Osc(Sine, t => ExpSweep(110f, 55f, t / 0.08f), t => amp * 0.8f * Exp(t, 0.07f), at, 0.4f);        // the thump of the mass
+        b.Noise(t => 700f, t => amp * 0.5f * Exp(t, 0.02f), at, 0.15f);
+    }
+
+    static void Dungeon()
+    {
+        int keep = SR; SR = 44100;
+        var keepRng = rng; rng = new System.Random(6060);   // own seed: the same result from All() or DungeonOnly()
+
+        // Water dripping in a cavern: a tiny tick, a bubble "plink" whose pitch rises as it rings, sometimes a
+        // second smaller drop, all inside a long stone echo. Three takes for variety.
+        (string name, float f0, float second, float splash)[] drips =
+        {
+            ("drip_0", 1550f, 0f, 0.15f),
+            ("drip_1", 1950f, 1250f, 0.1f),
+            ("drip_2", 1150f, 0f, 0.3f),
+        };
+        foreach (var (name, f0, second, splash) in drips)
+        {
+            var b = new Buf(1.5f);
+            b.Noise(t => 11000f, t => 0.5f * Exp(t, 0.0007f), 0f, 0.01f);
+            b.Osc(Sine, t => ExpSweep(f0 * 0.5f, f0, t / 0.02f), t => 1f * Exp(t, 0.032f) * Mathf.Clamp01(t * 5000f), 0.001f, 0.25f);
+            b.Band(t => 5200f, 2f, t => splash * Exp(t, 0.012f), 0.002f, 0.06f);                               // a tiny splash
+            if (second > 0f) b.Osc(Sine, t => ExpSweep(second * 0.6f, second, t / 0.015f), t => 0.4f * Exp(t, 0.022f) * Mathf.Clamp01(t * 5000f), 0.07f, 0.15f);
+            Room(b, 2.4f, 0.84f, 0.75f, 0.35f, 0.02f);
+            Save(name, b, 0.7f);
+        }
+
+        { // An iron gate dragged open: rust stick-slip on the hinge sings through the bars' modes, the bottom bar
+          // grinds over the flagstones, a high hinge squeal rises and falls, then the gate bangs into its stop.
+            const float L = 2.1f, stop = 1.78f;
+            var b = new Buf(L + 1.1f);
+            var exc = new float[b.N];
+            float Push(float t) => Mathf.Clamp01(t / 0.18f) * Mathf.Clamp01((stop - t) / 0.12f);
+            float next = 0f;
+            for (int i = 0; i < b.N; i++)
+            {
+                float t = i / (float)SR;
+                if (t >= stop) break;
+                float p = Push(t);
+                if (t >= next)
+                {   // a slip: the hinge lets go and the metal rings
+                    exc[i] += (0.5f + 0.5f * (float)rng.NextDouble()) * p;
+                    float rate = 26f + 34f * Mathf.PerlinNoise(t * 1.6f, 3.3f) + 18f * Mathf.Sin(t * 2.3f);
+                    next = t + (1f / rate) * (0.85f + 0.3f * (float)rng.NextDouble());
+                }
+                exc[i] += Noise() * 0.05f * p;   // a little constant friction
+            }
+            Resonate(b, exc, new[] { (318f, 22f, 0.9f), (742f, 35f, 1.1f), (1188f, 45f, 0.9f), (1960f, 55f, 0.6f), (2870f, 60f, 0.45f), (4100f, 70f, 0.3f) });
+            // the hinge squeal
+            b.Osc(Sine, t => 860f + 260f * Mathf.PerlinNoise(t * 2.2f, 7.1f) + 120f * Mathf.Sin(t * 3.1f),
+                  t => 0.18f * Mathf.Sin(Mathf.Clamp01((t - 0.35f) / 1.05f) * Mathf.PI) * (0.6f + 0.4f * Mathf.PerlinNoise(t * 9f, 1.7f)), 0f, stop);
+            b.Osc(Sine, t => 2f * (860f + 260f * Mathf.PerlinNoise(t * 2.2f, 7.1f) + 120f * Mathf.Sin(t * 3.1f)),
+                  t => 0.05f * Mathf.Sin(Mathf.Clamp01((t - 0.35f) / 1.05f) * Mathf.PI), 0f, stop);
+            // the bottom bar dragging over stone, with grit
+            b.Noise(t => 380f + 200f * Mathf.PerlinNoise(t * 4f, 2.2f), t => 0.55f * Push(t) * (0.6f + 0.4f * Mathf.PerlinNoise(t * 13f, 5.5f)), 0f, stop);
+            b.Band(t => 1700f + 600f * Mathf.PerlinNoise(t * 3f, 9.9f), 2.2f, t => 0.35f * Push(t), 0f, stop);
+            Grains(b, 70, 0.05f, stop, 0.003f, 0.012f, 1200f, 5200f, 0.5f, 1f, rng);
+            // the bang into the stop: bars ring, the latch rattles
+            IronStrike(b, stop, 0.9f, 1.45f, 0.7f, 0.8f);
+            IronStrike(b, stop + 0.09f, 0.3f, 1.52f, 0.9f, 0.5f);
+            IronStrike(b, stop + 0.16f, 0.15f, 1.47f, 1f, 0.4f);
+            Saturate(b, 1.5f);
+            Room(b, 2.2f, 0.8f, 0.45f);
+            Save("gate_scrape", b, 0.9f);
+        }
+
+        { // A manhole lid dropped back into its frame: one heavy CLANK, then it rocks on its rim, edge to edge,
+          // faster and quieter (clank-a-clank-k-k-k) until it settles flat.
+            var b = new Buf(2.4f);
+            IronStrike(b, 0f, 1f, 1f, 0.6f, 1f);
+            float at = 0f, gap = 0.17f, amp = 0.6f;
+            for (int k = 0; k < 13; k++)
+            {
+                at += gap * (0.92f + 0.16f * (float)rng.NextDouble());
+                IronStrike(b, at, amp, k % 2 == 0 ? 1.035f : 0.985f, 0.4f + 0.04f * k, Mathf.Lerp(0.6f, 0.25f, k / 12f));
+                gap *= 0.8f; amp *= 0.78f;
+            }
+            b.Noise(t => 140f, t => 0.45f * Exp(t, 0.25f) * Mathf.Clamp01(t * 400f));   // the street shudders
+            Saturate(b, 1.7f);
+            Room(b, 1.9f, 0.78f, 0.4f);
+            Save("manhole_clank", b, 0.95f);
+        }
+
+        rng = keepRng;
+        SR = keep;
+    }
+
+    static void Import(string n)
+    {
+        var imp = (AudioImporter)AssetImporter.GetAtPath($"{Dir}/{n}.wav");
+        var s = imp.defaultSampleSettings;
+        s.loadType = AudioClipLoadType.DecompressOnLoad; s.compressionFormat = AudioCompressionFormat.ADPCM;
+        imp.defaultSampleSettings = s; imp.forceToMono = true; imp.SaveAndReimport();
+    }
+
+    // Renders only the dungeon sounds (drips, iron gate, manhole lid), leaving the others untouched.
+    public static string DungeonOnly()
+    {
+        Directory.CreateDirectory(Dir);
+        made.Clear();
+        Dungeon();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        foreach (var n in made) Import(n);
+        return $"{made.Count} sounds: {string.Join(", ", made)}";
+    }
+
     public static string All()
     {
         Directory.CreateDirectory(Dir);
@@ -595,14 +764,11 @@ public static class SfxBuilder
             Save("victory", b);
         }
 
+        // ================= Dungeon =================
+        Dungeon();
+
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        foreach (var n in made)
-        {
-            var imp = (AudioImporter)AssetImporter.GetAtPath($"{Dir}/{n}.wav");
-            var s = imp.defaultSampleSettings;
-            s.loadType = AudioClipLoadType.DecompressOnLoad; s.compressionFormat = AudioCompressionFormat.ADPCM;
-            imp.defaultSampleSettings = s; imp.forceToMono = true; imp.SaveAndReimport();
-        }
+        foreach (var n in made) Import(n);
         return $"{made.Count} sounds: {string.Join(", ", made)}";
     }
 }

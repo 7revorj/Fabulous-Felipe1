@@ -8,6 +8,9 @@ using UnityEngine;
 //  music_stage: the main theme. Title screen and street fight. A minor, 118 BPM Brazilian disco-funk:
 //               four-on-the-floor kick, samba surdo and tamborim, syncopated synth bass, funky stabs, a lead hook.
 //  music_boss:  the boss fight. D minor, 140 BPM: church organ, distorted lead riff, driving bass and drums.
+//  music_dungeon: below the streets. D minor, 66 BPM, slow and cold: a sub drone, a dark pad with a Phrygian
+//               Eb turn, glassy bells echoing off the walls, a ghostly whistle melody, a far-off heartbeat drum,
+//               water dripping somewhere in the dark and a draught moaning through the tunnels. A cavernous reverb.
 // A small subtractive synth (band-limited saws and pulses, resonant filter, envelopes) and a sequencer with
 // wrap-around rendering so every tail (notes, delay, reverb) loops back into the start. Re-runnable: MusicBuilder.All()
 public static class MusicBuilder
@@ -75,7 +78,7 @@ public static class MusicBuilder
     }
 
     // ---------------- instruments ----------------
-    enum Kind { Bass, Stab, Pad, Lead, Pluck, Organ, DistLead, BossBass }
+    enum Kind { Bass, Stab, Pad, Lead, Pluck, Organ, DistLead, BossBass, Drone, Bell, Whistle }
 
     static void Note(Kind k, int at, float len, float midi, float vel, float send = 0.15f, float echoSend = 0f)
     {
@@ -90,6 +93,9 @@ public static class MusicBuilder
             case Kind.Lead: a = 0.008f; d = 0.2f; s = 0.75f; r = 0.12f; break;
             case Kind.Pluck: a = 0.001f; d = 0.2f; s = 0f; r = 0.05f; break;
             case Kind.Organ: a = 0.02f; d = 0.1f; s = 1f; r = 0.12f; break;
+            case Kind.Drone: a = 1.6f; d = 0.5f; s = 1f; r = 2.2f; break;
+            case Kind.Bell: a = 0.001f; d = 0.01f; s = 1f; r = 0.4f; break;
+            case Kind.Whistle: a = 0.22f; d = 0.3f; s = 0.85f; r = 0.7f; break;
             default: a = 0.005f; d = 0.2f; s = 0.85f; r = 0.1f; break;   // DistLead
         }
         int total = Mathf.RoundToInt((len + r) * SR);
@@ -103,6 +109,7 @@ public static class MusicBuilder
             Kind.Lead => new[] { 0f, 0.003f },
             Kind.DistLead => new[] { -0.005f, 0.005f, 0f },
             Kind.BossBass => new[] { 0f, 0.003f },
+            Kind.Drone => new[] { -0.005f, 0.004f, 0f },
             _ => new[] { 0f, 0.002f },
         };
         for (int j = 0; j < 4; j++) ph[j] = Rand();
@@ -119,6 +126,7 @@ public static class MusicBuilder
             if (k == Kind.Lead || k == Kind.DistLead) vib += 0.006f * Mathf.Sin(t * 2f * Mathf.PI * 5.5f) * Mathf.Clamp01((t - 0.18f) * 4f);
             if (k == Kind.Organ) vib += 0.003f * Mathf.Sin(t * 2f * Mathf.PI * 6.2f);
             if (k == Kind.Pad) vib += 0.002f * Mathf.Sin(t * 2f * Mathf.PI * 0.8f);
+            if (k == Kind.Whistle) vib += 0.009f * Mathf.Sin(t * 2f * Mathf.PI * 4.6f) * Mathf.Clamp01((t - 0.3f) * 2f);
 
             float x = 0f;
             if (k == Kind.Organ)
@@ -129,6 +137,21 @@ public static class MusicBuilder
                   + 0.14f * Mathf.Sin(6f * p) + 0.12f * Mathf.Sin(8f * p) + 0.5f * Mathf.Sin(0.5f * p);
                 x *= 0.35f;
                 x = (float)Math.Tanh(x * 1.4f);
+            }
+            else if (k == Kind.Bell)
+            {   // glassy struck bell: inharmonic sine partials, the high ones dying first
+                ph[0] += f / SR; ph[0] -= Mathf.Floor(ph[0]);
+                float p = ph[0] * Mathf.PI * 2f;
+                x = Mathf.Sin(p) * Exp(t, 1.8f) + 0.45f * Mathf.Sin(2.01f * p) * Exp(t, 0.9f)
+                  + 0.3f * Mathf.Sin(2.76f * p) * Exp(t, 0.55f) + 0.16f * Mathf.Sin(5.4f * p) * Exp(t, 0.22f)
+                  + 0.08f * Mathf.Sin(8.93f * p) * Exp(t, 0.09f);
+                x *= Mathf.Clamp01(t * 2000f) * 0.6f;
+            }
+            else if (k == Kind.Whistle)
+            {   // a ghostly breathy whistle: sine with a hint of octave and a breath of noise
+                ph[0] += f * vib / SR; ph[0] -= Mathf.Floor(ph[0]);
+                float p = ph[0] * Mathf.PI * 2f;
+                x = Mathf.Sin(p) + 0.12f * Mathf.Sin(2f * p) + Noise() * 0.12f;
             }
             else
             {
@@ -141,9 +164,9 @@ public static class MusicBuilder
                 }
                 x /= det.Length;
             }
-            if (k == Kind.Bass || k == Kind.BossBass)
+            if (k == Kind.Bass || k == Kind.BossBass || k == Kind.Drone)
             {   // sub sine
-                subPh += f / SR; x += Mathf.Sin(subPh * Mathf.PI * 2f) * (k == Kind.Bass ? 0.7f : 0.5f);
+                subPh += f / SR; x += Mathf.Sin(subPh * Mathf.PI * 2f) * (k == Kind.Bass ? 0.7f : k == Kind.Drone ? 0.9f : 0.5f);
             }
             if (k == Kind.DistLead || k == Kind.BossBass) x = (float)Math.Tanh(x * (k == Kind.DistLead ? 3.5f : 2.2f)) * 0.7f;
 
@@ -157,9 +180,11 @@ public static class MusicBuilder
                 case Kind.Lead: cut = 3000f + 1800f * Exp(t, 0.2f); q = 1.4f; break;
                 case Kind.Pluck: cut = 600f + 4200f * Exp(t, 0.05f); q = 1.2f; break;
                 case Kind.DistLead: cut = 2600f + 1200f * Exp(t, 0.15f); q = 1.1f; break;
+                case Kind.Drone: cut = 190f + 110f * (0.5f + 0.5f * Mathf.Sin(t * 0.55f)); q = 2.2f; break;
+                case Kind.Whistle: cut = 2400f; q = 0.7f; break;
                 default: cut = 6000f; q = 0.7f; break;
             }
-            float y = k == Kind.Organ ? x : filt2.Lp(filt.Lp(x, cut, q), cut * 1.5f, 0.7f);
+            float y = k == Kind.Organ || k == Kind.Bell ? x : filt2.Lp(filt.Lp(x, cut, q), cut * 1.5f, 0.7f);
             y *= env * vel;
             Put(dry, at + i, y);
             if (send > 0f) Put(verb, at + i, y * send);
@@ -255,6 +280,35 @@ public static class MusicBuilder
         }
     }
 
+    // A water drop in a far cavern: a tiny tick, then a bubble "plink" whose pitch rises as it rings.
+    static void Plink(int at, float vel, float freq)
+    {
+        float ph = 0f;
+        for (int i = 0; i < SR * 0.12f; i++)
+        {
+            float t = i / (float)SR;
+            ph += ExpSweep(freq * 0.55f, freq, t / 0.025f) / SR;
+            float v = Mathf.Sin(ph * Mathf.PI * 2f) * Exp(t, 0.03f) * Mathf.Clamp01(t * 3000f) + Noise() * 0.2f * Exp(t, 0.0008f);
+            Put(dry, at + i, v * vel * 0.4f); Put(verb, at + i, v * vel); Put(echo, at + i, v * vel * 0.5f);
+        }
+    }
+    // A cold draught moaning through the tunnels: band-passed noise whose centre and level drift slowly.
+    // Every LFO makes a whole number of cycles over the loop, so the bed is seamless.
+    static void Wind(float vel)
+    {
+        var f = new Svf(); var g = new Svf();
+        for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < N; i++)
+            {
+                float u = i / (float)N * Mathf.PI * 2f;
+                float centre = 330f + 140f * Mathf.Sin(u * 3f) + 70f * Mathf.Sin(u * 7f + 1.3f);
+                float amp = 0.55f + 0.3f * Mathf.Sin(u * 2f + 0.4f) + 0.15f * Mathf.Sin(u * 5f);
+                float n = Noise();
+                float v = (f.Bp(n, centre, 5f) * 0.8f + g.Bp(n, centre * 2.03f, 7f) * 0.35f) * amp * vel;
+                if (pass == 1) { dry[i] += v; verb[i] += v * 0.5f; }
+            }
+    }
+
     // ---------------- mixdown ----------------
     // Processes a bus twice around the loop so its tail wraps seamlessly into the start.
     static float[] Wrap(float[] bus, Func<float, float> process)
@@ -265,11 +319,11 @@ public static class MusicBuilder
         return o;
     }
 
-    static float[] Reverb(float[] bus)
+    static float[] Reverb(float[] bus, float size = 1.6f, float fb = 0.8f)
     {
         var combs = new (float[] buf, int i, float damp)[4];
         float[] ms = { 31.1f, 37.7f, 41.3f, 47.9f };
-        for (int k = 0; k < 4; k++) combs[k] = (new float[(int)(ms[k] * 0.001f * SR * 1.6f)], 0, 0f);
+        for (int k = 0; k < 4; k++) combs[k] = (new float[(int)(ms[k] * 0.001f * SR * size)], 0, 0f);
         var aps = new (float[] buf, int i)[] { (new float[(int)(0.0051f * SR)], 0), (new float[(int)(0.0017f * SR)], 0) };
         return Wrap(bus, x =>
         {
@@ -279,7 +333,7 @@ public static class MusicBuilder
                 var c = combs[k];
                 float y = c.buf[c.i];
                 c.damp += (y - c.damp) * 0.45f;
-                c.buf[c.i] = x + c.damp * 0.8f;
+                c.buf[c.i] = x + c.damp * fb;
                 c.i = (c.i + 1) % c.buf.Length;
                 combs[k] = c; sum += y;
             }
@@ -308,14 +362,14 @@ public static class MusicBuilder
         });
     }
 
-    static void Master(string name, float verbMix, float echoMix)
+    static void Master(string name, float verbMix, float echoMix, float verbSize = 1.6f, float verbFb = 0.8f, float echoFb = 0.38f, float glue = 1.6f)
     {
-        var rv = Reverb(verb); var dl = Delay(echo, stepLen * 3f / SR, 0.38f);   // dotted-8th echo
+        var rv = Reverb(verb, verbSize, verbFb); var dl = Delay(echo, stepLen * 3f / SR, echoFb);   // dotted-8th echo
         var o = new float[N];
         float peak = 1e-4f;
         for (int i = 0; i < N; i++) { o[i] = dry[i] + rv[i] * verbMix + dl[i] * echoMix; peak = Mathf.Max(peak, Mathf.Abs(o[i])); }
         // gentle glue: normalise, soft-clip, normalise again
-        for (int i = 0; i < N; i++) o[i] = (float)Math.Tanh(o[i] / peak * 1.6f);
+        for (int i = 0; i < N; i++) o[i] = (float)Math.Tanh(o[i] / peak * glue);
         peak = 1e-4f; foreach (var v in o) peak = Mathf.Max(peak, Mathf.Abs(v));
         Directory.CreateDirectory(Dir);
         using var ms = new MemoryStream(); using var w = new BinaryWriter(ms);
@@ -457,18 +511,92 @@ public static class MusicBuilder
         Master("music_boss", 0.4f, 0.22f);
     }
 
+    static void Dungeon()
+    {
+        rng = new System.Random(1313);
+        Setup(16, 66f, 0f);
+        int[][] chords =
+        {
+            new[] { 53, 57, 62, 64 },   // Dm(add9)
+            new[] { 53, 57, 58, 62 },   // Bbmaj7
+            new[] { 52, 55, 58, 62 },   // Gm6
+            new[] { 52, 55, 57, 61 },   // A
+            new[] { 53, 57, 60, 62 },   // Dm7
+            new[] { 53, 57, 60, 64 },   // F/C
+            new[] { 51, 55, 58, 62 },   // Ebmaj7: the Phrygian turn, cold air from below
+            new[] { 52, 55, 58, 61 },   // A7b9
+        };
+        int[] roots = { 38, 34, 31, 33, 38, 36, 39, 33 };
+        // The whistle melody, second half only: (bar, step, length in steps, midi)
+        var tune = new List<(int, float, float, int)>
+        {
+            (0,0,6,69),(0,6,2,70),(0,8,8,74),
+            (1,0,4,72),(1,4,4,70),(1,8,8,69),
+            (2,0,6,67),(2,6,2,69),(2,8,4,70),(2,12,4,74),
+            (3,0,12,73),(3,12,4,76),
+            (4,0,6,77),(4,6,2,76),(4,8,8,74),
+            (5,0,4,72),(5,4,4,69),(5,8,8,72),
+            (6,0,6,70),(6,6,2,74),(6,8,8,75),
+            (7,0,4,73),(7,4,4,70),(7,8,8,69),
+        };
+        float bar = 16 * stepLen / SR;
+
+        Wind(0.05f);
+        // the drone: D and A in the deep, re-struck every four bars so it breathes
+        for (int b = 0; b < 16; b += 4)
+        {
+            Note(Kind.Drone, At(b, 0), 4 * bar, 26, 0.3f, 0.25f);
+            Note(Kind.Drone, At(b, 0), 4 * bar, 33, 0.14f, 0.3f);
+        }
+        for (int b = 0; b < 16; b++)
+        {
+            int c = b % 8; bool B = b >= 8;
+            // a far-off heartbeat on a low drum, and a deeper tom to close each phrase
+            Surdo(At(b, 0), 0.42f, 0.7f); Surdo(At(b, 2), 0.24f, 0.66f);
+            if (B) Surdo(At(b, 8), 0.2f, 0.7f);
+            if (c == 7) { Tom(At(b, 10), 0.35f, 70f); Tom(At(b, 13), 0.4f, 55f); }
+            // bass: the root held under the bar
+            Note(Kind.Bass, At(b, 0), bar * 0.95f, roots[c], 0.3f, 0.1f);
+            // the dark pad, doubled an octave down in the second half
+            foreach (int n in chords[c]) Note(Kind.Pad, At(b, 0), bar, n, 0.06f, 0.6f);
+            if (B) foreach (int n in chords[c]) Note(Kind.Pad, At(b, 0), bar, n - 12, 0.04f, 0.6f);
+            // glassy bells: a slow broken chord ringing off the stone
+            var tones = chords[c];
+            foreach (var (st, j) in new[] { (0f, 2), (3f, 3), (6f, 1), (10f, 2), (13f, B ? 0 : 3) })
+                Note(Kind.Bell, At(b, st), 2.2f, tones[j] + 12, 0.11f, 0.45f, 0.35f);
+            // drips, somewhere in the dark, never on the grid
+            int drips = 1 + rng.Next(2);
+            for (int k = 0; k < drips; k++) Plink(At(b, 0) + (int)(Rand() * 16f * stepLen), 0.25f + 0.25f * Rand(), 1300f + 1500f * Rand());
+        }
+        foreach (var (b, st, len, n) in tune)
+            Note(Kind.Whistle, At(b + 8, st), len * stepLen / SR * 0.95f, n, 0.15f, 0.55f, 0.3f);
+        Master("music_dungeon", 0.75f, 0.35f, 2.6f, 0.86f, 0.45f, 1.2f);
+    }
+
+    static void Import(string n)
+    {
+        var imp = (AudioImporter)AssetImporter.GetAtPath($"{Dir}/{n}.wav");
+        var s = imp.defaultSampleSettings;
+        s.loadType = AudioClipLoadType.CompressedInMemory; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = 0.7f;
+        imp.defaultSampleSettings = s; imp.forceToMono = true; imp.SaveAndReimport();
+    }
+
     public static string All()
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        Stage(); Boss();
+        Stage(); Boss(); Dungeon();
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        foreach (var n in new[] { "music_stage", "music_boss" })
-        {
-            var imp = (AudioImporter)AssetImporter.GetAtPath($"{Dir}/{n}.wav");
-            var s = imp.defaultSampleSettings;
-            s.loadType = AudioClipLoadType.CompressedInMemory; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = 0.7f;
-            imp.defaultSampleSettings = s; imp.forceToMono = true; imp.SaveAndReimport();
-        }
-        return $"rendered music_stage + music_boss in {sw.ElapsedMilliseconds} ms";
+        foreach (var n in new[] { "music_stage", "music_boss", "music_dungeon" }) Import(n);
+        return $"rendered music_stage + music_boss + music_dungeon in {sw.ElapsedMilliseconds} ms";
+    }
+
+    // Renders only the dungeon track, leaving the other tracks untouched.
+    public static string DungeonOnly()
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        Dungeon();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        Import("music_dungeon");
+        return $"rendered music_dungeon ({N / (float)SR:0.0} s loop) in {sw.ElapsedMilliseconds} ms";
     }
 }
