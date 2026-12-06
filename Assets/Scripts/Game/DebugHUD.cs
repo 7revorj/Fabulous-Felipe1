@@ -41,8 +41,7 @@ namespace Ghastly
                 GUI.color = Color.white;
             }
 
-            if (p.IsDead)
-                GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "K.O.", big);
+            if (p.IsDead) { }   // FinishSequence shows GAME OVER
             else if (waves.Victory)
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), "VICTORY!", big);
             else if (waves.BetweenWaves && !waves.InCutscene && waves.Boss == null)

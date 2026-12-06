@@ -96,8 +96,10 @@ namespace Ghastly
             yield return new WaitUntil(() => Boss == null || Boss.IsDead || player.IsDead);
             if (!player.IsDead)
             {
-                Victory = true;
                 Music.Stop(0.6f);
+                var finish = FindAnyObjectByType<FinishSequence>();
+                if (finish) yield return finish.KO(Boss ? Boss.transform : null);   // the big K.O. on the beaten boss
+                Victory = true;
                 Sfx.Play("victory", 0.9f, 1f, 0f, 0.9f);   // after the boss's death crash
                 WaveCleared?.Invoke();   // player celebrates
             }
@@ -135,7 +137,9 @@ namespace Ghastly
 
         IEnumerator Restart()
         {
-            yield return new WaitForSeconds(restartDelay);
+            var finish = FindAnyObjectByType<FinishSequence>();
+            if (finish) yield return finish.GameOver(player ? player.transform : null);   // ends on a black screen
+            else yield return new WaitForSeconds(restartDelay);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
