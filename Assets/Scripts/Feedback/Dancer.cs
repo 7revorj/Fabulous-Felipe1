@@ -46,6 +46,8 @@ namespace Ghastly
         [Tooltip("1 = a move every beat, 2 = every other beat.")]
         [SerializeField] int beatsPerMove = 1;
         [SerializeField] float bob = 0.06f;
+        [Tooltip("Side-to-side sway (0 for something that stands stiff, like a suit of armour).")]
+        [SerializeField] float sway = 0.03f;
 
         Vector3 artHome;
         Vector2 walkTo; bool walking; float walkSpeed;
@@ -59,9 +61,9 @@ namespace Ghastly
             if (offset == 0f) offset = Random.Range(0, 4) * 0.5f + Random.Range(-0.08f, 0.08f);
         }
 
-        public void Setup(SpriteRenderer sr, Sprite[] f, float beatOffset, int every)
+        public void Setup(SpriteRenderer sr, Sprite[] f, float beatOffset, int every, float bobAmount = 0.06f, float swayAmount = 0.03f)
         {
-            art = sr; frames = f; offset = beatOffset; beatsPerMove = Mathf.Max(1, every);
+            art = sr; frames = f; offset = beatOffset; beatsPerMove = Mathf.Max(1, every); bob = bobAmount; sway = swayAmount;
         }
 
         /// <summary>Walk (dancing) to a point; the root's position is the feet + FeetToRoot like any character.</summary>
@@ -75,7 +77,7 @@ namespace Ghastly
             if (frames != null && frames.Length > 0) art.sprite = frames[((frame % frames.Length) + frames.Length) % frames.Length];
             // Drop on the beat, rise after it.
             float y = -bob * Mathf.Exp(-phase * 6f) + bob * 0.3f * Mathf.Sin(phase * Mathf.PI);
-            float x = Mathf.Sin((BasementTempo.Beats + offset) * Mathf.PI * 0.5f) * 0.03f;
+            float x = Mathf.Sin((BasementTempo.Beats + offset) * Mathf.PI * 0.5f) * sway;
             art.transform.localPosition = artHome + new Vector3(x, y, 0f);
 
             if (walking)

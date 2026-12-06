@@ -42,7 +42,8 @@ namespace Ghastly
                 goal.x = bounds.width > halfW * 2 ? Mathf.Clamp(goal.x, bounds.xMin + halfW, bounds.xMax - halfW) : bounds.center.x;
                 goal.y = bounds.height > halfH * 2 ? Mathf.Clamp(goal.y, bounds.yMin + halfH, bounds.yMax - halfH) : bounds.center.y;
             }
-            if (!hasCalm) { calm = transform.position; hasCalm = true; }
+            // First frame: start where the camera should be (inside the bounds), not where the scene left it.
+            if (!hasCalm) { calm = goal; hasCalm = true; }
             Vector3 pos = Vector3.SmoothDamp(calm, goal, ref velocity, smoothTime);
             calm = pos;
             transform.position = pos;

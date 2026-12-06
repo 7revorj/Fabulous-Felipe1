@@ -27,6 +27,7 @@ public static class BasementStage
     const string DungeonPath = "Assets/Scenes/Dungeon.unity";
     const string BrawlerPath = "Assets/Scenes/Brawler.unity";
     const string TitlePath = "Assets/Scenes/Title.unity";
+    const string ManorPath = "Assets/Scenes/Manor.unity";
     const string UnlitGuid = "9dfc825aed78fcd4ba02077103263b40";   // URP Sprite-Unlit-Default
 
     // ---- Layout (world units), shared with the art brief. Level x 0..64, y -6..6. ----
@@ -588,10 +589,19 @@ public static class BasementStage
         if (previous.IsValid()) SceneManager.SetActiveScene(previous);
         EditorSceneManager.CloseScene(scene, true);
 
-        // Build order: Title -> Basement -> Dungeon -> Brawler.
+        // Build order: Title -> (Manor ->) Basement -> Dungeon -> Brawler.
         var list = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-        list.Insert(list.FindIndex(s => s.path == TitlePath) + 1, new EditorBuildSettingsScene(ScenePath, true));
+        int after = list.FindIndex(s => s.path == ManorPath);
+        if (after < 0) after = list.FindIndex(s => s.path == TitlePath);
+        list.Insert(after + 1, new EditorBuildSettingsScene(ScenePath, true));
         EditorBuildSettings.scenes = list.ToArray();
+
+        // The game starts here unless the manor (level 4) comes first.
+        if (File.Exists(ManorPath))
+        {
+            Log.Append($"built {ScenePath} ({(atmosphereType != null ? "ClubAtmosphere" : "fallback fx")}, {dancerCount} dancers)\n");
+            return Log.ToString();
+        }
 
         var title = OpenAdditive(TitlePath, out bool wasOpen);
         foreach (var ts in title.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<TitleScreen>(true)))
