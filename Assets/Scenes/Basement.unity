@@ -4832,7 +4832,6 @@ MonoBehaviour:
   steps: 12
   barWalkY: -0.25
   pauseAtX: 10.4
-  introEndX: 15.5
   bartender: {fileID: 436897377}
   bottle: {fileID: 779942111}
   bottleFrom: {x: 13.6, y: 2.7925}

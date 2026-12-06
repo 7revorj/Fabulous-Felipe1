@@ -54,9 +54,9 @@ namespace Ghastly
         [SerializeField] Vector2 stairTop = new(1.2f, 5.8f);
         [SerializeField] Vector2 stairBottom = new(5.2f, 1.3f);
         [SerializeField] int steps = 12;
+        [SerializeField] float stepTime = 0.15f;   // seconds per tread on the way down
         [SerializeField] float barWalkY = 0.35f;
         [SerializeField] float pauseAtX = 10.4f;
-        [SerializeField] float introEndX = 15.5f;
         [SerializeField] Transform bartender;
         [SerializeField] Transform bottle;
         [SerializeField] Vector2 bottleFrom = new(13.6f, 2.55f), bottleTo = new(10.6f, 2.55f);
@@ -206,7 +206,7 @@ namespace Ghastly
             mover.FaceTowards(Vector2.right);
             PlayMusic("music_club_muffled", 0.5f);
             fade = 1f; fadeTarget = 0f;
-            yield return new WaitForSeconds(1.1f);
+            yield return new WaitForSeconds(0.6f);
 
             // Down the stairs, a step at a time, the thump of the club growing.
             Vector2 step = (stairBottom - stairTop) / steps;
@@ -215,12 +215,12 @@ namespace Ghastly
                 Vector2 a = Feet(t), b = stairTop + step * (i + 1);
                 Sfx.Play("stairs_step_" + (i % 3), 0.55f, 1f, 0.06f);
                 if (crowd) crowd.volume = Mathf.Lerp(0.12f, 0.35f, (i + 1f) / steps) * Sfx.Volume;
-                for (float u = 0f; u < 1f; u += Time.deltaTime / 0.27f)
+                for (float u = 0f; u < 1f; u += Time.deltaTime / stepTime)
                 {
                     // Forward along the flight, then the drop onto the next tread.
                     Vector2 p = new(Mathf.Lerp(a.x, b.x, Smooth(u)), Mathf.Lerp(a.y, b.y, u * u));
                     t.position = p + Vector2.up * 0.38f;
-                    if (anim) anim.SetFloat("Speed", 1.4f);
+                    if (anim) anim.SetFloat("Speed", 2.4f);
                     yield return null;
                 }
             }
@@ -232,7 +232,7 @@ namespace Ghastly
             SetCalm(false);
             yield return Walk(new Vector2(stairBottom.x + 1.3f, barWalkY), 2.6f);
 
-            // Past the bar. The bartender slides a bottle down to him; he blows a kiss and moves on.
+            // Past the bar. The bartender slides a bottle down to him; he blows a kiss, and he's yours.
             yield return Walk(new Vector2(pauseAtX, barWalkY), 2.6f);
             if (bottle)
             {
@@ -250,8 +250,6 @@ namespace Ghastly
             yield return new WaitForSeconds(0.25f);
             if (anim) anim.SetTrigger("Kiss");
             Sfx.Play("kiss", 0.8f, 1f, 0.06f);
-            yield return new WaitForSeconds(0.8f);
-            yield return Walk(new Vector2(introEndX, barWalkY - 0.6f), 3f, 2.2f);
 
             Puppet(false);
             if (card) card.Show();
