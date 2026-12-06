@@ -1595,6 +1595,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3715920325612162330, guid: 7446b7726c8564e37ade718069524d2f, type: 3}
   m_PrefabInstance: {fileID: 517778236}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &523915755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 523915757}
+  - component: {fileID: 523915756}
+  m_Layer: 0
+  m_Name: Finish
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &523915756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523915755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cdcd5637b6f4236b51284d939d4d7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ghastly.FinishSequence
+  unlit: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  sortingOrder: 30000
+  koFreeze: 0.32
+  koSlowScale: 0.22
+  koZoomTo: 4.2
+  koHold: 2.2
+  goFreeze: 0.22
+  goSlowScale: 0.3
+  goZoomTo: 3.4
+  goAutoContinue: 10
+--- !u!4 &523915757
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523915755}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &609813726
 GameObject:
   m_ObjectHideFlags: 0
@@ -5612,3 +5666,4 @@ SceneRoots:
   - {fileID: 2126386995}
   - {fileID: 517778236}
   - {fileID: 2061423637}
+  - {fileID: 523915757}

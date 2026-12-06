@@ -122,7 +122,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5744376410926827553, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
       propertyPath: corpseTime
-      value: 2.5
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 5744376410926827553, guid: f00b6123c7c454e6b986a547f7f1c0ed, type: 3}
       propertyPath: attackRange
