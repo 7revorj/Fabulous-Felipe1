@@ -13,6 +13,8 @@ namespace Ghastly
         public Vector2 position;
         [Tooltip("Spawns once every enemy of the previous wave in this fight is down.")]
         public int wave;
+        [Tooltip("This one is the room's boss: name card and boss music when he steps out, a boss health bar, and a K.O. when he falls.")]
+        public bool boss;
     }
 
     [Serializable]
@@ -26,6 +28,13 @@ namespace Ghastly
         public DungeonGate[] closeOnEnter;
         public DungeonGate[] openOnClear;
         public DungeonSpawn[] spawns;
+        [Tooltip("Boss rooms: the name card shown when the boss steps out.")]
+        public string bossTitle;
+        public string bossSubtitle;
+        [Tooltip("Played while the boss is up (Resources/Music).")]
+        public string bossMusic = "music_boss";
+        [Tooltip("Seconds the boss stands and shows off before he starts fighting.")]
+        public float bossIntro = 1.6f;
     }
 
     [Serializable]
@@ -61,6 +70,10 @@ namespace Ghastly
 
         public bool Fighting { get; private set; }
         public bool Exiting { get; private set; }
+        /// <summary>The boss of the current room, while he's up.</summary>
+        public Health Boss { get; private set; }
+        string bossName;
+        bool bossIntroPlaying;
 
         int areaShown = -1, encounterIndex;
         float titleAlpha, goAlpha, fade = 1f, fadeTarget;
@@ -115,10 +128,13 @@ namespace Ghastly
 
         static Vector2 Feet(Transform t) => (Vector2)t.position + Vector2.down * 0.38f;
 
-        void ShowTitle(string title, string sub)
+        bool bossTitle;
+
+        void ShowTitle(string title, string sub, bool boss = false)
         {
             if (string.IsNullOrEmpty(title)) return;
             titleText = title; subText = sub; titleAlpha = 1.6f;   // >1 holds it fully visible for a moment
+            bossTitle = boss;
         }
 
         IEnumerator Fight(DungeonEncounter e)
@@ -137,8 +153,15 @@ namespace Ghastly
                     if (s.wave != w || !s.prefab) continue;
                     Emerge(s.position);
                     yield return new WaitForSeconds(0.35f);
-                    Instantiate(s.prefab, s.position, Quaternion.identity);
+                    var spawned = Instantiate(s.prefab, s.position, Quaternion.identity);
+                    if (s.boss) yield return BossEntrance(e, spawned);
                     yield return new WaitForSeconds(0.2f);
+                }
+                if (Boss)
+                {
+                    yield return new WaitUntil(() => Boss == null || Boss.IsDead || player.IsDead);
+                    if (player.IsDead) yield break;
+                    yield return BossDown();
                 }
                 yield return new WaitUntil(() => EnemyBrain.Alive == 0 || player.IsDead);
                 if (player.IsDead) yield break;
@@ -151,6 +174,38 @@ namespace Ghastly
             if (cameraFollow) cameraFollow.Bounds = levelBounds;
             goAlpha = 1.4f;
             Fighting = false;
+        }
+
+        // The boss steps out: he holds still and shows off while his name card comes up and the boss music kicks in.
+        IEnumerator BossEntrance(DungeonEncounter e, GameObject boss)
+        {
+            Boss = boss.GetComponent<Health>();
+            bossName = string.IsNullOrEmpty(e.bossTitle) ? boss.name.Replace("(Clone)", "") : e.bossTitle;
+            var brain = boss.GetComponent<EnemyBrain>();
+            if (brain) brain.Paused = true;
+            bossIntroPlaying = true;
+            yield return null;   // let him wake up (Start) before he's posed
+            if (boss && boss.TryGetComponent(out TopDownMover bm))
+                bm.FaceTowards(new Vector2(Mathf.Sign(player.transform.position.x - boss.transform.position.x), 0f));
+            if (boss && boss.TryGetComponent(out CharacterAnimator ba)) ba.Celebrate();
+            ShowTitle(bossName, e.bossSubtitle, boss: true);
+            Sfx.Play("stinger", 0.55f, 1f, 0f);
+            if (cameraFollow) cameraFollow.Shake(0.12f, 0.4f);
+            if (!string.IsNullOrEmpty(e.bossMusic)) Music.Play(e.bossMusic, 0.4f);
+            yield return new WaitForSeconds(e.bossIntro);
+            bossIntroPlaying = false;
+            if (brain && Boss && !Boss.IsDead) brain.Paused = false;
+        }
+
+        // The boss falls: the big K.O., then the dungeon's own music comes back.
+        IEnumerator BossDown()
+        {
+            var fallen = Boss;
+            Music.Stop(0.6f);
+            var finish = FindAnyObjectByType<FinishSequence>();
+            if (finish) yield return finish.KO(fallen ? fallen.transform : null);
+            Boss = null;
+            Music.Play("music_dungeon", 2f);
         }
 
         // A burst of grave-dust where an enemy steps out of the dark.
@@ -258,6 +313,21 @@ namespace Ghastly
                 GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
                 GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
                     "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
+
+                // Boss health bar along the bottom.
+                if (Boss != null && !Boss.IsDead && !bossIntroPlaying)
+                {
+                    float w = Mathf.Min(720f, Screen.width - 80f), bx = (Screen.width - w) * 0.5f, by = Screen.height - 86f;
+                    bool frenzied = Boss.TryGetComponent(out ShiaBoss shia) && shia.Frenzied;
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+                    GUI.color = new Color(0, 0, 0, 0.7f);
+                    GUI.DrawTexture(new Rect(bx - 3, by - 3, w + 6, 24), Texture2D.whiteTexture);
+                    GUI.color = frenzied ? Color.Lerp(new Color(0.95f, 0.3f, 0.05f), new Color(1f, 0.65f, 0.15f), pulse) : new Color(0.85f, 0.12f, 0.1f);
+                    GUI.DrawTexture(new Rect(bx, by, w * Boss.Normalized, 18), Texture2D.whiteTexture);
+                    GUI.color = frenzied ? new Color(1f, 0.7f, 0.35f) : Color.white;
+                    GUI.Label(new Rect(bx, by - 28, w, 26), frenzied ? bossName + "  -  FRENZY" : bossName, label);
+                    GUI.color = Color.white;
+                }
             }
 
             if (titleAlpha > 0f)
@@ -266,9 +336,9 @@ namespace Ghastly
                 float y = Screen.height * 0.2f;
                 GUI.color = new Color(0, 0, 0, a * 0.8f);
                 GUI.Label(new Rect(3, y + 3, Screen.width, 60), titleText, titleStyle);
-                GUI.color = new Color(0.86f, 0.8f, 0.92f, a);
+                GUI.color = bossTitle ? new Color(1f, 0.22f, 0.15f, a) : new Color(0.86f, 0.8f, 0.92f, a);
                 GUI.Label(new Rect(0, y, Screen.width, 60), titleText, titleStyle);
-                GUI.color = new Color(0.75f, 0.35f, 0.35f, a);
+                GUI.color = bossTitle ? new Color(1f, 0.85f, 0.75f, a) : new Color(0.75f, 0.35f, 0.35f, a);
                 GUI.Label(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
             }
 

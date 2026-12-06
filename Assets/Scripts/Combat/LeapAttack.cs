@@ -44,6 +44,8 @@ namespace Ghastly
         public float AirTime => airTime;
         public float Recovery => recovery;
         public bool IsBusy => routine != null;
+        /// <summary>Scales the time between leaps (a boss phase can make him leap more often).</summary>
+        public float CooldownScale { get; set; } = 1f;
         public bool IsAirborne { get; private set; }
         public bool InWindup { get; private set; }
 
@@ -191,7 +193,7 @@ namespace Ghastly
             if (visual) visual.localPosition = visualBase;
             if (shadow) shadow.localScale = shadowBase;
             if (marker) marker.enabled = false;
-            readyAt = Time.time + (cancelled ? cooldown * 0.5f : cooldown);
+            readyAt = Time.time + (cancelled ? cooldown * 0.5f : cooldown) * CooldownScale;
             LeapEnded?.Invoke();
         }
 
