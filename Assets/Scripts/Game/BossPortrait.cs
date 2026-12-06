@@ -23,6 +23,7 @@ namespace Ghastly
             if (!boss) return null;
             string key = boss.GetComponent<ShiaBoss>() ? "Shia"
                        : boss.GetComponent<GargoyleEnrage>() ? "Gargoyle"
+                       : boss.GetComponent<DJBoss>() ? "DJBlackout"
                        : boss.name.Replace("(Clone)", "").Trim();
             if (!cache.TryGetValue(key, out var tex)) cache[key] = tex = Resources.Load<Texture2D>("UI/Portrait_" + key);
             return tex;

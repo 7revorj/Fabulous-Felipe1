@@ -493,9 +493,11 @@ namespace Ghastly
             // Boss health bar along the bottom.
             if (Boss != null && !Boss.IsDead && !bossIntroPlaying && !InCutscene && !Exiting)
             {
-                float w = Mathf.Min(720f, Screen.width - 80f), bx = (Screen.width - w) * 0.5f, by = Screen.height - 86f;
+                float pw = BossPortrait.Width(Boss);
+                float w = Mathf.Min(720f, Screen.width - 80f - pw), bx = (Screen.width - w + pw) * 0.5f, by = Screen.height - 86f;
                 bool frenzied = Boss.TryGetComponent(out DJBoss dj) && dj.Frenzied;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+                BossPortrait.Draw(Boss, new Rect(bx, by, w, 18), frenzied ? new Color(0.3f, 0.85f, 1f, 0.4f + 0.5f * pulse) : default);
                 GUI.color = new Color(0, 0, 0, 0.7f);
                 GUI.DrawTexture(new Rect(bx - 3, by - 3, w + 6, 24), Texture2D.whiteTexture);
                 GUI.color = frenzied ? Color.Lerp(new Color(1f, 0.15f, 0.6f), new Color(0.3f, 0.85f, 1f), pulse) : new Color(1f, 0.2f, 0.55f);
