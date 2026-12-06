@@ -12,10 +12,10 @@ namespace Ghastly
     /// beat-locked strobe, an occasional laser fan and mirror-ball sparkles. No pink or purple light anywhere.
     /// Enemies are turned into silhouettes (ClubSilhouette) as they appear. One per scene.
     ///
-    /// The strobe lights the room like a light, by each thing's own colours. The subjects (Felipe, enemies, the DJ, the
-    /// crowd) take the full flash and are briefly seen in colour: silhouettes show their colours through the black
-    /// and flare their outline, everyone else gets a ClubStrobeSubject overlay. Every other sprite in the room (the
-    /// bar, stools, speakers, booth, columns, crates, door, signs, the back wall) takes a softer overlay. The floor,
+    /// The strobe lights the room like a light, by each thing's own colours, and the same for everyone and everything:
+    /// the subjects (Felipe, enemies, the DJ, the crowd) and every other sprite in the room (the bar, stools,
+    /// speakers, booth, columns, crates, door, signs, the back wall). Silhouettes show their colours through the
+    /// black (Ghastly/SilhouetteSprite's _Reveal); everyone else gets a ClubStrobeSubject overlay. The floor,
     /// the fog, the global light and the screen as a whole never flash. Photosensitivity: about one flash a second on
     /// beats 1 and 3, eased in and out over ~0.3 s rather than popped, and hard-limited to 2 in any second (well under WCAG 2.3.1's 3).
     /// </summary>
@@ -63,7 +63,7 @@ namespace Ghastly
         [SerializeField] bool strobeSubjects = true;
         [Tooltip("Let the strobe catch every other sprite in the room as well (never the floor).")]
         [SerializeField] bool strobeProps = true;
-        [Tooltip("How strongly the strobe lights props and the back wall, by their own colours.")]
+        [Tooltip("How strongly the strobe lights people, props and the back wall, by their own colours. Keep the silhouette material's _Reveal the same.")]
         [SerializeField, Range(0f, 2f)] float propFlash = 0.8f;
 
         [Header("Assets (assigned by default; runtime fallbacks use Shader.Find)")]
@@ -144,13 +144,14 @@ namespace Ghastly
             if (silhouetteMaterial) ClubSilhouette.Material = silhouetteMaterial;
             if (flashShader)
             {
+                // People and props alike: lit by their own colours only, no outline or flat lift. The floor sprite:
+                // the same, above the wall line only.
                 ClubStrobeSubject.Material = flashMat = new Material(flashShader) { name = "ClubFlash (runtime)" };
-                // Props: lit by their colours only, no outline. The floor sprite: the same, above the wall line only.
-                propFlashMat = new Material(flashShader) { name = "ClubFlash Prop (runtime)" };
-                propFlashMat.SetFloat("_Body", propFlash);
-                propFlashMat.SetFloat("_Lift", 0f);
-                propFlashMat.SetFloat("_Rim", 0f);
-                floorFlashMat = new Material(propFlashMat) { name = "ClubFlash Wall (runtime)" };
+                flashMat.SetFloat("_Body", propFlash);
+                flashMat.SetFloat("_Lift", 0f);
+                flashMat.SetFloat("_Rim", 0f);
+                propFlashMat = new Material(flashMat) { name = "ClubFlash Prop (runtime)" };
+                floorFlashMat = new Material(flashMat) { name = "ClubFlash Wall (runtime)" };
                 floorFlashMat.SetFloat("_MinY", wallY);
                 ClubStrobeSubject.PropMaterial = propFlashMat;
                 ClubStrobeSubject.FloorMaterial = floorFlashMat;

@@ -8,8 +8,7 @@ namespace Ghastly
     /// Lets the Basement's strobe land on something in the room: each sprite gets a child copy drawn additively with
     /// Ghastly/ClubFlash one sorting step above, mirroring its sprite, flip, size and alpha each frame. The copies
     /// only draw while a flash is showing. A Subject (Felipe, an enemy, the DJ, a dancer) covers every sprite under
-    /// it and takes the full flash, so it's briefly seen in colour; a Prop covers its own sprite only and takes a
-    /// softer flash; the Floor kind is for the floor sprite, which also carries the back wall: only the wall lights.
+    /// it; a Prop covers its own sprite only; both take the same flash. The Floor kind is for the floor sprite, which also carries the back wall: only the wall lights.
     /// Sprites already drawn as club silhouettes are skipped: Ghastly/SilhouetteSprite takes the strobe itself.
     /// Added by ClubAtmosphere.
     /// </summary>
