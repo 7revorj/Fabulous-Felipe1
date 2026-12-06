@@ -11,12 +11,16 @@ using UnityEngine;
 //  music_dungeon: below the streets. D minor, 66 BPM, slow and cold: a sub drone, a dark pad with a Phrygian
 //               Eb turn, glassy bells echoing off the walls, a ghostly whistle melody, a far-off heartbeat drum,
 //               water dripping somewhere in the dark and a draught moaning through the tunnels. A cavernous reverb.
+//  music_fever: the Disco Fever power-up, played over the level music while it lasts. F minor, 124 BPM (the club's
+//               tempo): four-on-the-floor, open hats on the off-beat, an octave-jumping bass, strings, syndrum fills
+//               and a hook from the very first beat, since the power-up only lasts about four bars.
 // A small subtractive synth (band-limited saws and pulses, resonant filter, envelopes) and a sequencer with
 // wrap-around rendering so every tail (notes, delay, reverb) loops back into the start. Re-runnable: MusicBuilder.All()
 public static class MusicBuilder
 {
     const int SR = 44100;
     const string Dir = "Assets/Resources/Music";
+    static string outDir = Dir;      // where Master writes (FeverOnly can point it at another checkout)
     static System.Random rng;
     static int N;                    // loop length in samples
     static float stepLen, swing;     // samples per 16th; swing pushes odd 16ths late
@@ -280,6 +284,19 @@ public static class MusicBuilder
         }
     }
 
+    // The disco syndrum: a sine "pew" that dives a couple of octaves.
+    static void Syndrum(int at, float vel, float freq)
+    {
+        float ph = 0f;
+        for (int i = 0; i < SR * 0.5f; i++)
+        {
+            float t = i / (float)SR;
+            ph += ExpSweep(freq * 2f, freq * 0.45f, t / 0.3f) / SR;
+            float v = Mathf.Sin(ph * Mathf.PI * 2f) * Exp(t, 0.18f) * Mathf.Clamp01(t * 2000f);
+            Put(dry, at + i, v * vel); Put(verb, at + i, v * vel * 0.35f); Put(echo, at + i, v * vel * 0.25f);
+        }
+    }
+
     // A water drop in a far cavern: a tiny tick, then a bubble "plink" whose pitch rises as it rings.
     static void Plink(int at, float vel, float freq)
     {
@@ -371,14 +388,14 @@ public static class MusicBuilder
         // gentle glue: normalise, soft-clip, normalise again
         for (int i = 0; i < N; i++) o[i] = (float)Math.Tanh(o[i] / peak * glue);
         peak = 1e-4f; foreach (var v in o) peak = Mathf.Max(peak, Mathf.Abs(v));
-        Directory.CreateDirectory(Dir);
+        Directory.CreateDirectory(outDir);
         using var ms = new MemoryStream(); using var w = new BinaryWriter(ms);
         int bytes = N * 2;
         w.Write("RIFF".ToCharArray()); w.Write(36 + bytes); w.Write("WAVE".ToCharArray());
         w.Write("fmt ".ToCharArray()); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(SR); w.Write(SR * 2); w.Write((short)2); w.Write((short)16);
         w.Write("data".ToCharArray()); w.Write(bytes);
         foreach (var v in o) w.Write((short)Mathf.Clamp(v / peak * 0.9f * 32767f, -32768f, 32767f));
-        File.WriteAllBytes($"{Dir}/{name}.wav", ms.ToArray());
+        File.WriteAllBytes($"{outDir}/{name}.wav", ms.ToArray());
     }
 
     // ---------------- songs ----------------
@@ -573,6 +590,72 @@ public static class MusicBuilder
         Master("music_dungeon", 0.75f, 0.35f, 2.6f, 0.86f, 0.45f, 1.2f);
     }
 
+    static void Fever()
+    {
+        rng = new System.Random(1977);
+        Setup(8, 124f, 0f);
+        int[][] chords =
+        {
+            new[] { 56, 60, 63, 65 },   // Fm7
+            new[] { 58, 61, 65, 68 },   // Bbm7
+            new[] { 55, 58, 61, 63 },   // Eb7
+            new[] { 56, 60, 63, 67 },   // Abmaj7
+            new[] { 56, 60, 61, 65 },   // Dbmaj7
+            new[] { 58, 61, 65, 68 },   // Bbm7
+            new[] { 58, 60, 65, 67 },   // C7sus4
+            new[] { 58, 60, 64, 67 },   // C7
+        };
+        int[] roots = { 29, 34, 39, 32, 37, 34, 36, 36 };
+        // The hook, from the very first beat: (bar, step, length in steps, midi)
+        var hook = new List<(int, float, float, int)>
+        {
+            (0,0,2,72),(0,2,2,75),(0,4,2,77),(0,6,2,75),(0,8,3,72),(0,11,1,70),(0,12,4,68),
+            (1,0,2,70),(1,2,2,72),(1,4,4,73),(1,8,2,72),(1,10,2,70),(1,12,4,68),
+            (2,0,2,67),(2,2,2,70),(2,4,2,75),(2,6,2,79),(2,8,4,77),(2,12,4,75),
+            (3,0,6,72),(3,6,2,75),(3,8,8,79),
+            (4,0,2,77),(4,2,2,80),(4,4,4,84),(4,8,2,80),(4,10,2,77),(4,12,4,72),
+            (5,0,2,73),(5,2,2,77),(5,4,4,80),(5,8,4,77),(5,12,4,73),
+            (6,0,4,72),(6,4,2,77),(6,6,2,79),(6,8,8,77),
+            (7,0,4,76),(7,4,2,79),(7,6,2,82),(7,8,8,84),
+        };
+        float bar = 16 * stepLen / SR;
+
+        for (int b = 0; b < 8; b++)
+        {
+            // drums: four on the floor, claps on 2 and 4, the "tss" of an open hat on every off-beat
+            for (int st = 0; st < 16; st += 4) Kick(At(b, st), 1f);
+            Clap(At(b, 4), 0.75f); Clap(At(b, 12), 0.8f);
+            for (int st = 0; st < 16; st++)
+                if (st % 4 == 2) Hat(At(b, st), 0.5f, true);
+                else Hat(At(b, st), st % 2 == 1 ? 0.16f : 0.24f, false);
+            if (b == 0 || b == 4) Crash(At(b, 0), 0.5f);
+            if (b == 3 || b == 7) { Syndrum(At(b, 12), 0.45f, 330f); Syndrum(At(b, 14), 0.5f, 250f); }
+
+            // the octave bass: root, octave, root, octave on the eighths, with a sixteenth pickup into the next chord
+            int r = roots[b];
+            for (int st = 0; st < 16; st += 2)
+                Note(Kind.Bass, At(b, st), stepLen / SR * 0.85f, r + (st % 4 == 2 ? 12 : 0), st % 4 == 2 ? 0.45f : 0.55f, 0.02f);
+            Note(Kind.Bass, At(b, 15), stepLen / SR * 0.7f, roots[(b + 1) % 8] + 12, 0.35f, 0.02f);
+
+            // strings: a lush held chord, doubled an octave up, and stabs on the "and"s of 2 and 4
+            foreach (int n in chords[b]) { Note(Kind.Pad, At(b, 0), bar, n, 0.06f, 0.45f); Note(Kind.Pad, At(b, 0), bar, n + 12, 0.035f, 0.5f); }
+            foreach (int st in new[] { 6, 14 })
+                foreach (int n in chords[b]) Note(Kind.Stab, At(b, st), 1.5f * stepLen / SR, n + 12, 0.07f, 0.25f);
+
+            // the funky guitar: muted sixteenth scratches between the beats
+            var tones = chords[b];
+            for (int st = 1; st < 16; st += 2) Note(Kind.Pluck, At(b, st), stepLen / SR * 0.5f, tones[(st / 2) % 4] + 12, 0.04f, 0.1f, 0.15f);
+        }
+        // a string run sweeping up into the loop point
+        for (int k = 0; k < 4; k++) Note(Kind.Stab, At(7, 12 + k), stepLen / SR, 72 + k * 4, 0.06f, 0.3f, 0.2f);
+        foreach (var (b, st, len, n) in hook)
+        {
+            Note(Kind.Lead, At(b, st), len * stepLen / SR * 0.9f, n, 0.2f, 0.25f, 0.28f);
+            Note(Kind.Lead, At(b, st), len * stepLen / SR * 0.9f, n + 12, 0.06f, 0.3f, 0.3f);
+        }
+        Master("music_fever", 0.32f, 0.26f);
+    }
+
     static void Import(string n)
     {
         var imp = (AudioImporter)AssetImporter.GetAtPath($"{Dir}/{n}.wav");
@@ -588,6 +671,17 @@ public static class MusicBuilder
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         foreach (var n in new[] { "music_stage", "music_boss", "music_dungeon" }) Import(n);
         return $"rendered music_stage + music_boss + music_dungeon in {sw.ElapsedMilliseconds} ms";
+    }
+
+    // Renders only the Disco Fever track. Given a project path it writes into that checkout and leaves the import to
+    // it (the .meta is checked in); without one it renders into this project and imports it.
+    public static string FeverOnly(string projectPath = null)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        outDir = string.IsNullOrEmpty(projectPath) ? Dir : Path.Combine(projectPath, Dir);
+        try { Fever(); } finally { outDir = Dir; }
+        if (string.IsNullOrEmpty(projectPath)) { AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); Import("music_fever"); }
+        return $"rendered music_fever ({N / (float)SR:0.0} s loop) in {sw.ElapsedMilliseconds} ms";
     }
 
     // Renders only the dungeon track, leaving the other tracks untouched.

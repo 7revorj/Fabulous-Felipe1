@@ -82,6 +82,7 @@ namespace Ghastly
             attacker = GetComponent<MeleeAttacker>();
             health = GetComponent<Health>();
             health.Died += OnDied;
+            BodyHurtbox.Ensure(gameObject);   // kisses hit what looks like him, legs included
             leap = GetComponent<LeapAttack>();
             breath = GetComponent<FireBreath>();
             health.Damaged += _ =>
