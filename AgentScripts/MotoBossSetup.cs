@@ -346,6 +346,8 @@ public static class MotoBossSetup
                 so.FindProperty("motoPrefab").objectReferenceValue = prefab;
                 so.FindProperty("cameraFollow").objectReferenceValue = camFollow;
                 so.FindProperty("startleAt").objectReferenceValue = statue;
+                so.FindProperty("felipePortrait").objectReferenceValue = AssetDatabase
+                    .LoadAllAssetsAtPath("Assets/Sprites/FabulousFelipe_Sheet.png").OfType<Sprite>().FirstOrDefault(s => s.name == "UI_Portrait");
             });
             Set(waves, so => so.FindProperty("fakeBoss").objectReferenceValue = ambush);
             EditorSceneManager.SaveScene(scene);

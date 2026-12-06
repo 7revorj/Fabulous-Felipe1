@@ -4681,6 +4681,7 @@ MonoBehaviour:
   motoPrefab: {fileID: 9152219793985028071, guid: 75f365e2c4c8f41f5ac3413a72303a04, type: 3}
   cameraFollow: {fileID: 15137984}
   startleAt: {fileID: 1651969676}
+  felipePortrait: {fileID: -8827109448860812380, guid: 0b1629c9ab0f0ecd5a252498d1ac845e, type: 3}
   title: TWO GUYS ON MOTO
   subtitle: The Final Boss
   stolen: os caras robou sua celular!

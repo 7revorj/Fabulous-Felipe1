@@ -33,7 +33,7 @@ namespace Ghastly
         public bool Playing { get; private set; }
         DialogueBox box;
 
-        static readonly Color FelipePink = new(1f, 0.45f, 0.8f), DuoTeal = new(0.45f, 0.95f, 0.85f);
+        static readonly Color DuoTeal = new(0.45f, 0.95f, 0.85f);
 
         void Awake()
         {
@@ -44,7 +44,7 @@ namespace Ghastly
         public IEnumerator Play(Health player)
         {
             Playing = true;
-            box = gameObject.AddComponent<DialogueBox>();
+            box = DialogueBox.On(gameObject);
             var pc = player.GetComponent<PlayerController>();
             var pm = player.GetComponent<TopDownMover>();
             var pa = player.GetComponent<MeleeAttacker>();
@@ -103,8 +103,7 @@ namespace Ghastly
             pm.FaceTowards(Vector2.right); yield return new WaitForSeconds(0.35f);
             if (cameraFollow) cameraFollow.Shake(0.05f, 0.2f);
             Sfx.Play("title_drop", 0.5f, 1.5f, 0f);
-            yield return box.Say("Felipe", FelipePink, "Wait, the front door was open the whole time?", 0.85f,
-                                 new DialogueBox.Face { sprite = felipePortrait });
+            yield return box.Felipe("Wait, the front door was open the whole time?", felipePortrait);
 
             // They crack up; Trevor shrugs it off with a cheer, and off they go.
             focus.position = (Vector3)((felipeMark + trevorMark) * 0.5f + Vector2.up * 0.4f);

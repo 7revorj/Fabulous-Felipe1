@@ -10,6 +10,8 @@ namespace Ghastly
     /// a dark panel with a pink-and-gold pixel frame, framed portraits on the left, a name tab and pixel-font text that
     /// types out with a little voice blip per letter. Any key finishes the line, then moves on (or it moves on by
     /// itself). Also draws cinema letterbox bars and a full-screen fade, so a cutscene needs only this one overlay.
+    /// The template for everything said on screen: use Felipe() for Felipe's lines and Narrate() for narration
+    /// (no portrait or name tab, gold text), so they look and sound the same everywhere.
     /// </summary>
     public class DialogueBox : MonoBehaviour
     {
@@ -24,6 +26,7 @@ namespace Ghastly
         string speaker, text;
         int shown;
         Color nameColor;
+        bool narrating;
         readonly List<Face> faces = new();
         Texture2D textTex, nameTex, frameTex, tabTex, portraitFrameTex, arrowTex;
         int textTexChars = -1;
@@ -33,6 +36,21 @@ namespace Ghastly
         float voicePitch = 1f;
 
         static readonly Color Cream = new(1f, 0.96f, 0.86f), CreamLow = new(0.98f, 0.78f, 0.62f), Ink = new(0.07f, 0.02f, 0.09f);
+        static readonly Color Gold = new(1f, 0.82f, 0.3f), Pink = new(1f, 0.37f, 0.66f);
+
+        /// <summary>Felipe's name colour and voice pitch, shared by every scene he talks in.</summary>
+        public static readonly Color FelipePink = new(1f, 0.45f, 0.8f);
+        public const float FelipePitch = 0.85f;
+
+        /// <summary>Gets the dialogue box on `host`, adding one if it has none.</summary>
+        public static DialogueBox On(GameObject host) => host.TryGetComponent(out DialogueBox b) ? b : host.AddComponent<DialogueBox>();
+
+        /// <summary>A line of Felipe's, with his portrait.</summary>
+        public IEnumerator Felipe(string line, Sprite portrait) =>
+            Say("Felipe", FelipePink, line, FelipePitch, new Face { sprite = portrait });
+
+        /// <summary>Narration: no portrait, no name tab, gold text.</summary>
+        public IEnumerator Narrate(string line) => Say(null, Gold, line, 1.15f);
 
         void Awake()
         {
@@ -53,10 +71,11 @@ namespace Ghastly
         /// <summary>Show one line and wait until it has been read. `pitch` sets the speaker's voice blip.</summary>
         public IEnumerator Say(string who, Color whoColor, string line, float pitch, params Face[] portraits)
         {
-            speaker = who.ToUpperInvariant(); text = line.ToUpperInvariant(); nameColor = whoColor; voicePitch = pitch;
+            narrating = string.IsNullOrEmpty(who);
+            speaker = narrating ? null : who.ToUpperInvariant(); text = line.ToUpperInvariant(); nameColor = whoColor; voicePitch = pitch;
             faces.Clear(); faces.AddRange(portraits);
             if (nameTex) Destroy(nameTex);
-            nameTex = PixelFont.Render(new[] { speaker }, 1, v => Color.Lerp(Color.white, whoColor, 0.35f + 0.65f * v), Ink);
+            nameTex = narrating ? null : PixelFont.Render(new[] { speaker }, 1, v => Color.Lerp(Color.white, whoColor, 0.35f + 0.65f * v), Ink);
             shown = 0; textTexChars = -1; showing = true;
 
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.18f) { boxIn = t; yield return null; }
@@ -154,7 +173,9 @@ namespace Ghastly
                     var cut = new List<string>(); int left = shown;
                     foreach (var l in lines) { if (left <= 0) break; cut.Add(l.Substring(0, Mathf.Min(l.Length, left))); left -= l.Length + 1; }
                     if (cut.Count == 0) cut.Add(" ");
-                    textTex = PixelFont.Render(cut.ToArray(), 1, v => Color.Lerp(Cream, CreamLow, v), Ink, centre: false, lineGap: 1);
+                    textTex = narrating
+                        ? PixelFont.Render(cut.ToArray(), 1, v => Color.Lerp(Gold, Pink, v), Ink, centre: false, lineGap: 1)
+                        : PixelFont.Render(cut.ToArray(), 1, v => Color.Lerp(Cream, CreamLow, v), Ink, centre: false, lineGap: 1);
                     textTexChars = shown;
                 }
                 if (textTex) GUI.DrawTexture(new Rect(textX, by + 7f, textTex.width, textTex.height), textTex);

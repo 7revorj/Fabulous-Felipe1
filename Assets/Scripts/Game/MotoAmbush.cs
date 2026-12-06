@@ -10,7 +10,8 @@ namespace Ghastly
     /// An engine roars off-screen and Two Guys on Moto skid up the street: letterbox, "TWO GUYS ON MOTO / The Final
     /// Boss", boss music, boss bar. They make drive-by passes at Felipe until a grab lands: hit-stop, "os caras robou
     /// sua celular!", and they ride off laughing with his phone held high. Felipe breathes out ("phew"), the rooftop
-    /// rumbles, he jumps out of his skin, and the gargoyle's intro takes over. Built by AgentScripts/MotoBossSetup.cs.
+    /// rumbles, he jumps out of his skin, and the gargoyle's intro takes over. The theft line and Felipe's lines use the
+    /// ending's DialogueBox (narration, and Felipe with his portrait). Built by AgentScripts/MotoBossSetup.cs.
     /// </summary>
     public class MotoAmbush : MonoBehaviour
     {
@@ -18,6 +19,8 @@ namespace Ghastly
         [SerializeField] CameraFollow cameraFollow;
         [Tooltip("What Felipe looks at when he's startled (the statue on the roof).")]
         [SerializeField] Transform startleAt;
+        [Tooltip("Felipe's face in the dialogue box (UI_Portrait on his sheet).")]
+        [SerializeField] Sprite felipePortrait;
         [SerializeField] string title = MotoBoss.Title;
         [SerializeField] string subtitle = "The Final Boss";
         [SerializeField] string stolen = "os caras robou sua celular!";
@@ -31,11 +34,10 @@ namespace Ghastly
         public bool Playing { get; private set; }
 
         // Overlay (OnGUI).
-        float bars, titleAlpha, bannerAlpha, bannerAt;
+        float bars, titleAlpha;
         string titleText, subText;
-        string speech; float speechAt, speechUntil;
-        Transform speaker;
-        GUIStyle titleStyle, subStyle, bannerStyle, speechStyle;
+        GUIStyle titleStyle, subStyle;
+        DialogueBox box;
 
         /// <param name="cutscene">Called with true while the player has no control (WaveManager hides the boss bar).</param>
         public IEnumerator Play(Health player, Action<bool> cutscene)
@@ -47,7 +49,7 @@ namespace Ghastly
             var pa = player.GetComponent<MeleeAttacker>();
             var anim = pt.GetComponentInChildren<Animator>();
             void Freeze() { if (pc) pc.enabled = false; if (pa) pa.Cancel(); pm.Stop(); }
-            speaker = pt;
+            box = DialogueBox.On(gameObject);
             cutscene(true);
             Freeze();
 
@@ -97,9 +99,8 @@ namespace Ghastly
             cutscene(true);
             Freeze();
             Music.Stop(0.25f);
-            bannerAt = Time.time;
-            bannerAlpha = 1f;
             Sfx.Play("stinger", 0.5f, 1.6f, 0f);
+            StartCoroutine(box.Narrate(stolen));   // types out while they ride off
             // They keep going, the passenger waving the phone over his head.
             StopCoroutine(fight);   // the grab pose turns into the phone held high by itself
             float dir = moto.Dir, away = dir * 15f;
@@ -118,8 +119,7 @@ namespace Ghastly
             StopCoroutine(drive);
             Boss = null;
             Destroy(go);
-            yield return Tween(0.4f, u => bannerAlpha = 1f - u);
-            bannerAlpha = 0f;
+            yield return new WaitWhile(() => box.Showing);
             yield return new WaitUntil(() => !pm.IsStunned);
             pm.Stop();
 
@@ -127,15 +127,15 @@ namespace Ghastly
             yield return new WaitForSeconds(0.35f);
             pm.FaceTowards(new Vector2(dir, 0f));   // watching them go
             Sfx.Play("phew", 0.9f);
-            Say(relief, 1.5f);
-            yield return new WaitForSeconds(1.7f);
+            yield return box.Felipe(relief, felipePortrait);
+            yield return new WaitForSeconds(0.2f);
 
             // 6. The roof rumbles. He nearly jumps out of his heels.
             Sfx.Play("rumble", 0.7f, 0.8f, 0f);
             Shake(0.1f, 0.5f);
             yield return new WaitForSeconds(0.25f);
             if (startleAt) pm.FaceTowards(new Vector2(Mathf.Sign(startleAt.position.x - pt.position.x), 0f));
-            Say(startled, 1.1f);
+            StartCoroutine(box.Felipe(startled, felipePortrait));   // the jump plays under it
             Sfx.Play("leap", 0.5f, 1.5f);
             if (anim) anim.Play("Jump", 0, 0f);
             var rb = player.GetComponent<Rigidbody2D>();
@@ -148,11 +148,10 @@ namespace Ghastly
             if (anim) anim.Play("Idle", 0, 0f);
             Sfx.Play("slam", 0.25f, 1.4f);
             yield return new WaitForSeconds(0.6f);
+            yield return new WaitWhile(() => box.Showing);
 
             Playing = false;   // WaveManager hands over to the boss intro, still in cutscene
         }
-
-        void Say(string line, float seconds) { speech = line; speechAt = Time.time; speechUntil = Time.time + seconds; }
 
         void Shake(float amp, float dur) { if (cameraFollow) cameraFollow.Shake(amp, dur); }
 
@@ -192,42 +191,6 @@ namespace Ghastly
                 GUI.Label(new Rect(0, y + th, Screen.width, Screen.height * 0.05f), subText, subStyle);
             }
 
-            // The banner: slams in big and shakes, then settles.
-            if (bannerAlpha > 0f)
-            {
-                bannerStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-                float age = Time.time - bannerAt;
-                float pop = Mathf.Clamp01(age / 0.12f);
-                float scale = Mathf.Lerp(1.6f, 1f, pop);
-                bannerStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.075f * scale);
-                float shake = age < 0.6f ? Mathf.Sin(age * 90f) * 6f * (1f - age / 0.6f) : 0f;
-                var r = new Rect(Screen.width * 0.05f + shake, Screen.height * 0.3f, Screen.width * 0.9f, Screen.height * 0.16f);
-                GUI.color = new Color(0f, 0f, 0f, 0.55f * bannerAlpha);
-                GUI.DrawTexture(new Rect(0, r.y + r.height * 0.1f, Screen.width, r.height * 0.8f), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                bannerStyle.normal.textColor = new Color(0f, 0f, 0f, 0.9f * bannerAlpha);
-                GUI.Label(new Rect(r.x + 4, r.y + 4, r.width, r.height), stolen, bannerStyle);
-                bannerStyle.normal.textColor = new Color(1f, 0.86f, 0.2f, bannerAlpha);
-                GUI.Label(r, stolen, bannerStyle);
-            }
-
-            // Felipe's lines, over his head.
-            if (!string.IsNullOrEmpty(speech) && Time.time < speechUntil && speaker)
-            {
-                var c = Camera.main;
-                if (!c) return;
-                Vector3 s = c.WorldToScreenPoint(speaker.position + Vector3.up * 1.9f);
-                if (s.z < 0f) return;
-                speechStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                speechStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.042f);
-                float pop = Mathf.Clamp01((Time.time - speechAt) / 0.12f);
-                float fade = Mathf.Clamp01((speechUntil - Time.time) / 0.3f);
-                var r = new Rect(s.x - 200f, Screen.height - s.y - 30f * pop, 400f, 50f);
-                speechStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f * fade);
-                GUI.Label(new Rect(r.x + 3, r.y + 3, r.width, r.height), speech, speechStyle);
-                speechStyle.normal.textColor = new Color(1f, 0.92f, 0.95f, fade);
-                GUI.Label(r, speech, speechStyle);
-            }
             GUI.color = Color.white;
         }
     }
