@@ -10,7 +10,8 @@ namespace Ghastly
     /// running Ghastly/ClubFog), cyan moving-head beams that swing and re-aim on bar boundaries (drawn as
     /// volumetric cones inside the fog, with a Light2D pool and glossy glints where each meets the floor), a
     /// beat-locked strobe, an occasional laser fan and mirror-ball sparkles. No pink or purple light anywhere.
-    /// Enemies are turned into silhouettes (ClubSilhouette) as they appear. One per scene.
+    /// Enemies are turned into silhouettes (ClubSilhouette) as they appear, and the characters' ground shadows are
+    /// hidden: in the club's dark and strobe they only got in the way. One per scene (the Basement).
     ///
     /// The strobe lights the room like a light, by each thing's own colours, and the same for everyone and everything:
     /// the subjects (Felipe, enemies, the DJ, the crowd) and every other sprite in the room (the bar, stools,
@@ -59,6 +60,8 @@ namespace Ghastly
         [SerializeField] Vector2 laserOrigin = new(30f, 5.7f);
         [SerializeField] bool mirrorBall = true;
         [SerializeField] bool silhouetteEnemies = true;
+        [Tooltip("Hide the ground shadow (the child sprite named Shadow) under Felipe, the enemies and the DJ.")]
+        [SerializeField] bool hideCharacterShadows = true;
         [Tooltip("Let the strobe catch Felipe, the DJ and the crowd too (enemies catch it on their silhouette rim).")]
         [SerializeField] bool strobeSubjects = true;
         [Tooltip("Let the strobe catch every other sprite in the room as well (never the floor).")]
@@ -89,6 +92,7 @@ namespace Ghastly
         readonly List<Layer> layers = new();
         Material flashMat, propFlashMat, floorFlashMat;
         readonly HashSet<SpriteRenderer> strobeSeen = new();
+        readonly List<SpriteRenderer> shadows = new();
         Mesh quad;
         Camera cam;
 
@@ -429,6 +433,7 @@ namespace Ghastly
             Shader.SetGlobalColor(WashBId, hazeTeal);
             Shader.SetGlobalVector(DarkId, new Vector4(wallY + 1.2f, level.yMax + 1f, 0f, 0f));
 
+            HideShadows();
             UpdateBeams(now);
             UpdateStrobe();
             UpdateLaser();
@@ -437,6 +442,7 @@ namespace Ghastly
             if (now >= nextScan)
             {
                 nextScan = now + 0.25f;
+                if (hideCharacterShadows) FindShadows();
                 if (silhouetteEnemies) SilhouetteEnemies();
                 if (strobeSubjects) StrobeSubjects();
                 if (strobeProps) StrobeProps();
@@ -492,6 +498,20 @@ namespace Ghastly
                 var cl = l.m.GetVector(ClearId);
                 l.m.SetVector(ClearId, new Vector4(clear.x, clear.y, player ? clear.z : 0f, cl.w));
             }
+        }
+
+        void FindShadows()
+        {
+            shadows.RemoveAll(r => !r);
+            foreach (var h in FindObjectsByType<Health>(FindObjectsInactive.Exclude))
+                foreach (var r in h.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (r.name == "Shadow" && !shadows.Contains(r)) { r.enabled = false; shadows.Add(r); }
+        }
+
+        // Every frame, in case something (a cutscene, a respawn) switches one back on.
+        void HideShadows()
+        {
+            for (int i = 0; i < shadows.Count; i++) if (shadows[i]) shadows[i].enabled = false;
         }
 
         void SilhouetteEnemies()
