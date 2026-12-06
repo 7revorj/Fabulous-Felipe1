@@ -40,7 +40,8 @@ namespace Ghastly
                 GUI.color = enraged ? Color.Lerp(new Color(0.95f, 0.3f, 0.05f), new Color(1f, 0.65f, 0.15f), pulse) : new Color(0.85f, 0.12f, 0.1f);
                 GUI.DrawTexture(new Rect(x, y, w * boss.Normalized, 18), Texture2D.whiteTexture);
                 GUI.color = enraged ? new Color(1f, 0.7f, 0.35f) : Color.white;
-                GUI.Label(new Rect(x, y - 28, w, 26), enraged ? "DEMON GARGOYLE  -  ENRAGED" : "DEMON GARGOYLE", label);
+                string name = boss.GetComponent<MotoBoss>() ? MotoBoss.Title : "DEMON GARGOYLE";
+                GUI.Label(new Rect(x, y - 28, w, 26), enraged ? name + "  -  ENRAGED" : name, label);
                 GUI.color = Color.white;
             }
 

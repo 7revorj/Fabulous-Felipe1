@@ -8,7 +8,8 @@ namespace Ghastly
 {
     /// <summary>
     /// Runs the street scene: the final boss fight. There are no waves: as soon as Felipe has climbed out of the
-    /// dungeon's manhole (ManholeEntrance), the boss intro cutscene plays and the gargoyle comes down to fight.
+    /// dungeon's manhole (ManholeEntrance), the fake final boss (MotoAmbush: Two Guys on Moto) robs him, then the boss intro
+    /// cutscene plays and the gargoyle comes down to fight.
     /// Tracks the player and restarts on death. (Kept the WaveManager name so scene references stay intact.)
     /// </summary>
     public class WaveManager : MonoBehaviour
@@ -21,6 +22,8 @@ namespace Ghastly
         [Header("Final boss")]
         [SerializeField] GameObject bossPrefab;
         [SerializeField] BossIntro bossIntro;
+        [Tooltip("The fake final boss first (Two Guys on Moto steal his phone), then the real one. Optional.")]
+        [SerializeField] MotoAmbush fakeBoss;
         [Tooltip("Pause after Felipe lands from the manhole before the cutscene starts.")]
         [SerializeField] float introDelay = 0.4f;
 
@@ -49,6 +52,15 @@ namespace Ghastly
             yield return new WaitWhile(() => ManholeEntrance.Busy);   // Felipe is still climbing out of the manhole
             if (introDelay > 0f) yield return new WaitForSeconds(introDelay);
             if (player == null || player.IsDead || !bossPrefab) { InCutscene = false; yield break; }
+
+            if (fakeBoss)
+            {
+                StartCoroutine(fakeBoss.Play(player, c => InCutscene = c));
+                while (fakeBoss.Playing) { Boss = fakeBoss.Boss; yield return null; }
+                Boss = null;
+                InCutscene = true;
+                if (player.IsDead && !Resurrection.WillRise(player)) yield break;   // the restart is already on its way
+            }
 
             if (bossIntro) yield return bossIntro.Play(bossPrefab, player, h => Boss = h);
             else
