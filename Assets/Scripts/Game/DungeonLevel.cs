@@ -242,7 +242,7 @@ namespace Ghastly
                 GUI.color = Color.white;
                 GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
                 GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
-                    "WASD move · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
+                    "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
                 if (player.IsDead) GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "K.O.", big);
             }
 

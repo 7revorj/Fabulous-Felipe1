@@ -156,6 +156,8 @@ namespace Ghastly
             ComboIndex = Mathf.Max(0, index);
             runningSpecial = index < 0;
             buffered = false;
+            if (mover) mover.FaceAim();   // each hit of a combo goes where the player is aiming now
+            if (mover && Mathf.Abs(mover.Facing.x) > 0.1f) side = Mathf.Sign(mover.Facing.x);
             ClearWindup();
             if (atk.windupEffect)
             {

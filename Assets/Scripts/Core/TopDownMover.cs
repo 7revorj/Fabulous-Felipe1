@@ -46,10 +46,33 @@ namespace Ghastly
             if (health != null) health.Damaged -= OnDamaged;
         }
 
+        /// <summary>True while something (the mouse, a right stick) is aiming: facing follows the aim, not movement, so the
+        /// owner can strafe.</summary>
+        public bool Aiming { get; private set; }
+        Vector2 aim = Vector2.right;
+
         public void Move(Vector2 direction)
         {
             desired = Vector2.ClampMagnitude(direction, 1f);
-            if (!FacingLocked && desired.sqrMagnitude > 0.01f) Facing = desired.normalized;
+            if (!FacingLocked && !Aiming && desired.sqrMagnitude > 0.01f) Facing = desired.normalized;
+        }
+
+        /// <summary>Face this way regardless of movement (until ClearAim). Ignored while an attack has facing locked.</summary>
+        public void SetAim(Vector2 direction)
+        {
+            if (direction.sqrMagnitude < 0.0001f) return;
+            aim = direction.normalized;
+            Aiming = true;
+            if (!FacingLocked) Facing = aim;
+        }
+
+        /// <summary>Stop aiming: facing follows movement again.</summary>
+        public void ClearAim() => Aiming = false;
+
+        /// <summary>Turn to the current aim now, even mid-combo (each new attack re-aims before it locks facing).</summary>
+        public void FaceAim()
+        {
+            if (Aiming) Facing = aim;
         }
 
         public void FaceTowards(Vector2 direction)

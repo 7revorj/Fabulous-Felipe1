@@ -7,6 +7,8 @@ namespace Ghastly
     /// Reads input and drives the mover/attacker. WASD/arrows move, J melee combo, left click blow a kiss (ranged),
     /// right click bubble gum (pops for area damage), Space/K dash.
     /// Gamepad: left stick, West melee, North kiss, East bubble gum, South dash.
+    /// Aim: Felipe faces the mouse cursor (or the gamepad's right stick), and every attack goes that way, so he can
+    /// strafe: move one way while attacking another. On a gamepad with the right stick at rest he faces where he moves.
     /// </summary>
     [RequireComponent(typeof(TopDownMover), typeof(MeleeAttacker), typeof(Health))]
     public class PlayerController : MonoBehaviour
@@ -20,7 +22,9 @@ namespace Ghastly
         TopDownMover mover;
         MeleeAttacker attacker;
         Health health;
-        InputAction move, attack, kiss, bubble, dash;
+        InputAction move, attack, kiss, bubble, dash, stickAim;
+        bool usingGamepad;   // last input came from a gamepad (aim with its right stick, not the mouse)
+        Camera cam;
 
         const int KissSpecial = 0, BubbleSpecial = 1;   // MeleeAttacker specials on the Player prefab
         float nextDashTime;
@@ -58,15 +62,23 @@ namespace Ghastly
             dash.AddBinding("<Keyboard>/space");
             dash.AddBinding("<Keyboard>/k");
             dash.AddBinding("<Gamepad>/buttonSouth");
+
+            stickAim = new InputAction("Aim", InputActionType.Value);
+            stickAim.AddBinding("<Gamepad>/rightStick");
         }
 
-        void OnEnable() { move.Enable(); attack.Enable(); kiss.Enable(); bubble.Enable(); dash.Enable(); }
-        void OnDisable() { move.Disable(); attack.Disable(); kiss.Disable(); bubble.Disable(); dash.Disable(); }
-        void OnDestroy() { move.Dispose(); attack.Dispose(); kiss.Dispose(); bubble.Dispose(); dash.Dispose(); }
+        void OnEnable() { move.Enable(); attack.Enable(); kiss.Enable(); bubble.Enable(); dash.Enable(); stickAim.Enable(); }
+        void OnDisable()
+        {
+            move.Disable(); attack.Disable(); kiss.Disable(); bubble.Disable(); dash.Disable(); stickAim.Disable();
+            if (mover) mover.ClearAim();   // cutscenes steer his facing themselves
+        }
+        void OnDestroy() { move.Dispose(); attack.Dispose(); kiss.Dispose(); bubble.Dispose(); dash.Dispose(); stickAim.Dispose(); }
 
         void Update()
         {
             Vector2 input = move.ReadValue<Vector2>();
+            Aim();
             mover.Move(input);
 
             if (attack.WasPressedThisFrame()) attacker.TryAttack();
@@ -82,6 +94,38 @@ namespace Ghastly
                 nextDashTime = Time.time + dashCooldown;
             }
         }
+
+        void Aim()
+        {
+            // Follow whichever device was touched last.
+            var pad = Gamepad.current;
+            var mouse = Mouse.current;
+            var keys = Keyboard.current;
+            if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.04f || pad.rightStick.ReadValue().sqrMagnitude > 0.04f
+                || AnyPadButton(pad)))
+                usingGamepad = true;
+            if ((mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 1f || mouse.leftButton.isPressed || mouse.rightButton.isPressed))
+                || (keys != null && keys.anyKey.isPressed))
+                usingGamepad = false;
+
+            if (usingGamepad)
+            {
+                Vector2 stick = stickAim.ReadValue<Vector2>();
+                if (stick.sqrMagnitude > 0.2f) mover.SetAim(stick);
+                else mover.ClearAim();
+                return;
+            }
+            if (mouse == null) { mover.ClearAim(); return; }
+            if (!cam) cam = Camera.main;
+            if (!cam) return;
+            Vector3 screen = mouse.position.ReadValue();
+            screen.z = -cam.transform.position.z;
+            Vector2 toMouse = (Vector2)cam.ScreenToWorldPoint(screen) - (Vector2)transform.position;
+            if (toMouse.sqrMagnitude > 0.04f) mover.SetAim(toMouse);   // keep the last aim when the cursor is right on him
+        }
+
+        static bool AnyPadButton(Gamepad pad) =>
+            pad.buttonSouth.isPressed || pad.buttonWest.isPressed || pad.buttonNorth.isPressed || pad.buttonEast.isPressed;
 
         void OnDied()
         {
