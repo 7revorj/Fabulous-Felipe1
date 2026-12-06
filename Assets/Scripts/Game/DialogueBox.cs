@@ -192,7 +192,9 @@ namespace Ghastly
             }
         }
 
-        // A pixel frame texture: ink outline, a bright border, a gold inner highlight on the top-left, notched corners.
+        // A pixel frame texture: ink outline, a bright border, then (on the big frame) an ink line and a gold inner
+        // highlight; notched corners. Every detail sits within the outer n/4 texels, which Slice keeps unstretched;
+        // the middle is plain fill, so stretching it stays clean.
         static Texture2D Frame(int n, Color fill, Color border, Color highlight)
         {
             int b = n / 4;
@@ -206,8 +208,8 @@ namespace Ghastly
                 if (ex == 0 && ey == 0) c = Color.clear;                     // notched corner
                 else if (e == 0) c = Ink;
                 else if (e == 1) c = border;
-                else if (e == 2 && b > 2) c = Ink;
-                else if (e == b && (x < n / 2 || y >= n / 2)) c = Color.Lerp(fill, highlight, 0.35f);
+                else if (e == 2 && b > 3) c = Ink;
+                else if (e == b - 1 && b > 3) c = Color.Lerp(fill, highlight, 0.3f);
                 else c = fill;
                 px[y * n + x] = c;
             }

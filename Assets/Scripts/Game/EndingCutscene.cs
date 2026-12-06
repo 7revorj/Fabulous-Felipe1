@@ -54,6 +54,7 @@ namespace Ghastly
             pm.ClearAim(); pm.Stop();
             // Nothing should hurt him now; and the walk-off leaves the arena, so let him through its walls.
             foreach (var c in player.GetComponentsInChildren<Collider2D>()) c.enabled = false;
+            foreach (var bar in player.GetComponentsInChildren<WorldHealthBar>()) bar.gameObject.SetActive(false);   // no HUD in the ending
 
             Camera cam = cameraFollow ? cameraFollow.GetComponent<Camera>() : Camera.main;
             float baseSize = cam.orthographicSize;
@@ -114,7 +115,7 @@ namespace Ghastly
             // 5. Together, down the street. The camera stays put and watches them go, then fades out.
             if (cameraFollow) cameraFollow.SmoothTime = 2.5f;
             focus.position = (Vector3)(exitPoint * 0.4f + felipeMark * 0.6f);
-            StartCoroutine(WalkPlayer(pm, exitPoint + new Vector2(-0.9f, 0.05f), 30f, 0.62f));
+            StartCoroutine(WalkPlayer(pm, exitPoint + new Vector2(-0.9f, 0.05f), 30f, 0.36f));   // ~2 units/s: in step with them
             StartCoroutine(marina.WalkTo(exitPoint + new Vector2(0f, 0.25f), 0.95f));
             StartCoroutine(trevor.WalkTo(exitPoint + new Vector2(0.9f, 0.5f), 0.95f));
             yield return new WaitForSeconds(2.6f);

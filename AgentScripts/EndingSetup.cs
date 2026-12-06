@@ -585,8 +585,9 @@ public static class EndingSetup
         list.Insert(at < 0 ? list.Count : at + 1, new EditorBuildSettingsScene(EndingScenePath, true));
         EditorBuildSettings.scenes = list.ToArray();
         AssetDatabase.SaveAssets();
+        string size = still.sprite ? $"{still.sprite.rect.width}x{still.sprite.rect.height}" : "missing";
         EditorSceneManager.OpenScene(BrawlerPath, OpenSceneMode.Single);
-        return $"Ending.unity (still {still.sprite.rect.width}x{still.sprite.rect.height}), build index {at + 1}";
+        return $"Ending.unity (still {size}), build index {at + 1}";
     }
 
     // ---- serialized-field helpers ----
