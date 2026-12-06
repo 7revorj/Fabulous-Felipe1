@@ -5072,42 +5072,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bcf074723b2d42a8a3fe03a4f21a0e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ghastly.WaveManager
-  spawnTable:
-  - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
-    firstWave: 1
-    weight: 1
-  - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
-    firstWave: 1
-    weight: 1
-  - prefab: {fileID: 1329944179288993537, guid: 652d830fb8788493d8e7114cc2f0d034, type: 3}
-    firstWave: 1
-    weight: 1
-  - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
-    firstWave: 1
-    weight: 1
-  - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
-    firstWave: 1
-    weight: 1
-  enemyPrefabs:
-  - {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
-  - {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
-  - {fileID: 1329944179288993537, guid: 652d830fb8788493d8e7114cc2f0d034, type: 3}
-  - {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
-  - {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
-  enemyPrefab: {fileID: 5773257756132877261, guid: c1eae50e634b3408d9f4dc2078c361a7, type: 3}
+  player: {fileID: 517778237}
   spawnPoints:
   - {fileID: 420020186}
   - {fileID: 360372001}
   - {fileID: 1854145672}
   - {fileID: 1912777313}
-  player: {fileID: 517778237}
-  firstWaveSize: 2
-  extraPerWave: 1
-  timeBetweenWaves: 2
   restartDelay: 2
   bossPrefab: {fileID: 8966094443021524851, guid: 86c9ae346d0594ce5b005dd247f5be0b, type: 3}
-  bossAfterWave: 5
   bossIntro: {fileID: 2061423638}
+  introDelay: 0.4
 --- !u!4 &2061423637
 Transform:
   m_ObjectHideFlags: 0

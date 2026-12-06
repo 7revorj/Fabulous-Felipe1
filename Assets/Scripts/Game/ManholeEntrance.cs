@@ -7,7 +7,7 @@ namespace Ghastly
     /// Opening of the street scene, picking up where the dungeon level ends: out of the black, the manhole cover in
     /// the junction rattles, bangs, and is shoved aside, and Felipe climbs up out of the hole and hops onto the street.
     /// While he is in the hole a SpriteMask (in his sorting group) shows only what is above its front lip.
-    /// WaveManager holds the first wave until this is done. Built by AgentScripts/DungeonStage.cs (ManholeSetup).
+    /// WaveManager starts the boss intro as soon as this is done. Built by AgentScripts/DungeonStage.cs (ManholeSetup).
     /// </summary>
     public class ManholeEntrance : MonoBehaviour
     {

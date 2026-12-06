@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ghastly
 {
-    /// <summary>Placeholder HUD drawn with IMGUI: player HP, wave, and controls. Replace with real UI later.</summary>
+    /// <summary>Placeholder HUD drawn with IMGUI: player HP, boss bar, and controls. Replace with real UI later.</summary>
     public class DebugHUD : MonoBehaviour
     {
         [SerializeField] WaveManager waves;
@@ -22,7 +22,7 @@ namespace Ghastly
             GUI.color = Color.Lerp(new Color(0.9f, 0.2f, 0.2f), new Color(0.3f, 0.9f, 0.4f), p.Normalized);
             GUI.DrawTexture(new Rect(18, 18, 256 * p.Normalized, 18), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(16, 40, 400, 26), $"HP {p.Current}/{p.Max}    Wave {waves.Wave}    Enemies {waves.EnemiesAlive}", label);
+            GUI.Label(new Rect(16, 40, 400, 26), $"HP {p.Current}/{p.Max}", label);
             GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
                 "WASD move · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
 
@@ -45,11 +45,6 @@ namespace Ghastly
                 GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "K.O.", big);
             else if (waves.Victory)
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), "VICTORY!", big);
-            else if (waves.BetweenWaves && !waves.InCutscene && waves.Boss == null && !ManholeEntrance.Busy)
-            {
-                bool final = waves.BossAfterWave > 0 && waves.Wave + 1 == waves.BossAfterWave;
-                GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), final ? $"Wave {waves.Wave + 1} - Final Wave" : $"Wave {waves.Wave + 1}", big);
-            }
         }
     }
 }

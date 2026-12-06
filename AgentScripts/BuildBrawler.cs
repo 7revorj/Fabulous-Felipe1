@@ -263,7 +263,6 @@ public static class BuildBrawler
         }
         var waves = gm.AddComponent<WaveManager>();
         var wso = new SerializedObject(waves);
-        wso.FindProperty("enemyPrefab").objectReferenceValue = enemyPrefab;
         wso.FindProperty("player").objectReferenceValue = player.GetComponent<Health>();
         var arr = wso.FindProperty("spawnPoints");
         arr.arraySize = spawns.Length;

@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 //  Split()  cuts the gargoyle statue off the roof of Assets/Sprites/Stage/Building.png into its own layered sprites
 //           (stone, awakened flesh, glowing cracks, white flash), and repairs the roof crest behind it.
 //  Boss()   builds Assets/Prefabs/Gargoyle/GargoyleBoss.prefab, a bigger, armoured variant of Gargoyle.prefab.
-//  Scene()  places the statue on the building, adds BossIntro, sets WaveManager's boss, takes the Gargoyle out of the waves.
+//  Scene()  places the statue on the building, adds BossIntro, sets WaveManager's boss.
 // Run All(). If StreetStage.BuildAssets/BuildScene are re-run they restore the statue to the building art and remove
 // the statue object: run All() again afterwards.
 public static class GargoyleStatue
@@ -332,25 +332,15 @@ public static class GargoyleStatue
         });
 
         var wm = gm.GetComponent<WaveManager>();
-        var garg = AssetDatabase.LoadAssetAtPath<GameObject>(GargoylePath);
         Set(wm, so =>
         {
             so.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(BossPath);
-            so.FindProperty("bossAfterWave").intValue = 5;
             so.FindProperty("bossIntro").objectReferenceValue = intro;
-            // The Gargoyle is the final boss now, not a wave enemy.
-            var table = so.FindProperty("spawnTable");
-            for (int i = table.arraySize - 1; i >= 0; i--)
-                if (table.GetArrayElementAtIndex(i).FindPropertyRelative("prefab").objectReferenceValue == garg) table.DeleteArrayElementAtIndex(i);
-            var arr = so.FindProperty("enemyPrefabs");
-            for (int i = arr.arraySize - 1; i >= 0; i--)
-                if (arr.GetArrayElementAtIndex(i).objectReferenceValue == garg) { arr.GetArrayElementAtIndex(i).objectReferenceValue = null; arr.DeleteArrayElementAtIndex(i); }
         });
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        int entries = new SerializedObject(wm).FindProperty("spawnTable").arraySize;
-        return $"statue {L.x1 - L.x0 + 1}x{L.y1 - L.y0 + 1}px at {statue.position}, eyes {L.eyeL} {L.eyeR}; spawn table now {entries} entries; scene saved";
+        return $"statue {L.x1 - L.x0 + 1}x{L.y1 - L.y0 + 1}px at {statue.position}, eyes {L.eyeL} {L.eyeR}; scene saved";
     }
 
     public static string All()

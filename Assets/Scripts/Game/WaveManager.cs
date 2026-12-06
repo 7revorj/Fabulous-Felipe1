@@ -6,94 +6,54 @@ using UnityEngine.SceneManagement;
 
 namespace Ghastly
 {
-    [Serializable]
-    public class SpawnEntry
-    {
-        public GameObject prefab;
-        [Tooltip("First wave this enemy can appear in. That wave always includes at least one.")]
-        public int firstWave = 1;
-        [Tooltip("Relative chance per spawn once available.")]
-        public float weight = 1f;
-    }
-
-    /// <summary>Spawns escalating waves of enemies, tracks the player, and restarts on death.</summary>
+    /// <summary>
+    /// Runs the street scene: the final boss fight. There are no waves: as soon as Felipe has climbed out of the
+    /// dungeon's manhole (ManholeEntrance), the boss intro cutscene plays and the gargoyle comes down to fight.
+    /// Tracks the player and restarts on death. (Kept the WaveManager name so scene references stay intact.)
+    /// </summary>
     public class WaveManager : MonoBehaviour
     {
-        [Tooltip("Which enemies can spawn, from which wave, how often. Overrides Enemy Prefabs when set.")]
-        [SerializeField] SpawnEntry[] spawnTable;
-        [Tooltip("Picked at random for each spawn. Falls back to Enemy Prefab if empty.")]
-        [SerializeField] GameObject[] enemyPrefabs;
-        [SerializeField] GameObject enemyPrefab;
-        [SerializeField] Transform[] spawnPoints;
         [SerializeField] Health player;
-        [SerializeField] int firstWaveSize = 2;
-        [SerializeField] int extraPerWave = 1;
-        [SerializeField] float timeBetweenWaves = 2f;
+        [Tooltip("Fallback spawn for the boss if there is no Boss Intro (the first point is used).")]
+        [SerializeField] Transform[] spawnPoints;
         [SerializeField] float restartDelay = 2f;
 
         [Header("Final boss")]
-        [Tooltip("Spawned by the boss intro once this many waves are cleared. Leave empty for endless waves.")]
         [SerializeField] GameObject bossPrefab;
-        [SerializeField] int bossAfterWave = 5;
         [SerializeField] BossIntro bossIntro;
+        [Tooltip("Pause after Felipe lands from the manhole before the cutscene starts.")]
+        [SerializeField] float introDelay = 0.4f;
 
-        public int Wave { get; private set; }
-        public bool BetweenWaves { get; private set; } = true;
         public int EnemiesAlive => EnemyBrain.Alive;
         public Health Player => player;
+        /// <summary>Fired when the boss is beaten (the player celebrates).</summary>
         public event Action WaveCleared;
         public Health Boss { get; private set; }
         public bool InCutscene { get; private set; }
         public bool Victory { get; private set; }
-        public int BossAfterWave => bossPrefab ? bossAfterWave : 0;
 
         void Start()
         {
             if (player != null) player.Died += () => { Music.Stop(1.5f); StartCoroutine(Restart()); };
             Music.Play("music_stage", 1f);   // carries on from the title screen if it's already playing
-            StartCoroutine(Loop());
-        }
-
-        IEnumerator Loop()
-        {
-            yield return new WaitWhile(() => ManholeEntrance.Busy);   // Felipe is still climbing out of the manhole
-            while (player != null && !player.IsDead)
-            {
-                BetweenWaves = true;
-                yield return new WaitForSeconds(timeBetweenWaves);
-                Wave++;
-                BetweenWaves = false;
-
-                int count = firstWaveSize + extraPerWave * (Wave - 1);
-                var debuts = Debuts(Wave);   // enemies introduced this wave spawn first, guaranteed
-                for (int i = 0; i < count; i++)
-                {
-                    Transform p = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
-                    Vector2 jitter = UnityEngine.Random.insideUnitCircle * 0.75f;
-                    GameObject prefab = i < debuts.Count ? debuts[i] : Pick(Wave);
-                    Instantiate(prefab, (Vector2)p.position + jitter, Quaternion.identity);
-                    yield return new WaitForSeconds(0.25f);
-                }
-
-                yield return new WaitUntil(() => EnemyBrain.Alive == 0);
-                if (!player.IsDead) { Sfx.Play("wave_clear", 0.8f, 1f, 0f); WaveCleared?.Invoke(); }
-
-                if (bossPrefab && Wave >= bossAfterWave && !player.IsDead)
-                {
-                    yield return BossFight();
-                    yield break;
-                }
-            }
+            StartCoroutine(BossFight());
         }
 
         IEnumerator BossFight()
         {
-            yield return new WaitForSeconds(1.2f);   // let the wave-clear celebration play
-            InCutscene = true;
+            InCutscene = true;   // the manhole climb-out and the boss intro run back to back
+            yield return new WaitWhile(() => ManholeEntrance.Busy);   // Felipe is still climbing out of the manhole
+            if (introDelay > 0f) yield return new WaitForSeconds(introDelay);
+            if (player == null || player.IsDead || !bossPrefab) { InCutscene = false; yield break; }
+
             if (bossIntro) yield return bossIntro.Play(bossPrefab, player, h => Boss = h);
-            else Boss = Instantiate(bossPrefab, spawnPoints[0].position, Quaternion.identity).GetComponent<Health>();
+            else
+            {
+                Vector3 at = spawnPoints != null && spawnPoints.Length > 0 && spawnPoints[0] ? spawnPoints[0].position : Vector3.zero;
+                Boss = Instantiate(bossPrefab, at, Quaternion.identity).GetComponent<Health>();
+            }
             InCutscene = false;
-            BetweenWaves = false;
+
             yield return new WaitUntil(() => Boss == null || Boss.IsDead || player.IsDead);
             if (!player.IsDead)
             {
@@ -102,36 +62,6 @@ namespace Ghastly
                 Sfx.Play("victory", 0.9f, 1f, 0f, 0.9f);   // after the boss's death crash
                 WaveCleared?.Invoke();   // player celebrates
             }
-        }
-
-        bool UsingTable => spawnTable != null && spawnTable.Length > 0;
-
-        System.Collections.Generic.List<GameObject> Debuts(int wave)
-        {
-            var list = new System.Collections.Generic.List<GameObject>();
-            if (UsingTable)
-                foreach (var e in spawnTable)
-                    if (e.prefab && e.firstWave == wave && wave > 1) list.Add(e.prefab);
-            return list;
-        }
-
-        GameObject Pick(int wave)
-        {
-            if (UsingTable)
-            {
-                float total = 0f;
-                foreach (var e in spawnTable) if (e.prefab && wave >= e.firstWave) total += e.weight;
-                float r = UnityEngine.Random.value * total;
-                foreach (var e in spawnTable)
-                {
-                    if (!e.prefab || wave < e.firstWave) continue;
-                    r -= e.weight;
-                    if (r <= 0f) return e.prefab;
-                }
-            }
-            return enemyPrefabs != null && enemyPrefabs.Length > 0
-                ? enemyPrefabs[UnityEngine.Random.Range(0, enemyPrefabs.Length)]
-                : enemyPrefab;
         }
 
         IEnumerator Restart()
