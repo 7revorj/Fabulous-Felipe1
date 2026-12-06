@@ -209,7 +209,9 @@ public static class DungeonStage
         var circle = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Placeholder/Circle.png");
 
         // Additive scene work needs every open scene saved; an empty untitled scene is just replaced.
-        if (string.IsNullOrEmpty(SceneManager.GetActiveScene().path)) EditorSceneManager.OpenScene(TitlePath, OpenSceneMode.Single);
+        // The dungeon itself is rebuilt from scratch, so it can't be the scene that's open.
+        var active = SceneManager.GetActiveScene().path;
+        if (string.IsNullOrEmpty(active) || active == ScenePath) EditorSceneManager.OpenScene(TitlePath, OpenSceneMode.Single);
         var previous = SceneManager.GetActiveScene();
         var existing = SceneManager.GetSceneByPath(ScenePath);
         if (existing.IsValid()) EditorSceneManager.CloseScene(existing, true);

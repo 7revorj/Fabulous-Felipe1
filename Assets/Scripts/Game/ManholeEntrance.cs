@@ -74,7 +74,7 @@ namespace Ghastly
             maskGo.transform.SetParent(t, false);
             var mask = maskGo.AddComponent<SpriteMask>();
             mask.sprite = maskSprite;
-            void PinMask() => maskGo.transform.position = holeCenter;
+            void PinMask() { if (maskGo) maskGo.transform.position = holeCenter; }
 
             Vector3 Root(Vector2 feet) => new(feet.x, feet.y + FeetToRoot, 0f);
             t.position = Root(holeCenter + Vector2.down * 1.75f);
@@ -156,13 +156,13 @@ namespace Ghastly
                 if (!unmasked && u > 0.3f)
                 {
                     unmasked = true;
-                    foreach (var r in masked) r.maskInteraction = SpriteMaskInteraction.None;
+                    foreach (var r in masked) if (r) r.maskInteraction = SpriteMaskInteraction.None;
                     Destroy(maskGo);
                 }
                 yield return null;
             }
             t.position = to;
-            if (!unmasked) { foreach (var r in masked) r.maskInteraction = SpriteMaskInteraction.None; Destroy(maskGo); }
+            if (!unmasked) { foreach (var r in masked) if (r) r.maskInteraction = SpriteMaskInteraction.None; Destroy(maskGo); }
             foreach (var r in hidden) r.enabled = true;
             Sfx.Play("slam", 0.3f, 1.3f);
             Dust(landing, 5, 0.5f);
