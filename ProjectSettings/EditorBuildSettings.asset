@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Title.unity
     guid: 0f54ca09db9af4abf859e9085d1a9277
   - enabled: 1
+    path: Assets/Scenes/Manor.unity
+    guid: a0bc5d37547a54408b7501a441190984
+  - enabled: 1
     path: Assets/Scenes/Basement.unity
     guid: 8e6b23f2954f4466fa729f9570c3f29f
   - enabled: 1
