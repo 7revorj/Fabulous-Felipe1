@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 719bd872adb1d4e6a9016e4392d99bdf
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - fogShader: {fileID: 4800000, guid: bb5f01bebd48c432683f020c54233de8, type: 3}
+  - flashShader: {fileID: 4800000, guid: e133cc1144a444919929374303329d56, type: 3}
+  - silhouetteMaterial: {fileID: 2100000, guid: 02d491fa3318f44a9b0e48dd41bf3931, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
