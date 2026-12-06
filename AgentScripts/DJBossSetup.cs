@@ -44,7 +44,8 @@ public static class DJBossSetup
 
     public const string Title = "DJ BLACKOUT";
     public const string Subtitle = "Resident DJ of Club Subterra";
-    public const string Line = "WHO'S KILLING MY DANCE FLOOR?!";
+    public const string Line = "It seems nobody told you...";
+    public const string Line2 = "It's a PRIVATE PARTY!!";
 
     static readonly int[] BandCounts = { 5, 4 };
     static readonly (string anim, int count)[] Order = { ("Idle", 2), ("Throw", 2), ("Hype", 1), ("Slam", 1), ("Hurt", 1), ("KO", 2) };
@@ -366,6 +367,7 @@ public static class DJBossSetup
             e.FindPropertyRelative("bossTitle").stringValue = here ? Title : "";
             e.FindPropertyRelative("bossSubtitle").stringValue = here ? Subtitle : "";
             e.FindPropertyRelative("bossLine").stringValue = here ? Line : "";
+            e.FindPropertyRelative("bossLine2").stringValue = here ? Line2 : "";
             e.FindPropertyRelative("bossIntro").floatValue = 3f;
         }
         so.ApplyModifiedPropertiesWithoutUndo();

@@ -4761,7 +4761,9 @@ MonoBehaviour:
     boss: {fileID: 475479945}
     bossTitle: DJ BLACKOUT
     bossSubtitle: Resident DJ of Club Subterra
-    bossLine: WHO'S KILLING MY DANCE FLOOR?!
+    bossLine: It seems nobody told you...
+    bossLine2: It's a PRIVATE PARTY!!
+    bossLineDelay: 1.8
     bossIntro: 3
   - name: Back Corridor
     triggerX: 46.5
@@ -4823,6 +4825,8 @@ MonoBehaviour:
     bossTitle: 
     bossSubtitle: 
     bossLine: 
+    bossLine2: 
+    bossLineDelay: 1.8
     bossIntro: 3
   card: {fileID: 753123009}
   fallbackFx: {fileID: 0}
