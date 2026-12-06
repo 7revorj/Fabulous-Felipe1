@@ -1,14 +1,18 @@
-// The strobe, caught on one subject only: drawn by ClubStrobeSubject as an additive copy of a character's sprite,
-// one sorting step above it. Lights the sprite's shape (brightest along its outline) with the strobe colour by the
-// current pulse (_ClubStrobe, from ClubAtmosphere), so the flash lands on the people in the room and never on the
-// floor, walls, fog or screen. Vertex alpha is respected, so blinks and fades carry through.
+// The strobe, caught on one sprite: drawn by ClubStrobeSubject as an additive copy of a sprite, one sorting step
+// above it. It lights the sprite the way a light would, by its own colours (_Body), plus a flat lift (_Lift) and a
+// white outline (_Rim), all scaled by the current pulse (_ClubStrobe, from ClubAtmosphere). Characters take the
+// full flash so they're briefly seen in colour; props take a softer one; the floor sprite (which also carries the
+// back wall) is only lit above _MinY, so the floor itself never flashes, and nothing flashes the whole screen.
+// Vertex alpha is respected, so blinks and fades carry through.
 Shader "Ghastly/ClubFlash"
 {
     Properties
     {
         _MainTex ("Sprite Texture", 2D) = "white" {}
-        _Body ("Body light", Range(0, 1)) = 0.22
+        _Body ("Light by the sprite's colours", Range(0, 3)) = 1.3
+        _Lift ("Flat body light", Range(0, 1)) = 0.12
         _Rim ("Outline light", Range(0, 2)) = 0.75
+        _MinY ("No light below world y", Float) = -100000
         _RimWidth ("Outline width (world units)", Float) = 0.05
 
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
@@ -40,7 +44,9 @@ Shader "Ghastly/ClubFlash"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float _Body;
+                float _Lift;
                 float _Rim;
+                float _MinY;
                 float _RimWidth;
             CBUFFER_END
 
@@ -82,7 +88,8 @@ Shader "Ghastly/ClubFlash"
 
             half4 frag(Varyings i) : SV_Target
             {
-                float a = A(i.uv) * i.color.a;
+                half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
+                float a = tex.a * i.color.a * saturate((i.ws.y - _MinY) * 8.0);
 
                 // The outline: any neighbour (one outline-width away, in world units) that's empty.
                 float dwx = ddx(i.ws.x), dwy = ddy(i.ws.y);
@@ -91,8 +98,8 @@ Shader "Ghastly/ClubFlash"
                 float2 ox = uvPerX * _RimWidth, oy = uvPerY * _RimWidth;
                 float edge = saturate(1.0 - min(min(A(i.uv + ox), A(i.uv - ox)), min(A(i.uv + oy), A(i.uv - oy))));
 
-                float k = _ClubStrobe * a * (_Body + _Rim * edge);
-                return half4(_ClubStrobeCol.rgb * k, 0);
+                float3 light = tex.rgb * _Body + _Lift + _Rim * edge;
+                return half4(_ClubStrobeCol.rgb * light * (_ClubStrobe * a), 0);
             }
             ENDHLSL
         }

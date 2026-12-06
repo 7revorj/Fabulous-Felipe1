@@ -35,6 +35,7 @@ Material:
     m_Floats:
     - _EnableExternalAlpha: 0
     - _Flash: 0
+    - _Reveal: 1.4
     - _RimBoost: 1.6
     - _RimWidth: 0.06
     m_Colors:

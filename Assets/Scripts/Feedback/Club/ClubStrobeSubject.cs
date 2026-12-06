@@ -5,30 +5,43 @@ using UnityEngine.Rendering;
 namespace Ghastly
 {
     /// <summary>
-    /// Lets the Basement's strobe land on one subject (Felipe, an enemy, the DJ, a dancer) and nothing else: every
-    /// sprite under it gets a child copy drawn additively with Ghastly/ClubFlash one sorting step above, mirroring its
-    /// sprite, flip, size and alpha each frame. The copies only draw while a flash is showing. Sprites already drawn
-    /// as club silhouettes are skipped: Ghastly/SilhouetteSprite takes the strobe on its own outline.
+    /// Lets the Basement's strobe land on something in the room: each sprite gets a child copy drawn additively with
+    /// Ghastly/ClubFlash one sorting step above, mirroring its sprite, flip, size and alpha each frame. The copies
+    /// only draw while a flash is showing. A Subject (Felipe, an enemy, the DJ, a dancer) covers every sprite under
+    /// it and takes the full flash, so it's briefly seen in colour; a Prop covers its own sprite only and takes a
+    /// softer flash; the Floor kind is for the floor sprite, which also carries the back wall: only the wall lights.
+    /// Sprites already drawn as club silhouettes are skipped: Ghastly/SilhouetteSprite takes the strobe itself.
     /// Added by ClubAtmosphere.
     /// </summary>
     [DisallowMultipleComponent]
     public class ClubStrobeSubject : MonoBehaviour
     {
-        /// <summary>The flash material, set by ClubAtmosphere.</summary>
+        public enum Kind { Subject, Prop, Floor }
+
+        /// <summary>The flash material for subjects, set by ClubAtmosphere.</summary>
         public static Material Material;
+        /// <summary>The softer flash for props, and the floor's (lit above the wall line only). Set by ClubAtmosphere.</summary>
+        public static Material PropMaterial, FloorMaterial;
 
         struct Pair { public SpriteRenderer src, copy; }
         readonly List<Pair> pairs = new();
+        Kind kind;
+        public Kind KindOf => kind;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Material = null;
+        static void ResetStatics() => Material = PropMaterial = FloorMaterial = null;
 
-        /// <summary>Make root a strobe subject. Safe to call more than once.</summary>
-        public static ClubStrobeSubject Apply(GameObject root)
+        /// <summary>True for the flash materials themselves (the copies), which must never get copies of their own.</summary>
+        public static bool IsFlash(Material m) => m && (m == Material || m == PropMaterial || m == FloorMaterial);
+
+        static Material For(Kind k) => k switch { Kind.Prop => PropMaterial, Kind.Floor => FloorMaterial, _ => Material };
+
+        /// <summary>Make root a strobe subject (or prop, or the floor). Safe to call more than once.</summary>
+        public static ClubStrobeSubject Apply(GameObject root, Kind kind = Kind.Subject)
         {
-            if (!root || !Material) return null;
+            if (!root || !For(kind)) return null;
             var s = root.GetComponent<ClubStrobeSubject>();
-            if (!s) s = root.AddComponent<ClubStrobeSubject>();
+            if (!s) { s = root.AddComponent<ClubStrobeSubject>(); s.kind = kind; }
             return s;
         }
 
@@ -36,9 +49,11 @@ namespace Ghastly
 
         void Collect()
         {
-            foreach (var r in GetComponentsInChildren<SpriteRenderer>(true))
+            var mat = For(kind);
+            var found = kind == Kind.Subject ? GetComponentsInChildren<SpriteRenderer>(true) : GetComponents<SpriteRenderer>();
+            foreach (var r in found)
             {
-                if (r.sharedMaterial == Material || r.GetComponentInParent<WorldHealthBar>(true)) continue;
+                if (IsFlash(r.sharedMaterial) || r.GetComponentInParent<WorldHealthBar>(true)) continue;
                 bool known = false;
                 foreach (var p in pairs) if (p.src == r) { known = true; break; }
                 if (known) continue;
@@ -46,7 +61,7 @@ namespace Ghastly
                 var go = new GameObject("Strobe");
                 go.transform.SetParent(r.transform, false);
                 var c = go.AddComponent<SpriteRenderer>();
-                c.sharedMaterial = Material;
+                c.sharedMaterial = mat;
                 c.shadowCastingMode = ShadowCastingMode.Off;
                 c.receiveShadows = false;
                 c.enabled = false;

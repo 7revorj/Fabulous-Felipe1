@@ -1,6 +1,6 @@
 // Draws a sprite as a near-black silhouette with a coloured rim light. The rim faces the strongest nearby
 // moving-head beam and takes its colour (from ClubAtmosphere's globals), a faint wash-coloured back rim comes from
-// the haze above, and the whole outline flares on the strobe. _Flash (set per renderer by ClubSilhouette when the
+// the haze above, and the whole outline flares on the strobe, which also briefly shows the sprite in its own colours (_Reveal). _Flash (set per renderer by ClubSilhouette when the
 // enemy is hit) turns the body and rim white so hit feedback still reads. Vertex alpha is respected, so
 // HitFlash's invulnerability blink and fades keep working. Unlit: works under the URP 2D renderer.
 Shader "Ghastly/SilhouetteSprite"
@@ -12,6 +12,7 @@ Shader "Ghastly/SilhouetteSprite"
         _RimWidth ("Rim width (world units)", Float) = 0.06
         _RimBoost ("Rim strength", Float) = 1.6
         _Flash ("Hit flash", Range(0, 1)) = 0
+        _Reveal ("Strobe reveals the sprite's colours", Range(0, 3)) = 1.4
 
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1,1,1,1)
@@ -45,6 +46,7 @@ Shader "Ghastly/SilhouetteSprite"
                 float _RimWidth;
                 float _RimBoost;
                 float _Flash;
+                float _Reveal;
             CBUFFER_END
 
             struct Attributes
@@ -85,7 +87,8 @@ Shader "Ghastly/SilhouetteSprite"
 
             half4 frag(Varyings i) : SV_Target
             {
-                float a = A(i.uv) * i.color.a;
+                half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
+                float a = tex.a * i.color.a;
                 clip(a - 0.004);
 
                 // Which way is "toward the light" in this sprite's uv space (handles flips and scale).
@@ -122,7 +125,8 @@ Shader "Ghastly/SilhouetteSprite"
                 float3 rim = col * key * (0.35 + strength) * _RimBoost * _ClubLive
                            + ClubWash(i.ws) * back * 0.55
                            + _ClubStrobeCol.rgb * all * strobe * 1.1;
-                float3 body = _BodyColor.rgb + _ClubStrobeCol.rgb * strobe * 0.06;
+                // The strobe catches the enemy for a moment: its real colours show through the silhouette.
+                float3 body = _BodyColor.rgb + _ClubStrobeCol.rgb * (tex.rgb * _Reveal + 0.06) * strobe;
 
                 // Hit: the silhouette blazes white (body and full outline).
                 body = lerp(body, float3(1, 1, 1), _Flash * 0.85);
