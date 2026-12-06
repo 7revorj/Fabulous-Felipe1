@@ -20,6 +20,15 @@ namespace Ghastly
         public CrowdWall[] closeOnEnter;
         public CrowdWall[] openOnClear;
         public DungeonSpawn[] spawns;
+        [Tooltip("A boss already standing in the room (the DJ in his booth). He takes over once every wave is down: " +
+                 "name card, boss health bar, and a K.O. when he falls.")]
+        public DJBoss boss;
+        public string bossTitle;
+        public string bossSubtitle;
+        [Tooltip("What he says into the mic as the music cuts out.")]
+        public string bossLine;
+        [Tooltip("Seconds from the music cutting out to him starting to fight.")]
+        public float bossIntro = 3f;
     }
 
     /// <summary>
@@ -64,10 +73,13 @@ namespace Ghastly
         public bool InCutscene { get; private set; }
         public bool Exiting { get; private set; }
         public bool ExitFound { get; private set; }
+        /// <summary>The boss of the current room, while he's up.</summary>
+        public Health Boss { get; private set; }
 
         int areaShown = -1, encounterIndex;
         float titleAlpha, goAlpha, fade = 1f, fadeTarget;
-        string titleText, subText;
+        string titleText, subText, bossName;
+        bool bossTitle, bossIntroPlaying;
         GUIStyle titleStyle, subStyle, label, big;
         AudioSource crowd, draft;
         Transform holder;   // inactive: enemies are made here so their silhouette is in place before they wake
@@ -265,7 +277,7 @@ namespace Ghastly
             for (int i = areas.Length - 1; i >= 0; i--)
                 if (x >= areas[i].startX)
                 {
-                    if (i > areaShown) { areaShown = i; titleText = areas[i].title; subText = areas[i].subtitle; titleAlpha = 1.6f; }
+                    if (i > areaShown) { areaShown = i; ShowTitle(areas[i].title, areas[i].subtitle); }
                     break;
                 }
 
@@ -277,6 +289,13 @@ namespace Ghastly
         }
 
         bool GameOver => player.IsDead && !Resurrection.WillRise(player);
+
+        void ShowTitle(string title, string sub, bool boss = false)
+        {
+            if (string.IsNullOrEmpty(title)) return;
+            titleText = title; subText = sub; titleAlpha = 1.6f;   // >1 holds it fully visible for a moment
+            bossTitle = boss;
+        }
 
         IEnumerator Fight(BasementEncounter e)
         {
@@ -302,6 +321,12 @@ namespace Ghastly
                 yield return new WaitForSeconds(0.5f);
             }
 
+            if (e.boss)
+            {
+                yield return BossFight(e);
+                if (GameOver) yield break;
+            }
+
             Sfx.Play("wave_clear", 0.8f, 1f, 0f);
             if (player.TryGetComponent(out CharacterAnimator anim)) anim.Celebrate();
             foreach (var w in e.openOnClear) if (w) w.Open();
@@ -309,6 +334,47 @@ namespace Ghastly
             Fighting = false;
             if (encounterIndex >= encounters.Length) FindTheWayOut();
             else goAlpha = 1.4f;
+        }
+
+        // The floor is clear and the DJ takes it personally: the record scratches to a stop, he grabs the mic, his name
+        // card comes up, and the track drops back in from the top so the fight starts on a downbeat.
+        IEnumerator BossFight(BasementEncounter e)
+        {
+            var dj = e.boss;
+            Boss = dj.GetComponent<Health>();
+            bossName = string.IsNullOrEmpty(e.bossTitle) ? dj.name : e.bossTitle;
+            bossIntroPlaying = true;
+
+            Music.Stop(0.15f);
+            Sfx.Play("title_swish", 1f, 0.45f, 0f);   // the scratch
+            if (crowd) crowd.volume *= 0.4f;
+            if (cameraFollow) cameraFollow.Shake(0.1f, 0.3f);
+            yield return new WaitForSeconds(0.6f);
+
+            dj.Say(e.bossLine, 2.2f);
+            dj.ShowOff(e.bossIntro);
+            ShowTitle(bossName, e.bossSubtitle, boss: true);
+            Sfx.Play("stinger", 0.55f, 1f, 0f);
+            if (cameraFollow) cameraFollow.Shake(0.14f, 0.4f);
+            yield return new WaitForSeconds(Mathf.Max(0.5f, e.bossIntro - 1.4f));
+
+            PlayMusic("music_club", 0.05f);   // from sample 0: ClubBeat locks bar 1 to it
+            if (crowd) crowd.volume = 0.5f * Sfx.Volume;
+            yield return new WaitForSeconds(0.8f);
+            bossIntroPlaying = false;
+            dj.Activate();
+
+            yield return new WaitUntil(() => Boss == null || Boss.IsDead || GameOver);
+            if (GameOver) yield break;
+            yield return new WaitWhile(() => Resurrection.WillRise(player));   // he fell as the boss did: K.O. once he's back up
+
+            // The big K.O.; the decks run on by themselves.
+            var fallen = Boss;
+            Music.Stop(0.6f);
+            var finish = FindAnyObjectByType<FinishSequence>();
+            if (finish) yield return finish.KO(fallen ? fallen.transform : null);
+            Boss = null;
+            PlayMusic("music_club", 2f);
         }
 
         // A burst from the fog machine where an enemy steps out of the crowd.
@@ -335,7 +401,7 @@ namespace Ghastly
             ExitFound = true;
             draft = Loop("stone_wind", 0.5f);
             if (doorLight) doorLight.enabled = true;
-            titleText = "THE WAY OUT"; subText = "Cold air, from somewhere below"; titleAlpha = 1.6f;
+            ShowTitle("THE WAY OUT", "Cold air, from somewhere below");
             goAlpha = 1.4f;
         }
 
@@ -424,13 +490,28 @@ namespace Ghastly
                     "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
             }
 
+            // Boss health bar along the bottom.
+            if (Boss != null && !Boss.IsDead && !bossIntroPlaying && !InCutscene && !Exiting)
+            {
+                float w = Mathf.Min(720f, Screen.width - 80f), bx = (Screen.width - w) * 0.5f, by = Screen.height - 86f;
+                bool frenzied = Boss.TryGetComponent(out DJBoss dj) && dj.Frenzied;
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+                GUI.color = new Color(0, 0, 0, 0.7f);
+                GUI.DrawTexture(new Rect(bx - 3, by - 3, w + 6, 24), Texture2D.whiteTexture);
+                GUI.color = frenzied ? Color.Lerp(new Color(1f, 0.15f, 0.6f), new Color(0.3f, 0.85f, 1f), pulse) : new Color(1f, 0.2f, 0.55f);
+                GUI.DrawTexture(new Rect(bx, by, w * Boss.Normalized, 18), Texture2D.whiteTexture);
+                GUI.color = frenzied ? new Color(0.6f, 0.95f, 1f) : Color.white;
+                GUI.Label(new Rect(bx, by - 28, w, 26), frenzied ? bossName + "  -  FRENZY" : bossName, label);
+                GUI.color = Color.white;
+            }
+
             if (titleAlpha > 0f)
             {
                 float a = Mathf.Clamp01(titleAlpha);
                 float y = Screen.height * 0.2f;
                 GUI.color = new Color(0, 0, 0, a * 0.8f);
                 GUI.Label(new Rect(3, y + 3, Screen.width, 60), titleText, titleStyle);
-                GUI.color = new Color(1f, 0.85f, 0.97f, a);
+                GUI.color = bossTitle ? new Color(1f, 0.25f, 0.55f, a) : new Color(1f, 0.85f, 0.97f, a);
                 GUI.Label(new Rect(0, y, Screen.width, 60), titleText, titleStyle);
                 GUI.color = new Color(0.55f, 0.85f, 1f, a);
                 GUI.Label(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);

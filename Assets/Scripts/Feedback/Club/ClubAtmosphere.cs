@@ -475,7 +475,8 @@ namespace Ghastly
         void SilhouetteEnemies()
         {
             foreach (var h in FindObjectsByType<Health>(FindObjectsInactive.Exclude))
-                if (h.Team == Team.Enemy && !h.GetComponent<ClubSilhouette>()) ClubSilhouette.Apply(h.gameObject);
+                // The DJ is lit in his booth, in full colour: he's the show.
+                if (h.Team == Team.Enemy && !h.GetComponent<ClubSilhouette>() && !h.GetComponent<DJBoss>()) ClubSilhouette.Apply(h.gameObject);
         }
 
         void OnDestroy()

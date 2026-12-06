@@ -1,0 +1,10 @@
+{
+  "style_references": [
+    { "asset_id": "e39806e1-6b91-40b9-82a9-2e10eec9dc3a", "label": "Ghastly Os Caras style reference (OsCaras_Sheet.png)" },
+    { "asset_id": "dcc706a5-0c4d-42d5-8857-5677b9b872b8", "label": "Raver pose sheet (Basement enemy)" }
+  ],
+  "assets": [
+    { "asset_id": "0b37be92-2626-4780-8cd5-225455d3c6a2", "file": "src/DJ.png", "sha12": "b5b267699f91", "label": "DJ Blackout pose sheet (used)" },
+    { "asset_id": "671a1cbd-daa5-48c9-95c9-0d3ba23c19dc", "file": "candidates/B.png", "sha12": "963ab69e3a84", "label": "DJ Blackout pose sheet (alternate)" }
+  ]
+}

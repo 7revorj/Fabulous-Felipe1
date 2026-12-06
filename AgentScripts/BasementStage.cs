@@ -374,7 +374,18 @@ public static class BasementStage
         }
         var dj = Standing(props, "DJBooth", Spr("DJBooth"), new Vector2(30f, 1.25f));
         var djBox = dj.gameObject.AddComponent<BoxCollider2D>(); djBox.size = new Vector2(3.8f, 0.7f); djBox.offset = new Vector2(0, -FeetToRoot + 0.2f);
-        MakeDancer(props, new Vector2(30.4f, 2.45f), 0).name = "DJ";   // the DJ, raised behind the decks so he shows above them
+        // The DJ, raised behind the decks so he shows above them: DJ Blackout, the level's boss (DJBossSetup builds him),
+        // or a placeholder dancer until he's been built.
+        var djPrefab = Prefab("Bosses/DJBlackout");
+        DJBoss djBoss = null;
+        if (djPrefab)
+        {
+            var djGo = (GameObject)PrefabUtility.InstantiatePrefab(djPrefab, props);
+            djGo.name = "DJBlackout";
+            djGo.transform.position = new Vector2(30f, 2.45f) + Vector2.up * FeetToRoot;
+            djBoss = djGo.GetComponent<DJBoss>();
+        }
+        else MakeDancer(props, new Vector2(30.4f, 2.45f), 0).name = "DJ";
         foreach (float cx in new[] { 16.3f, 43.7f })
             Standing(props, "Column", Spr("SteelColumn"), new Vector2(cx, 1.2f), 0.3f);
         var neonClub = Sprite(lights, "Neon_Club", Spr("NeonSign_Club"), -900, new Vector3(30f, 4.5f));
@@ -583,6 +594,12 @@ public static class BasementStage
                 s.FindPropertyRelative("position").vector2Value = f.spawns[j].at + Vector2.up * FeetToRoot;
                 s.FindPropertyRelative("wave").intValue = f.spawns[j].wave;
             }
+            // The Dance Floor's boss: DJ Blackout takes over from his booth once its waves are down.
+            bool bossRoom = f.name == "Dance Floor" && djBoss;
+            e.FindPropertyRelative("boss").objectReferenceValue = bossRoom ? djBoss : null;
+            e.FindPropertyRelative("bossTitle").stringValue = bossRoom ? "DJ BLACKOUT" : "";
+            e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Resident DJ of Club Subterra" : "";
+            e.FindPropertyRelative("bossLine").stringValue = bossRoom ? "WHO'S KILLING MY DANCE FLOOR?!" : "";
         }
         lso.ApplyModifiedPropertiesWithoutUndo();
 
