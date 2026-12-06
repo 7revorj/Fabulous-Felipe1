@@ -1,7 +1,7 @@
 // The strobe, caught on one sprite: drawn by ClubStrobeSubject as an additive copy of a sprite, one sorting step
-// above it. It lights the sprite the way a light would, by its own colours (_Body), plus a flat lift (_Lift) and a
-// white outline (_Rim), all scaled by the current pulse (_ClubStrobe, from ClubAtmosphere). Characters take the
-// full flash so they're briefly seen in colour; props take a softer one; the floor sprite (which also carries the
+// above it. It lights the sprite the way a light would, by its own colours (_Body), plus an optional flat lift
+// (_Lift) and white outline (_Rim), all scaled by the current pulse (_ClubStrobe, from ClubAtmosphere). The Basement
+// uses the same gentle settings for people and props (ClubAtmosphere sets them); the floor sprite (which also carries the
 // back wall) is only lit above _MinY, so the floor itself never flashes, and nothing flashes the whole screen.
 // Vertex alpha is respected, so blinks and fades carry through.
 Shader "Ghastly/ClubFlash"
@@ -9,9 +9,9 @@ Shader "Ghastly/ClubFlash"
     Properties
     {
         _MainTex ("Sprite Texture", 2D) = "white" {}
-        _Body ("Light by the sprite's colours", Range(0, 3)) = 1.3
-        _Lift ("Flat body light", Range(0, 1)) = 0.12
-        _Rim ("Outline light", Range(0, 2)) = 0.75
+        _Body ("Light by the sprite's colours", Range(0, 3)) = 0.8
+        _Lift ("Flat body light", Range(0, 1)) = 0
+        _Rim ("Outline light", Range(0, 2)) = 0
         _MinY ("No light below world y", Float) = -100000
         _RimWidth ("Outline width (world units)", Float) = 0.05
 

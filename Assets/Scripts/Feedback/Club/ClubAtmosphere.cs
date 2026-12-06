@@ -10,12 +10,13 @@ namespace Ghastly
     /// running Ghastly/ClubFog), cyan moving-head beams that swing and re-aim on bar boundaries (drawn as
     /// volumetric cones inside the fog, with a Light2D pool and glossy glints where each meets the floor), a
     /// beat-locked strobe, an occasional laser fan and mirror-ball sparkles. No pink or purple light anywhere.
-    /// Enemies are turned into silhouettes (ClubSilhouette) as they appear. One per scene.
+    /// Enemies are turned into silhouettes (ClubSilhouette) as they appear, and the characters' ground shadows are
+    /// hidden: in the club's dark and strobe they only got in the way. One per scene (the Basement).
     ///
-    /// The strobe lights the room like a light, by each thing's own colours. The subjects (Felipe, enemies, the DJ, the
-    /// crowd) take the full flash and are briefly seen in colour: silhouettes show their colours through the black
-    /// and flare their outline, everyone else gets a ClubStrobeSubject overlay. Every other sprite in the room (the
-    /// bar, stools, speakers, booth, columns, crates, door, signs, the back wall) takes a softer overlay. The floor,
+    /// The strobe lights the room like a light, by each thing's own colours, and the same for everyone and everything:
+    /// the subjects (Felipe, enemies, the DJ, the crowd) and every other sprite in the room (the bar, stools,
+    /// speakers, booth, columns, crates, door, signs, the back wall). Silhouettes show their colours through the
+    /// black (Ghastly/SilhouetteSprite's _Reveal); everyone else gets a ClubStrobeSubject overlay. The floor,
     /// the fog, the global light and the screen as a whole never flash. Photosensitivity: about one flash a second on
     /// beats 1 and 3, eased in and out over ~0.3 s rather than popped, and hard-limited to 2 in any second (well under WCAG 2.3.1's 3).
     /// </summary>
@@ -59,11 +60,13 @@ namespace Ghastly
         [SerializeField] Vector2 laserOrigin = new(30f, 5.7f);
         [SerializeField] bool mirrorBall = true;
         [SerializeField] bool silhouetteEnemies = true;
+        [Tooltip("Hide the ground shadow (the child sprite named Shadow) under Felipe, the enemies and the DJ.")]
+        [SerializeField] bool hideCharacterShadows = true;
         [Tooltip("Let the strobe catch Felipe, the DJ and the crowd too (enemies catch it on their silhouette rim).")]
         [SerializeField] bool strobeSubjects = true;
         [Tooltip("Let the strobe catch every other sprite in the room as well (never the floor).")]
         [SerializeField] bool strobeProps = true;
-        [Tooltip("How strongly the strobe lights props and the back wall, by their own colours.")]
+        [Tooltip("How strongly the strobe lights people, props and the back wall, by their own colours. Keep the silhouette material's _Reveal the same.")]
         [SerializeField, Range(0f, 2f)] float propFlash = 0.8f;
 
         [Header("Assets (assigned by default; runtime fallbacks use Shader.Find)")]
@@ -89,6 +92,7 @@ namespace Ghastly
         readonly List<Layer> layers = new();
         Material flashMat, propFlashMat, floorFlashMat;
         readonly HashSet<SpriteRenderer> strobeSeen = new();
+        readonly List<SpriteRenderer> shadows = new();
         Mesh quad;
         Camera cam;
 
@@ -144,13 +148,14 @@ namespace Ghastly
             if (silhouetteMaterial) ClubSilhouette.Material = silhouetteMaterial;
             if (flashShader)
             {
+                // People and props alike: lit by their own colours only, no outline or flat lift. The floor sprite:
+                // the same, above the wall line only.
                 ClubStrobeSubject.Material = flashMat = new Material(flashShader) { name = "ClubFlash (runtime)" };
-                // Props: lit by their colours only, no outline. The floor sprite: the same, above the wall line only.
-                propFlashMat = new Material(flashShader) { name = "ClubFlash Prop (runtime)" };
-                propFlashMat.SetFloat("_Body", propFlash);
-                propFlashMat.SetFloat("_Lift", 0f);
-                propFlashMat.SetFloat("_Rim", 0f);
-                floorFlashMat = new Material(propFlashMat) { name = "ClubFlash Wall (runtime)" };
+                flashMat.SetFloat("_Body", propFlash);
+                flashMat.SetFloat("_Lift", 0f);
+                flashMat.SetFloat("_Rim", 0f);
+                propFlashMat = new Material(flashMat) { name = "ClubFlash Prop (runtime)" };
+                floorFlashMat = new Material(flashMat) { name = "ClubFlash Wall (runtime)" };
                 floorFlashMat.SetFloat("_MinY", wallY);
                 ClubStrobeSubject.PropMaterial = propFlashMat;
                 ClubStrobeSubject.FloorMaterial = floorFlashMat;
@@ -428,6 +433,7 @@ namespace Ghastly
             Shader.SetGlobalColor(WashBId, hazeTeal);
             Shader.SetGlobalVector(DarkId, new Vector4(wallY + 1.2f, level.yMax + 1f, 0f, 0f));
 
+            HideShadows();
             UpdateBeams(now);
             UpdateStrobe();
             UpdateLaser();
@@ -436,6 +442,7 @@ namespace Ghastly
             if (now >= nextScan)
             {
                 nextScan = now + 0.25f;
+                if (hideCharacterShadows) FindShadows();
                 if (silhouetteEnemies) SilhouetteEnemies();
                 if (strobeSubjects) StrobeSubjects();
                 if (strobeProps) StrobeProps();
@@ -491,6 +498,20 @@ namespace Ghastly
                 var cl = l.m.GetVector(ClearId);
                 l.m.SetVector(ClearId, new Vector4(clear.x, clear.y, player ? clear.z : 0f, cl.w));
             }
+        }
+
+        void FindShadows()
+        {
+            shadows.RemoveAll(r => !r);
+            foreach (var h in FindObjectsByType<Health>(FindObjectsInactive.Exclude))
+                foreach (var r in h.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (r.name == "Shadow" && !shadows.Contains(r)) { r.enabled = false; shadows.Add(r); }
+        }
+
+        // Every frame, in case something (a cutscene, a respawn) switches one back on.
+        void HideShadows()
+        {
+            for (int i = 0; i < shadows.Count; i++) if (shadows[i]) shadows[i].enabled = false;
         }
 
         void SilhouetteEnemies()
