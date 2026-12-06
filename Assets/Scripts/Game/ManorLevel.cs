@@ -55,8 +55,6 @@ namespace Ghastly
         [SerializeField] ManorEncounter[] encounters;
         [SerializeField] LevelCard card;
         [SerializeField] float restartDelay = 2f;
-        [Tooltip("Health given back when a room is cleared (a toast to surviving it), so the chapel isn't fought on fumes.")]
-        [SerializeField] int healOnClear = 35;
 
         [Header("Audio")]
         [SerializeField] string music = "music_manor";
@@ -106,8 +104,7 @@ namespace Ghastly
         bool secretOpened;
 
         int areaShown = -1, encounterIndex;
-        float titleAlpha, goAlpha, fade = 1f, fadeTarget, fadeSpeed = 1.4f, nextCreak, healAlpha;
-        int healShown;
+        float titleAlpha, goAlpha, fade = 1f, fadeTarget, fadeSpeed = 1.4f, nextCreak;
         string titleText, subText;
         GUIStyle titleStyle, subStyle, label, big;
         AudioSource rainSource;
@@ -224,7 +221,6 @@ namespace Ghastly
             fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime * fadeSpeed);
             titleAlpha = Mathf.MoveTowards(titleAlpha, 0f, Time.deltaTime * 0.3f);
             goAlpha = Mathf.MoveTowards(goAlpha, 0f, Time.deltaTime * 0.25f);
-            healAlpha = Mathf.MoveTowards(healAlpha, 0f, Time.deltaTime * 0.8f);
             if (rainSource) rainSource.volume = rainVolume * Sfx.Volume * (1f - fade * 0.6f) * (Exiting ? 0.3f : 1f);
             FlashGlass();
 
@@ -263,7 +259,7 @@ namespace Ghastly
         // Old boards: now and then one complains under his feet.
         void Creaks()
         {
-            if (Fighting || Time.time < nextCreak) return;   // lost under the fight anyway; save them for the quiet rooms
+            if (Time.time < nextCreak) return;
             var body = player.GetComponent<Rigidbody2D>();
             if (!body || body.linearVelocity.sqrMagnitude < 0.5f) return;
             nextCreak = Time.time + UnityEngine.Random.Range(creakGap.x, creakGap.y);
@@ -306,13 +302,6 @@ namespace Ghastly
 
             Sfx.Play("wave_clear", 0.8f, 1f, 0f);
             if (player.TryGetComponent(out CharacterAnimator anim)) anim.Celebrate();
-            int before = player.Current;
-            player.Heal(healOnClear);
-            if (player.Current > before)
-            {
-                healShown = player.Current - before; healAlpha = 2f;
-                Sfx.Play("glass_clink", 0.7f, 1f, 0.03f, 0.35f);
-            }
             foreach (var d in e.openOnClear) if (d) d.Open();
             if (cameraFollow) cameraFollow.Bounds = levelBounds;
             goAlpha = 1.4f;
@@ -368,7 +357,7 @@ namespace Ghastly
             var body = player.GetComponent<Rigidbody2D>();
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
-            if (atmosphere) { atmosphere.Calm = true; atmosphere.Thunder -= OnThunder; }   // no late clap following him into the club
+            if (atmosphere) atmosphere.Calm = true;
             var t = player.transform;
             var anim = t.GetComponentInChildren<Animator>();
             var renderers = t.GetComponentsInChildren<SpriteRenderer>();
@@ -421,12 +410,6 @@ namespace Ghastly
                 GUI.color = Color.white;
                 GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
                 Resurrection.DrawLives(286, 16);
-                if (healAlpha > 0f)
-                {
-                    GUI.color = new Color(0.45f, 1f, 0.55f, Mathf.Clamp01(healAlpha));
-                    GUI.Label(new Rect(180, 40 - (2f - healAlpha) * 6f, 120, 26), $"+{healShown} HP", label);
-                    GUI.color = Color.white;
-                }
                 GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
                     "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
             }
