@@ -10,7 +10,7 @@ namespace Ghastly
 {
     /// <summary>
     /// Final-boss intro: the gargoyle statue on the building's roof comes alive and becomes the boss.
-    /// Letterbox and dim, camera pans up, eyes ignite, the stone rumbles and cracks with fire, the shell bursts
+    /// A crack from the roof startles Felipe out of his celebration dance, then letterbox and dim, camera pans up, eyes ignite, the stone rumbles and cracks with fire, the shell bursts
     /// into living flesh, wings flex in a roar, it crouches and leaps off the roof, growing as it falls,
     /// and slams down in the street, where the boss takes its place and roars. Run by WaveManager.
     /// The statue is layered sprites built by AgentScripts/BossSetup.cs.
@@ -49,6 +49,10 @@ namespace Ghastly
 
         // Overlay state (drawn in OnGUI).
         float bars, screenFlash, titleAlpha;
+        float exclaim;            // the "!" over Felipe's head when he's startled
+        Transform exclaimOver;
+        float exclaimHeight;
+        GUIStyle exclaimStyle;
         string titleText, subText;
         GUIStyle titleStyle, subStyle;
 
@@ -68,6 +72,9 @@ namespace Ghastly
             if (pc) pc.enabled = false;
             if (pa) pa.Cancel();
             pm.Stop();
+
+            // 0. Startled out of his dance: something cracks up on the roof.
+            yield return Startle(player, pm);
 
             Transform camTarget = cameraFollow ? cameraFollow.Target : null;
             float camSmooth = cameraFollow ? cameraFollow.SmoothTime : 0.15f;
@@ -220,6 +227,71 @@ namespace Ghastly
             if (cameraFollow) cameraFollow.SmoothTime = camSmooth;
             Destroy(focus.gameObject);
             Playing = false;
+        }
+
+        // Felipe is still dancing when stone cracks on the roof and the statue's eyes glint: he flinches, hops back,
+        // spins round to face it and freezes with a "!" over his head, staring up as the camera rises.
+        IEnumerator Startle(Health player, TopDownMover pm)
+        {
+            var t = player.transform;
+            var body = player.GetComponent<Rigidbody2D>();
+            var anim = t.GetComponentInChildren<Animator>();
+            float side = statue.position.x >= t.position.x ? 1f : -1f;
+
+            // Top of his body (not his health bar or shadow), for the "!".
+            float top = t.position.y + 1.6f;
+            bool any = false;
+            foreach (var r in t.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (!r.enabled || r.name == "Shadow" || r.GetComponentInParent<WorldHealthBar>()) continue;
+                top = any ? Mathf.Max(top, r.bounds.max.y) : r.bounds.max.y;
+                any = true;
+            }
+            exclaimHeight = top - t.position.y + 0.25f;
+
+            Sfx.Play("hit", 0.6f, 0.45f, 0f);       // a stone crack from up on the roof
+            Sfx.Play("oof_1", 0.45f, 1.45f, 0f);    // a startled yelp
+            Shake(0.06f, 0.2f);
+            SetEyes(0.7f);                          // a glint in the statue's eyes
+            if (anim) anim.Play("Hurt", 0, 0f);     // flinch
+            pm.FaceTowards(new Vector2(side, 0f));
+            exclaimOver = t;
+
+            // A little hop back, away from the statue.
+            bool sim = body && body.simulated;
+            if (body) body.simulated = false;
+            Vector3 from = t.position, to = from + new Vector3(-side * 0.25f, 0f, 0f);
+            yield return Tween(0.3f, u =>
+            {
+                t.position = Vector3.Lerp(from, to, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * 0.45f;
+                exclaim = Mathf.Clamp01(u * 4f);
+                SetEyes(0.7f * (1f - u));
+            });
+            if (body) body.simulated = sim;
+            SetEyes(0f);
+
+            // Frozen, staring up at it.
+            yield return Wait(0.55f);
+            if (anim) anim.Play("Idle", 0, 0f);
+            yield return Tween(0.25f, u => exclaim = 1f - u);
+            exclaim = 0f;
+            exclaimOver = null;
+        }
+
+        void DrawExclaim()
+        {
+            Vector3 p = Camera.main.WorldToScreenPoint(exclaimOver.position + Vector3.up * exclaimHeight);
+            if (p.z < 0f) return;
+            exclaimStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontStyle = FontStyle.Bold };
+            float pop = 1f + 0.4f * Mathf.Sin(Mathf.Clamp01(exclaim) * Mathf.PI);   // swells as it pops in and out
+            exclaimStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.07f * pop);
+            float w = Screen.height * 0.2f, h = Screen.height * 0.14f;
+            var r = new Rect(p.x - w / 2f, Screen.height - p.y - h, w, h);
+            GUI.color = Color.white;
+            exclaimStyle.normal.textColor = new Color(0f, 0f, 0f, exclaim * 0.8f);
+            GUI.Label(new Rect(r.x + 3, r.y + 3, r.width, r.height), "!", exclaimStyle);
+            exclaimStyle.normal.textColor = new Color(1f, 0.9f, 0.25f, exclaim);
+            GUI.Label(r, "!", exclaimStyle);
         }
 
         // ---------- Helpers ----------
@@ -386,6 +458,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (exclaim > 0f && exclaimOver && Camera.main) DrawExclaim();
             if (bars <= 0f && screenFlash <= 0f) return;
             float h = Screen.height * 0.09f * bars;
             GUI.color = Color.black;

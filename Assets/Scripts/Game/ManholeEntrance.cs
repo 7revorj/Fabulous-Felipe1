@@ -5,7 +5,8 @@ namespace Ghastly
 {
     /// <summary>
     /// Opening of the street scene, picking up where the dungeon level ends: out of the black, the manhole cover in
-    /// the junction rattles, bangs, and is shoved aside, and Felipe climbs up out of the hole and hops onto the street.
+    /// the junction rattles, bangs, and is shoved aside, and Felipe climbs up out of the hole, hops onto the street and
+/// does a little celebration dance (until BossIntro's statue startles him out of it).
     /// While he is in the hole a SpriteMask (in his sorting group) shows only what is above its front lip.
     /// WaveManager starts the boss intro as soon as this is done. Built by AgentScripts/DungeonStage.cs (ManholeSetup).
     /// </summary>
@@ -25,6 +26,8 @@ namespace Ghastly
         [SerializeField] Vector2 coverRest = new(0.05f, -3.62f);
         [Tooltip("Where Felipe's feet land on the street.")]
         [SerializeField] Vector2 landing = new(-1.65f, -2.55f);
+        [Tooltip("How long Felipe dances after landing before he gets control (the boss intro interrupts the dance).")]
+        [SerializeField] float danceTime = 0.8f;
 
         const float FeetToRoot = 0.38f;
 
@@ -168,7 +171,10 @@ namespace Ghastly
 
             body.simulated = true;
             player.Immune = false;
-            if (anim) anim.Play("Idle", 0, 0f);
+
+            // Free at last: a little celebration dance. It keeps looping until the statue startles him (or he moves).
+            if (anim) anim.Play("Celebrate", 0, 0f);
+            yield return new WaitForSeconds(danceTime);
             if (pc) pc.enabled = true;
             Busy = false;
         }
