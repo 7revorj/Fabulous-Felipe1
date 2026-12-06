@@ -209,7 +209,7 @@ namespace Ghastly
             {
                 foreach (var s in e.spawns)
                 {
-                    if (s.wave != w || !s.prefab) continue;
+                    if (s.wave != w || !s.prefab || EnemyEntrance.InPlace(s.prefab)) continue;   // ghosts come last, below
                     // In from off-screen; the boss walks all the way in before his name card comes up.
                     var spawned = EnemyEntrance.Spawn(this, s.prefab, s.position, out var walk);
                     if (s.boss) { yield return walk; yield return BossEntrance(e, spawned); }
@@ -221,6 +221,21 @@ namespace Ghastly
                     if (GameOver) yield break;
                     yield return new WaitWhile(() => Resurrection.WillRise(player));   // he fell as the boss did: K.O. once he's back up
                     yield return BossDown();
+                }
+                // Ghosts only haunt an empty room: they rise once everyone else in the wave is down.
+                bool ghosts = false;
+                foreach (var s in e.spawns) if (s.wave == w && EnemyEntrance.InPlace(s.prefab)) ghosts = true;
+                if (ghosts)
+                {
+                    yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
+                    if (GameOver) yield break;
+                    yield return new WaitForSeconds(0.6f);
+                    foreach (var s in e.spawns)
+                    {
+                        if (s.wave != w || !EnemyEntrance.InPlace(s.prefab)) continue;
+                        EnemyEntrance.Spawn(this, s.prefab, s.position, out _);
+                        yield return new WaitForSeconds(0.3f);
+                    }
                 }
                 yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
                 if (GameOver) yield break;

@@ -316,9 +316,24 @@ namespace Ghastly
             {
                 foreach (var s in e.spawns)
                 {
-                    if (s.wave != w || !s.prefab) continue;
+                    if (s.wave != w || !s.prefab || EnemyEntrance.InPlace(s.prefab)) continue;   // ghosts come last, below
                     SpawnEnemy(s.prefab, s.position);   // walks in from off-screen
                     yield return new WaitForSeconds(0.3f);
+                }
+                // Ghosts only haunt an empty room: they rise once everyone else in the wave is down.
+                bool ghosts = false;
+                foreach (var s in e.spawns) if (s.wave == w && EnemyEntrance.InPlace(s.prefab)) ghosts = true;
+                if (ghosts)
+                {
+                    yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
+                    if (GameOver) yield break;
+                    yield return new WaitForSeconds(0.6f);
+                    foreach (var s in e.spawns)
+                    {
+                        if (s.wave != w || !EnemyEntrance.InPlace(s.prefab)) continue;
+                        SpawnEnemy(s.prefab, s.position);
+                        yield return new WaitForSeconds(0.3f);
+                    }
                 }
                 yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
                 if (GameOver) yield break;
