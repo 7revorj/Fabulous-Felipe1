@@ -32,6 +32,7 @@ namespace Ghastly
         Health health;
         TopDownMover mover;
         MeleeAttacker attacker;
+        EnemyBrain brain;
         Vector3 bobBase;
         float bobPhase, alpha, nextPhaseAt, phasedUntil = -1f, diedAt = -1f;
         bool phased;
@@ -43,6 +44,7 @@ namespace Ghastly
             health = GetComponent<Health>();
             mover = GetComponent<TopDownMover>();
             attacker = GetComponent<MeleeAttacker>();
+            brain = GetComponent<EnemyBrain>();
             if (!body) body = GetComponentInChildren<SpriteRenderer>();
             if (!bobber && body) bobber = body.transform;
             if (bobber) bobBase = bobber.localPosition;
@@ -65,7 +67,8 @@ namespace Ghastly
 
         void TryPhase()
         {
-            if (health.IsDead || mover.IsStunned || mover.IsDashing || (attacker && attacker.IsAttacking))
+            // Not while paused (walking in from off-screen, grabbed, cutscenes): whoever paused it owns Immune and speed.
+            if (health.IsDead || (brain && brain.Paused) || mover.IsStunned || mover.IsDashing || (attacker && attacker.IsAttacking))
             {
                 nextPhaseAt = Time.time + 0.5f;
                 return;
