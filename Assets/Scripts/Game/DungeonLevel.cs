@@ -56,11 +56,18 @@ namespace Ghastly
         [SerializeField] string nextScene = "Brawler";
         [SerializeField] float restartDelay = 2f;
 
+        [Header("Entrance")]
+        [Tooltip("Feet position on the steps in the stair arch he walks down from at the start (zero = start in place).")]
+        [SerializeField] Vector2 entryFrom;
+        [Tooltip("The LEVEL 2 card, shown once he's in (it stands in for the first room's title).")]
+        [SerializeField] LevelCard card;
+
         [Header("FX")]
         [SerializeField] Sprite circle;
 
         public bool Fighting { get; private set; }
         public bool Exiting { get; private set; }
+        public bool Entering { get; private set; }
 
         int areaShown = -1, encounterIndex;
         float titleAlpha, goAlpha, fade = 1f, fadeTarget;
@@ -78,6 +85,47 @@ namespace Ghastly
             };
             Music.Play("music_dungeon", 2f);   // the street theme comes back as Felipe climbs out
             nextDrip = Time.time + UnityEngine.Random.Range(1.5f, 4f);
+            if (card) areaShown = 0;
+            if (entryFrom != Vector2.zero && player) StartCoroutine(Enter());
+            else if (card) card.Show();
+        }
+
+        // Down the last of the stone steps from the club above and out of the arch, eyes adjusting to the dark.
+        IEnumerator Enter()
+        {
+            Entering = true;
+            var pc = player.GetComponent<PlayerController>();
+            var body = player.GetComponent<Rigidbody2D>();
+            var mover = player.GetComponent<TopDownMover>();
+            var t = player.transform;
+            var anim = t.GetComponentInChildren<Animator>();
+            if (pc) pc.enabled = false;
+            body.simulated = false;
+            player.Immune = true;
+            Vector2 end = Feet(t);
+            Vector2 mid = new(Mathf.Lerp(entryFrom.x, end.x, 0.6f), 1.35f);
+            var renderers = t.GetComponentsInChildren<SpriteRenderer>();
+            mover.FaceTowards(new Vector2(end.x - entryFrom.x, 0f).sqrMagnitude > 0.01f ? new Vector2(end.x - entryFrom.x, 0f) : Vector2.right);
+            float total = 2.1f;
+            for (float u = 0f; u < 1f; u += Time.deltaTime / total)
+            {
+                // Down the steps (a dip on each), then out across the floor.
+                Vector2 p = u < 0.55f
+                    ? Vector2.Lerp(entryFrom, mid, u / 0.55f) + Vector2.down * Mathf.Abs(Mathf.Sin(u / 0.55f * Mathf.PI * 4f)) * 0.06f
+                    : Vector2.Lerp(mid, end, (u - 0.55f) / 0.45f);
+                t.position = p + Vector2.up * 0.38f;
+                if (anim) anim.SetFloat("Speed", 1.5f);
+                foreach (var r in renderers) if (r.enabled) { var c = Color.Lerp(new Color(0.2f, 0.22f, 0.35f), Color.white, Mathf.Clamp01(u * 2.2f)); c.a = r.color.a; r.color = c; }
+                yield return null;
+            }
+            foreach (var r in renderers) { var c = Color.white; c.a = r.color.a; r.color = c; }
+            t.position = end + Vector2.up * 0.38f;
+            if (anim) anim.SetFloat("Speed", 0f);
+            body.simulated = true;
+            player.Immune = false;
+            if (pc) pc.enabled = true;
+            Entering = false;
+            if (card) card.Show();
         }
 
         float nextDrip;
@@ -100,7 +148,7 @@ namespace Ghastly
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !Exiting)
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-            if (player == null || player.IsDead || Exiting) return;
+            if (player == null || player.IsDead || Exiting || Entering) return;
             float x = player.transform.position.x;
 
             for (int i = areas.Length - 1; i >= 0; i--)

@@ -33,17 +33,20 @@ namespace Ghastly
             return instance;
         }
 
-        /// <summary>Crossfade to a track (fade in seconds; 0 = cut straight in).</summary>
-        public static void Play(string name, float fade = 1f)
+        /// <summary>Crossfade to a track (fade in seconds; 0 = cut straight in). With keepTime the new track picks up
+        /// where the current one is, for alternate mixes of the same loop (e.g. the club heard through a wall, then in the room).</summary>
+        public static void Play(string name, float fade = 1f, bool keepTime = false)
         {
             var m = Get();
             if (m.playing == name && m.src[m.cur].isPlaying && m.target[m.cur] > 0f) return;
             var clip = Resources.Load<AudioClip>("Music/" + name);
             if (!clip) return;
+            var old = m.src[m.cur];
+            float at = keepTime && old.isPlaying && old.clip ? old.time % clip.length : 0f;
             m.Fade(m.cur, 0f, fade);
             m.cur ^= 1;
             var s = m.src[m.cur];
-            s.clip = clip; s.time = 0f; s.Play();
+            s.clip = clip; s.time = at; s.Play();
             s.volume = fade <= 0f ? Volume : 0f;
             m.Fade(m.cur, Volume, fade);
             m.playing = name;

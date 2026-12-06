@@ -35,6 +35,8 @@ public static class DungeonStage
     const float FrontFeet = -5.45f;        // nearest the feet go to the front ledge
     static readonly float[] GateX = { 20f, 40f, 60f };
     static readonly Vector2 LadderFoot = new(70f, 1.3f);
+    static readonly Vector2 EntryFrom = new(1.5f, 2.8f);   // feet, on the steps inside the stair arch
+    const string BasementPath = "Assets/Scenes/Basement.unity";
     const float LadderTop = 5.7f;
 
     static readonly System.Text.StringBuilder Log = new();
@@ -361,6 +363,17 @@ public static class DungeonStage
         lso.FindProperty("ladderBase").vector2Value = LadderFoot;
         lso.FindProperty("ladderTop").floatValue = LadderTop;
         lso.FindProperty("nextScene").stringValue = "Brawler";
+        lso.FindProperty("entryFrom").vector2Value = EntryFrom;   // down the stone steps from the club's back door
+
+        // "LEVEL 2", shown once he's out of the stairwell (it stands in for the first room's title).
+        var card = gm.AddComponent<LevelCard>();
+        var cso = new SerializedObject(card);
+        cso.FindProperty("number").intValue = 2;
+        cso.FindProperty("title").stringValue = "THE DUNGEON";
+        cso.FindProperty("subtitle").stringValue = "The catacombs beneath Rua 1033";
+        cso.FindProperty("autoDelay").floatValue = -1f;
+        cso.ApplyModifiedPropertiesWithoutUndo();
+        SetObj(lso, "card", card);
 
         var areas = new (string t, string s, float x)[]
         {
@@ -423,13 +436,15 @@ public static class DungeonStage
         if (previous.IsValid()) SceneManager.SetActiveScene(previous);
         EditorSceneManager.CloseScene(scene, true);
 
-        // Build order: Title -> Dungeon -> Brawler.
+        // Build order: Title -> (Basement ->) Dungeon -> Brawler.
         var list = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-        int at = list.FindIndex(s => s.path == TitlePath) + 1;
-        list.Insert(at, new EditorBuildSettingsScene(ScenePath, true));
+        int at = list.FindIndex(s => s.path == BasementPath);
+        if (at < 0) at = list.FindIndex(s => s.path == TitlePath);
+        list.Insert(at + 1, new EditorBuildSettingsScene(ScenePath, true));
         EditorBuildSettings.scenes = list.ToArray();
 
-        // The title screen starts the game in the dungeon now.
+        // The title screen starts the game here, unless the basement (level 3) comes first.
+        if (File.Exists(BasementPath)) { Log.Append("built " + ScenePath + "\n"); return Log.ToString(); }
         var title = OpenAdditive(TitlePath, out bool wasOpen);
         foreach (var ts in title.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<TitleScreen>(true)))
         {
