@@ -257,7 +257,7 @@ namespace Ghastly
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !Exiting)
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-            if (doorLight && ExitFound && !Exiting) doorLight.intensity = 0.9f + 0.35f * Mathf.Sin(Time.time * 2.2f);
+            if (doorLight && ExitFound && !Exiting) doorLight.intensity = 1.6f + 0.5f * Mathf.Sin(Time.time * 2.2f);
 
             if (player == null || player.IsDead || InCutscene || Exiting) return;
             float x = player.transform.position.x;
@@ -272,7 +272,7 @@ namespace Ghastly
             if (!Fighting && encounterIndex < encounters.Length && x >= encounters[encounterIndex].triggerX)
                 StartCoroutine(Fight(encounters[encounterIndex++]));
 
-            if (ExitFound && !Fighting && Vector2.Distance(Feet(player.transform), doorFeet) < 1.1f)
+            if (ExitFound && !Fighting && Vector2.Distance(Feet(player.transform), doorFeet) < 1.5f)
                 StartCoroutine(ExitThroughDoor());
         }
 

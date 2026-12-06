@@ -104,7 +104,10 @@ namespace Ghastly
             player.Immune = true;
             Vector2 end = Feet(t);
             Vector2 mid = new(Mathf.Lerp(entryFrom.x, end.x, 0.6f), 1.35f);
-            var renderers = t.GetComponentsInChildren<SpriteRenderer>();
+            // Only his body is tinted by the dark (not his health bar), and each part gets its own colour back.
+            var renderers = System.Array.FindAll(t.GetComponentsInChildren<SpriteRenderer>(), r =>
+                r.name != "Shadow" && !r.GetComponentInParent<WorldHealthBar>(true));
+            var original = System.Array.ConvertAll(renderers, r => r.color);
             mover.FaceTowards(new Vector2(end.x - entryFrom.x, 0f).sqrMagnitude > 0.01f ? new Vector2(end.x - entryFrom.x, 0f) : Vector2.right);
             float total = 2.1f;
             for (float u = 0f; u < 1f; u += Time.deltaTime / total)
@@ -115,10 +118,14 @@ namespace Ghastly
                     : Vector2.Lerp(mid, end, (u - 0.55f) / 0.45f);
                 t.position = p + Vector2.up * 0.38f;
                 if (anim) anim.SetFloat("Speed", 1.5f);
-                foreach (var r in renderers) if (r.enabled) { var c = Color.Lerp(new Color(0.2f, 0.22f, 0.35f), Color.white, Mathf.Clamp01(u * 2.2f)); c.a = r.color.a; r.color = c; }
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    var c = original[i] * Color.Lerp(new Color(0.2f, 0.22f, 0.35f), Color.white, Mathf.Clamp01(u * 2.2f));
+                    c.a = renderers[i].color.a; renderers[i].color = c;
+                }
                 yield return null;
             }
-            foreach (var r in renderers) { var c = Color.white; c.a = r.color.a; r.color = c; }
+            for (int i = 0; i < renderers.Length; i++) renderers[i].color = original[i];
             t.position = end + Vector2.up * 0.38f;
             if (anim) anim.SetFloat("Speed", 0f);
             body.simulated = true;

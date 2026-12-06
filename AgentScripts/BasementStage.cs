@@ -348,32 +348,35 @@ public static class BasementStage
         var bottle = Sprite(bar, "Bottle", Spr("BarBottle"), 2, Vector3.zero);
         Vector2 bottleFrom = new(13.6f, barTop), bottleTo = new(10.6f, barTop);
         bottle.transform.position = bottleFrom;
-        foreach (float sx in new[] { 8.2f, 9.6f, 12.4f, 13.8f })
-            Standing(props, "BarStool", Spr("BarStool"), new Vector2(sx, 0.95f));
+        foreach (float sx in new[] { 8.6f, 10.2f, 11.8f, 13.4f })   // positions from BasementArt.Placement
+            Standing(props, "BarStool", Spr("BarStool"), new Vector2(sx, 0.45f));
         // The bartender behind the counter, and a couple of regulars on stools.
         var bartenderDancer = MakeDancer(props, new Vector2(12.6f, 2.05f), 3);
         var bartender = bartenderDancer.transform; bartender.name = "Bartender";
         Object.DestroyImmediate(bartenderDancer);   // he doesn't dance; he's working
-        foreach (var (x, v) in new[] { (8.2f, 5), (13.8f, 2) })
+        foreach (var (x, v) in new[] { (8.6f, 5), (13.4f, 2) })
         {
-            var pat = MakeDancer(props, new Vector2(x, 1.0f), v);
-            pat.transform.position += Vector3.up * 0.25f;   // perched on a stool
+            var pat = MakeDancer(props, new Vector2(x, 0.5f), v);
+            pat.GetComponentInChildren<SpriteRenderer>().transform.position += Vector3.up * 0.3f;   // perched on a stool
         }
-        var neonBar = Sprite(lights, "Neon_Bar", Spr("NeonSign_Bar"), -900, new Vector3(11f, 4.9f));
+        var neonBar = Sprite(lights, "Neon_Bar", Spr("NeonSign_Bar"), -900, new Vector3(11f, 5.45f));
         neonBar.sharedMaterial = unlit;
         Light(lights, "Neon_Bar_Light", new Vector2(11f, 4.3f), Pink, 1.1f, 4.5f);
         Light(lights, "Bar_Shelf_Light", new Vector2(11f, 2.6f), new Color(1f, 0.7f, 0.45f), 0.8f, 4f);
         Light(lights, "Stair_Light", new Vector2(2.5f, 4.2f), new Color(0.6f, 0.65f, 1f), 0.7f, 3.5f);
 
         // ---- Dance floor ----
-        Standing(props, "Speaker_L", Spr("SpeakerStack"), new Vector2(17.2f, 1.3f), 0f).gameObject.AddComponent<BoxCollider2D>().size = new Vector2(1.5f, 0.6f);
-        Standing(props, "Speaker_R", Spr("SpeakerStack"), new Vector2(42.8f, 1.3f), 0f).gameObject.AddComponent<BoxCollider2D>().size = new Vector2(1.5f, 0.6f);
+        foreach (float sx in new[] { 26.4f, 33.6f })
+        {
+            var spk = Standing(props, "Speaker", Spr("SpeakerStack"), new Vector2(sx, 1.3f)).gameObject.AddComponent<BoxCollider2D>();
+            spk.size = new Vector2(1.5f, 0.6f); spk.offset = new Vector2(0, -FeetToRoot + 0.2f);
+        }
         var dj = Standing(props, "DJBooth", Spr("DJBooth"), new Vector2(30f, 1.25f));
         var djBox = dj.gameObject.AddComponent<BoxCollider2D>(); djBox.size = new Vector2(3.8f, 0.7f); djBox.offset = new Vector2(0, -FeetToRoot + 0.2f);
-        MakeDancer(props, new Vector2(30.4f, 1.75f), 0).name = "DJ";   // the DJ, behind the decks
-        foreach (float cx in new[] { 16f, 44f, 58f })
-            Standing(props, "Column", Spr("SteelColumn"), new Vector2(cx, BackFeet + 0.1f), 0.3f);
-        var neonClub = Sprite(lights, "Neon_Club", Spr("NeonSign_Club"), -900, new Vector3(30f, 4.4f));
+        MakeDancer(props, new Vector2(30.4f, 2.45f), 0).name = "DJ";   // the DJ, raised behind the decks so he shows above them
+        foreach (float cx in new[] { 16.3f, 43.7f })
+            Standing(props, "Column", Spr("SteelColumn"), new Vector2(cx, 1.2f), 0.3f);
+        var neonClub = Sprite(lights, "Neon_Club", Spr("NeonSign_Club"), -900, new Vector3(30f, 4.5f));
         neonClub.sharedMaterial = unlit;
         Light(lights, "Neon_Club_Light", new Vector2(30f, 4f), Cyan, 1.1f, 5f);
 
@@ -381,7 +384,7 @@ public static class BasementStage
         var crowdRoot = new GameObject("Crowd").transform; crowdRoot.SetParent(arena, false);
         for (float x = 18.6f; x < 43f; x += 1.15f)
         {
-            if (Mathf.Abs(x - 30f) < 2.3f) continue;   // the DJ booth
+            if (Mathf.Abs(x - 30f) < 4.6f) continue;   // the DJ booth and its speakers
             MakeDancer(crowdRoot, new Vector2(x + Mathf.Sin(x * 3f) * 0.25f, 1.05f + Mathf.Sin(x * 7f) * 0.15f));
         }
         foreach (float x in new[] { 20.5f, 27f, 33.5f, 40f })
@@ -419,13 +422,16 @@ public static class BasementStage
         }
 
         // ---- Back corridor and the way out ----
-        foreach (var c in new[] { new Vector2(47.5f, 1.2f), new Vector2(49.2f, 1.25f), new Vector2(54f, -5.1f), new Vector2(56.6f, 1.2f) })
-            Standing(props, "Crates", Spr("CrateStack"), c, 0f).gameObject.AddComponent<BoxCollider2D>().size = new Vector2(1.4f, 0.5f);
+        foreach (var c in new[] { new Vector2(48.6f, 1.05f), new Vector2(57.3f, 0.85f) })
+        {
+            var crate = Standing(props, "Crates", Spr("CrateStack"), c).gameObject.AddComponent<BoxCollider2D>();
+            crate.size = new Vector2(1.4f, 0.5f); crate.offset = new Vector2(0, -FeetToRoot + 0.2f);
+        }
         Light(lights, "Fluorescent", new Vector2(51f, 3.6f), new Color(0.75f, 1f, 0.9f), 0.6f, 4.5f);
         var doorSr = Sprite(arena, "ExitDoor", Spr("ExitDoor_Closed"), -950, Vector3.zero);
         var db = doorSr.sprite.bounds;
         doorSr.transform.position = (Vector3)(new Vector2(DoorX, WallBase) - new Vector2(db.center.x, db.min.y));
-        var doorLight = Light(lights, "Door_Draft_Light", new Vector2(DoorX, WallBase + 0.6f), new Color(0.55f, 0.7f, 1f), 0.9f, 3f);
+        var doorLight = Light(lights, "Door_Draft_Light", new Vector2(DoorX, WallBase + 0.4f), new Color(0.45f, 0.65f, 1f), 1.6f, 3.6f);
         doorLight.enabled = false;
 
         // ---- Atmosphere ----
@@ -508,6 +514,7 @@ public static class BasementStage
         lso.FindProperty("levelBounds").rectValue = new Rect(0, Bottom, W, Top - Bottom);
         lso.FindProperty("stairTop").vector2Value = StairTop;
         lso.FindProperty("stairBottom").vector2Value = StairBottom;
+        lso.FindProperty("barWalkY").floatValue = -0.25f;   // in front of the stools
         SetObj(lso, "door", doorSr);
         SetObj(lso, "doorOpen", Spr("ExitDoor_Open"));
         SetObj(lso, "doorLight", doorLight);
@@ -530,7 +537,7 @@ public static class BasementStage
         }
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
-            track = Prefab("OsCaras/Caras_Track"), tank = Prefab("OsCaras/Caras_Tank");   // Os Caras only: the gargoyle is saved for the final boss
+            track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is Shia (the dungeon's boss), the gargoyle the finale
         var fights = new (string name, float trigger, float x0, float[] close, float[] open, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
             ("Dance Floor", 19.5f, 16f, new[] { 16f }, new[] { 36f }, new[]
@@ -541,7 +548,7 @@ public static class BasementStage
             ("Back Corridor", 46.5f, 44f, new[] { 44f }, new float[0], new[]
             {
                 (cap, new Vector2(57f, -2.0f), 0), (track, new Vector2(59f, -4.2f), 0), (afro, new Vector2(55f, 0.5f), 0),
-                (tank, new Vector2(58f, -1.5f), 1), (big, new Vector2(46f, -4.4f), 1), (track, new Vector2(57f, -3.6f), 1), (cap, new Vector2(52f, -0.6f), 1),
+                (big, new Vector2(58f, -1.5f), 1), (big, new Vector2(46f, -4.4f), 1), (track, new Vector2(57f, -3.6f), 1), (cap, new Vector2(52f, -0.6f), 1),
             }),
         };
         var ep = lso.FindProperty("encounters"); ep.arraySize = fights.Length;
@@ -620,5 +627,30 @@ public static class BasementStage
         return "level 1 card on Brawler\n";
     }
 
-    public static string All() => BuildScene() + LevelCards();
+    // ---------------- Level 2: arriving from the club ----------------
+    // Patches the existing Dungeon scene instead of rebuilding it (it may hold work a rebuild would lose, e.g. its boss):
+    // Felipe walks down out of the stair arch at the start, then the "LEVEL 2" card shows.
+    public static string DungeonHooks()
+    {
+        var scene = OpenAdditive(DungeonPath, out bool wasOpen);
+        var level = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<DungeonLevel>(true)).First();
+        foreach (var old in level.GetComponents<LevelCard>()) Object.DestroyImmediate(old);
+        var card = level.gameObject.AddComponent<LevelCard>();
+        var cso = new SerializedObject(card);
+        cso.FindProperty("number").intValue = 2;
+        cso.FindProperty("title").stringValue = "THE DUNGEON";
+        cso.FindProperty("subtitle").stringValue = "The catacombs beneath Rua 1033";
+        cso.FindProperty("autoDelay").floatValue = -1f;
+        cso.ApplyModifiedPropertiesWithoutUndo();
+        var lso = new SerializedObject(level);
+        SetObj(lso, "card", card);
+        lso.FindProperty("entryFrom").vector2Value = new Vector2(1.5f, 2.8f);
+        lso.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
+        return "dungeon: entrance walk + level 2 card\n";
+    }
+
+    public static string All() => BuildScene() + LevelCards() + DungeonHooks();
 }

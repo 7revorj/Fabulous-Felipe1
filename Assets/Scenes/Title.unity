@@ -733,7 +733,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea4d02dc244f744f0a0f6b4095cf6bef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ghastly.TitleScreen
-  gameScene: Dungeon
+  gameScene: Basement
   fabulous:
   - root: {fileID: 2023920989}
     art: {fileID: 976440277}
