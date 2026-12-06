@@ -364,7 +364,7 @@ public static class DungeonStage
         {
             ("THE CATACOMBS", "Beneath Rua 1033", 0f),
             ("THE OSSUARY", "Where the gang buries its trouble", 21f),
-            ("THE FLOODED NAVE", "Something nests in the vaults", 41f),
+            ("THE FLOODED NAVE", "The gang's back way to the street", 41f),
             ("THE SHAFT", "Moonlight, at last", 61f),
         };
         var ap = lso.FindProperty("areas"); ap.arraySize = areas.Length;
@@ -377,7 +377,7 @@ public static class DungeonStage
         }
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
-            track = Prefab("OsCaras/Caras_Track"), tank = Prefab("OsCaras/Caras_Tank"), garg = Prefab("Gargoyle/Gargoyle");
+            track = Prefab("OsCaras/Caras_Track"), tank = Prefab("OsCaras/Caras_Tank");   // Os Caras only: the gargoyle is saved for the final boss
         var fights = new (string name, float trigger, float x0, float back, float fwd, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
             ("Ossuary", 23f, 20f, 20f, 40f, new[]
@@ -387,8 +387,8 @@ public static class DungeonStage
             }),
             ("Flooded Nave", 43f, 40f, 40f, 60f, new[]
             {
-                (garg, new Vector2(55f, -2.0f), 0), (garg, new Vector2(57f, -4.2f), 0), (afro, new Vector2(52f, -0.4f), 0),
-                (tank, new Vector2(56.5f, -1.4f), 1), (garg, new Vector2(44.5f, -4.4f), 1), (track, new Vector2(56f, -3.8f), 1),
+                (cap, new Vector2(55f, -2.0f), 0), (track, new Vector2(57f, -4.2f), 0), (afro, new Vector2(52f, -0.4f), 0),
+                (tank, new Vector2(56.5f, -1.4f), 1), (big, new Vector2(44.5f, -4.4f), 1), (track, new Vector2(56f, -3.8f), 1),
             }),
         };
         var ep = lso.FindProperty("encounters"); ep.arraySize = fights.Length;
