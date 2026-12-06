@@ -1,0 +1,276 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace Ghastly
+{
+    [Serializable]
+    public class DungeonSpawn
+    {
+        public GameObject prefab;
+        public Vector2 position;
+        [Tooltip("Spawns once every enemy of the previous wave in this fight is down.")]
+        public int wave;
+    }
+
+    [Serializable]
+    public class DungeonEncounter
+    {
+        public string name;
+        [Tooltip("The fight starts when the player walks past this x.")]
+        public float triggerX;
+        [Tooltip("The camera stays inside this rect until the room is cleared.")]
+        public Rect arena;
+        public DungeonGate[] closeOnEnter;
+        public DungeonGate[] openOnClear;
+        public DungeonSpawn[] spawns;
+    }
+
+    [Serializable]
+    public class DungeonArea
+    {
+        public string title;
+        public string subtitle;
+        public float startX;
+    }
+
+    /// <summary>
+    /// Runs the dungeon level that leads up to the street: room titles as Felipe walks in, rooms that lock him in
+    /// with iron bars until their enemies are down, and at the end the climb up the ladder and out through the
+    /// manhole, which loads the street scene (where ManholeEntrance has him crawl out).
+    /// </summary>
+    public class DungeonLevel : MonoBehaviour
+    {
+        [SerializeField] Health player;
+        [SerializeField] CameraFollow cameraFollow;
+        [SerializeField] Rect levelBounds = new(0, -6, 76, 12);
+        [SerializeField] DungeonArea[] areas;
+        [SerializeField] DungeonEncounter[] encounters;
+
+        [Header("Exit")]
+        [Tooltip("Foot of the ladder up to the manhole.")]
+        [SerializeField] Vector2 ladderBase = new(70f, 1.5f);
+        [SerializeField] float ladderTop = 5.6f;
+        [SerializeField] string nextScene = "Brawler";
+        [SerializeField] float restartDelay = 2f;
+
+        [Header("FX")]
+        [SerializeField] Sprite circle;
+
+        public bool Fighting { get; private set; }
+        public bool Exiting { get; private set; }
+
+        int areaShown = -1, encounterIndex;
+        float titleAlpha, goAlpha, fade = 1f, fadeTarget;
+        string titleText, subText;
+        GUIStyle titleStyle, subStyle, label, big;
+
+        void Start()
+        {
+            fadeTarget = 0f;
+            if (cameraFollow) cameraFollow.Bounds = levelBounds;
+            if (player) player.Died += () => { Music.Stop(1.5f); StartCoroutine(Restart()); };
+            Music.Play("music_stage", 1f);   // carries on from the title screen, and on into the street
+        }
+
+        void Update()
+        {
+            fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime * 1.4f);
+            titleAlpha = Mathf.MoveTowards(titleAlpha, 0f, Time.deltaTime * 0.3f);
+            goAlpha = Mathf.MoveTowards(goAlpha, 0f, Time.deltaTime * 0.25f);
+
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !Exiting)
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+            if (player == null || player.IsDead || Exiting) return;
+            float x = player.transform.position.x;
+
+            for (int i = areas.Length - 1; i >= 0; i--)
+                if (x >= areas[i].startX)
+                {
+                    if (i > areaShown) { areaShown = i; ShowTitle(areas[i].title, areas[i].subtitle); }
+                    break;
+                }
+
+            if (!Fighting && encounterIndex < encounters.Length && x >= encounters[encounterIndex].triggerX)
+                StartCoroutine(Fight(encounters[encounterIndex++]));
+
+            if (!Fighting && Vector2.Distance(Feet(player.transform), ladderBase) < 0.75f)
+                StartCoroutine(ClimbOut());
+        }
+
+        static Vector2 Feet(Transform t) => (Vector2)t.position + Vector2.down * 0.38f;
+
+        void ShowTitle(string title, string sub)
+        {
+            if (string.IsNullOrEmpty(title)) return;
+            titleText = title; subText = sub; titleAlpha = 1.6f;   // >1 holds it fully visible for a moment
+        }
+
+        IEnumerator Fight(DungeonEncounter e)
+        {
+            Fighting = true;
+            foreach (var g in e.closeOnEnter) if (g) g.Close();
+            if (cameraFollow) cameraFollow.Bounds = e.arena;
+            yield return new WaitForSeconds(0.6f);
+
+            int last = 0;
+            foreach (var s in e.spawns) last = Mathf.Max(last, s.wave);
+            for (int w = 0; w <= last; w++)
+            {
+                foreach (var s in e.spawns)
+                {
+                    if (s.wave != w || !s.prefab) continue;
+                    Emerge(s.position);
+                    yield return new WaitForSeconds(0.35f);
+                    Instantiate(s.prefab, s.position, Quaternion.identity);
+                    yield return new WaitForSeconds(0.2f);
+                }
+                yield return new WaitUntil(() => EnemyBrain.Alive == 0 || player.IsDead);
+                if (player.IsDead) yield break;
+                yield return new WaitForSeconds(0.5f);
+            }
+
+            Sfx.Play("wave_clear", 0.8f, 1f, 0f);
+            if (player.TryGetComponent(out CharacterAnimator anim)) anim.Celebrate();
+            foreach (var g in e.openOnClear) if (g) g.Open();
+            if (cameraFollow) cameraFollow.Bounds = levelBounds;
+            goAlpha = 1.4f;
+            Fighting = false;
+        }
+
+        // A burst of grave-dust where an enemy steps out of the dark.
+        void Emerge(Vector2 at)
+        {
+            Sfx.Play("eyes", 0.35f, 0.7f, 0.1f);
+            if (!circle) return;
+            for (int i = 0; i < 9; i++)
+            {
+                var go = new GameObject("Dust");
+                go.transform.position = at + new Vector2(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(-0.3f, 0.6f));
+                go.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.35f, 0.7f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = circle;
+                sr.color = new Color(0.12f, 0.1f, 0.14f, 0.75f);
+                sr.sortingOrder = 3000;
+                go.AddComponent<FadeOut>();
+            }
+        }
+
+        IEnumerator ClimbOut()
+        {
+            Exiting = true;
+            var pc = player.GetComponent<PlayerController>();
+            var pm = player.GetComponent<TopDownMover>();
+            if (pc) pc.enabled = false;
+            if (player.TryGetComponent(out MeleeAttacker pa)) pa.Cancel();
+            pm.Stop();
+            player.Immune = true;
+            var body = player.GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero;
+            body.simulated = false;
+            var t = player.transform;
+            var anim = t.GetComponentInChildren<Animator>();
+            var renderers = t.GetComponentsInChildren<SpriteRenderer>();
+            foreach (var r in renderers)
+                if (r.name == "Shadow" || r.transform.parent && r.transform.parent.name.StartsWith("HealthBar") || r.transform.parent && r.transform.parent.name == "FillAnchor")
+                    r.enabled = false;
+
+            // Step onto the bottom rung.
+            Vector3 foot = (Vector3)ladderBase + Vector3.up * 0.38f;
+            Vector3 from = t.position;
+            for (float u = 0; u < 1f; u += Time.deltaTime / 0.35f)
+            {
+                t.position = Vector3.Lerp(from, foot, u);
+                if (anim) anim.SetFloat("Speed", 3f);
+                yield return null;
+            }
+            t.position = foot;
+            if (anim) { anim.SetFloat("Speed", 0f); anim.Play("Jump", 0, 0.3f); anim.speed = 0f; }   // reaching up, frozen mid-pose
+            if (cameraFollow) cameraFollow.SmoothTime = 0.5f;   // stays clamped: he climbs off the top of the frame
+            Sfx.Play("title_toll", 0.35f, 1f, 0f);
+
+            // Climb: rung by rung, a little hitch on each pull.
+            float climb = ladderTop - ladderBase.y;
+            int rungs = Mathf.Max(4, Mathf.RoundToInt(climb / 0.45f));
+            for (int i = 0; i < rungs; i++)
+            {
+                Vector3 a = t.position, b = a + Vector3.up * (climb / rungs);
+                Sfx.Play("swing", 0.25f, 0.6f, 0.1f);
+                for (float u = 0; u < 1f; u += Time.deltaTime / 0.2f)
+                {
+                    float e = u * u * (3f - 2f * u);
+                    t.position = Vector3.Lerp(a, b, e) + Vector3.right * Mathf.Sin((i + u) * Mathf.PI) * 0.03f;
+                    // Into the shaft: fade out over the last few rungs.
+                    float hide = Mathf.InverseLerp(rungs - 3.5f, rungs, i + u);
+                    foreach (var r in renderers) if (r.enabled) { var c = r.color; c.a = 1f - hide; r.color = c; }
+                    yield return null;
+                }
+                yield return new WaitForSeconds(0.08f);
+            }
+
+            // The cover scrapes aside above, moonlight floods in, and we cut to the street.
+            Sfx.Play("slam", 0.5f, 1.6f, 0f);
+            fadeTarget = 1f;
+            yield return new WaitUntil(() => fade >= 1f);
+            yield return new WaitForSeconds(0.3f);
+            if (anim) anim.speed = 1f;
+            SceneManager.LoadScene(nextScene);
+        }
+
+        IEnumerator Restart()
+        {
+            yield return new WaitForSeconds(restartDelay);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        void OnGUI()
+        {
+            label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Color.white } };
+            big ??= new GUIStyle(label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
+            titleStyle ??= new GUIStyle(label) { fontSize = 44, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            subStyle ??= new GUIStyle(label) { fontSize = 20, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
+
+            if (player != null && !Exiting)
+            {
+                GUI.color = new Color(0, 0, 0, 0.6f);
+                GUI.DrawTexture(new Rect(16, 16, 260, 22), Texture2D.whiteTexture);
+                GUI.color = Color.Lerp(new Color(0.9f, 0.2f, 0.2f), new Color(0.3f, 0.9f, 0.4f), player.Normalized);
+                GUI.DrawTexture(new Rect(18, 18, 256 * player.Normalized, 18), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
+                GUI.Label(new Rect(16, Screen.height - 34, 900, 26),
+                    "WASD move · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart", label);
+                if (player.IsDead) GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "K.O.", big);
+            }
+
+            if (titleAlpha > 0f)
+            {
+                float a = Mathf.Clamp01(titleAlpha);
+                float y = Screen.height * 0.2f;
+                GUI.color = new Color(0, 0, 0, a * 0.8f);
+                GUI.Label(new Rect(3, y + 3, Screen.width, 60), titleText, titleStyle);
+                GUI.color = new Color(0.86f, 0.8f, 0.92f, a);
+                GUI.Label(new Rect(0, y, Screen.width, 60), titleText, titleStyle);
+                GUI.color = new Color(0.75f, 0.35f, 0.35f, a);
+                GUI.Label(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
+            }
+
+            if (goAlpha > 0f && !Fighting && !Exiting)
+            {
+                float blink = Mathf.Repeat(Time.time * 2.5f, 1f) < 0.6f ? 1f : 0f;
+                GUI.color = new Color(1f, 0.85f, 0.3f, Mathf.Clamp01(goAlpha) * blink);
+                GUI.Label(new Rect(Screen.width - 260, Screen.height * 0.45f, 220, 60), "GO  ▶", big);
+            }
+
+            if (fade > 0f)
+            {
+                GUI.color = new Color(0, 0, 0, fade);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            }
+            GUI.color = Color.white;
+        }
+    }
+}

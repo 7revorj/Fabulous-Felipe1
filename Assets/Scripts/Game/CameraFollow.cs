@@ -20,6 +20,8 @@ namespace Ghastly
         /// <summary>Keep the view inside the arena bounds (cutscenes may lift this).</summary>
         public bool Clamped { get => clampToBounds; set => clampToBounds = value; }
         public void SetTarget(Transform t) => target = t;
+        /// <summary>The rect the view is kept inside (e.g. narrowed to one room while its fight is on).</summary>
+        public Rect Bounds { get => bounds; set => bounds = value; }
 
         /// <summary>Screen shake that decays over its duration. A stronger shake overrides a weaker one.</summary>
         public void Shake(float amplitude, float duration)

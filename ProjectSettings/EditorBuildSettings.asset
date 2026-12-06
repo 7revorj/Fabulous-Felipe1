@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Title.unity
     guid: 0f54ca09db9af4abf859e9085d1a9277
   - enabled: 1
+    path: Assets/Scenes/Dungeon.unity
+    guid: 45ef43d75344c4a839286d804ab72faf
+  - enabled: 1
     path: Assets/Scenes/Brawler.unity
     guid: 312f9ca69d2af4b39a562137f030eaff
   - enabled: 1

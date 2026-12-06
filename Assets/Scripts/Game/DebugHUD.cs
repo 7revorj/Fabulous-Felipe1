@@ -45,7 +45,7 @@ namespace Ghastly
                 GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "K.O.", big);
             else if (waves.Victory)
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), "VICTORY!", big);
-            else if (waves.BetweenWaves && !waves.InCutscene && waves.Boss == null)
+            else if (waves.BetweenWaves && !waves.InCutscene && waves.Boss == null && !ManholeEntrance.Busy)
             {
                 bool final = waves.BossAfterWave > 0 && waves.Wave + 1 == waves.BossAfterWave;
                 GUI.Label(new Rect(0, Screen.height * 0.25f, Screen.width, 60), final ? $"Wave {waves.Wave + 1} - Final Wave" : $"Wave {waves.Wave + 1}", big);

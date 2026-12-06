@@ -56,6 +56,7 @@ namespace Ghastly
 
         IEnumerator Loop()
         {
+            yield return new WaitWhile(() => ManholeEntrance.Busy);   // Felipe is still climbing out of the manhole
             while (player != null && !player.IsDead)
             {
                 BetweenWaves = true;
