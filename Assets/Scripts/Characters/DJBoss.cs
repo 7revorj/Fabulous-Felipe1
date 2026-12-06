@@ -10,9 +10,9 @@ namespace Ghastly
     ///   Build   a red ring marks how far the drop reaches and he counts it in, "3 . 2 . 1", one number per beat.
     ///   Drop    on the downbeat he slams the decks: a bass shockwave rolls out over the floor. Dash through it
     ///           (dashing is invulnerable) or be out of reach. Frenzied, a second wave follows on beat 3.
-    ///   Blind   the lights go out. The room only shows in the strobe flashes on the beat (through ClubAtmosphere's
-    ///           photosensitivity limiter, never around it), with a small pool of sight around Felipe, while records
-    ///           keep coming. With the strobe turned off in settings the dark is lighter and doesn't pulse.
+    ///   Blind   the lights go out: a steady dark with a small pool of sight around Felipe, while records keep
+    ///           coming. The strobe still fires on the beat (through ClubAtmosphere's photosensitivity limiter, never
+    ///           around it), but it only catches the subjects; the dark itself never pulses.
     /// Before the fight he's immune and just plays, nodding to the beat. At half health he finishes the bar, shouts and
     /// comes back frenzied. Felipe has to come right up to the front of the booth to hit him: his hurtbox reaches out
     /// over the decks. Built by AgentScripts/DJBossSetup.cs.
@@ -56,9 +56,8 @@ namespace Ghastly
         [SerializeField] float dropKnockback = 10f;
 
         [Header("Strobe blind")]
-        [SerializeField, Range(0f, 1f)] float darkness = 0.94f;
-        [Tooltip("Darkness used instead when the player has turned the strobe off (no pulsing then).")]
-        [SerializeField, Range(0f, 1f)] float darknessNoStrobe = 0.7f;
+        [Tooltip("How dark the room goes during the blind bar. Steady: it never pulses with the strobe.")]
+        [SerializeField, Range(0f, 1f), UnityEngine.Serialization.FormerlySerializedAs("darknessNoStrobe")] float blindDarkness = 0.7f;
         [Tooltip("Radius, in world units, of the pool of sight left around Felipe.")]
         [SerializeField] float sight = 1.6f;
 
@@ -450,14 +449,10 @@ namespace Ghastly
             if (!c) return;
             GUI.depth = 10;   // under the level's HUD
 
-            // The blackout, lifted by each strobe flash.
+            // The blackout: steady, so the whole screen never flashes.
             if (Blackout > 0.001f && player && !health.IsDead)
             {
-                bool strobeOn = ClubAtmosphere.Instance && ClubAtmosphere.StrobeIntensity > 0f;
-                float reveal = strobeOn
-                    ? Mathf.Clamp01(ClubAtmosphere.Instance.StrobeLevel / Mathf.Max(0.05f, Mathf.Clamp01(ClubAtmosphere.StrobeIntensity)))
-                    : 0f;
-                float a = Blackout * (strobeOn ? darkness : darknessNoStrobe) * (1f - reveal) * (1f - 0.3f * softGlow);
+                float a = Blackout * blindDarkness * (1f - 0.3f * softGlow);
                 Vector3 s = c.WorldToScreenPoint(player.position);
                 float r = sight / c.orthographicSize * Screen.height * 0.5f;
                 var hr = new Rect(s.x - r, Screen.height - s.y - r, r * 2f, r * 2f);
