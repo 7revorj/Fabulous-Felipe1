@@ -385,7 +385,15 @@ public static class ManorStage
 
         // ---- Director ----
         var gm = new GameObject("GameManager");
-        if (atmosphereType != null) gm.AddComponent(atmosphereType);
+        if (atmosphereType != null)
+        {
+            // Reference the shaders directly, so a player build keeps them (Shader.Find alone may not).
+            var atmo = new SerializedObject(gm.AddComponent(atmosphereType));
+            SetObj(atmo, "glowShader", AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/ManorGlow.shader"));
+            SetObj(atmo, "mistShader", AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/ManorMist.shader"));
+            SetObj(atmo, "mirrorShader", AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/ManorMirror.shader"));
+            atmo.ApplyModifiedPropertiesWithoutUndo();
+        }
         ManorFallbackFx fallback = null;
         if (atmosphereType == null)
         {
