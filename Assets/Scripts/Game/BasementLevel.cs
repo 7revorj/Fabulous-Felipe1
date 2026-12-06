@@ -150,13 +150,14 @@ namespace Ghastly
             }
         }
 
-        // Spawns an enemy just off-screen in its lane; it walks in through the crowd to its spot.
+        // Spawns an enemy just off-screen in its lane; it walks in through the crowd to its spot (a ghost rises out of
+        // smoke on the spot instead).
         GameObject SpawnEnemy(GameObject prefab, Vector2 at)
         {
-            var go = Instantiate(prefab, EnemyEntrance.OffScreen(at), Quaternion.identity, holder);
+            var go = Instantiate(prefab, EnemyEntrance.StartPoint(prefab, at), Quaternion.identity, holder);
             Shade(go);
             go.transform.SetParent(null, true);   // wakes up now, recording the shaded colour as its own
-            StartCoroutine(EnemyEntrance.WalkIn(go, at));
+            StartCoroutine(EnemyEntrance.Enter(go, at));
             return go;
         }
 
