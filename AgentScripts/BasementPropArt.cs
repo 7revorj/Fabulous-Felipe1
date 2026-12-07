@@ -1,9 +1,9 @@
-using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 // SpriteCook-drawn props for "The Basement" (level 3), replacing the 32 PPU code-drawn ones from BasementArt / DJBossSetup.
+// The bar, DJ booth and speaker stacks stay code-drawn (BasementArt): the user preferred the originals.
 // Sources (raw SpriteCook PNGs, asset ids in spritecook-assets.json): SpriteBackups/BasementProps/src/<Name>.png
 // Each source is trimmed to its opaque bounds and written over the existing sprite file (same path, so the same GUID:
 // the Basement scene and the Record prefab keep their references). Its pixels-per-unit is chosen so the sprite keeps
@@ -19,10 +19,7 @@ public static class BasementPropArt
     // into BasementFloor (58x90 at 32 PPU) like the old ones did.
     static readonly (string name, string dest, Fit fit, float size, Vector2 pivot, float aspect)[] Props =
     {
-        ("Bar",             "Assets/Sprites/Basement/Bar.png",                Fit.W, 8f,      new(0.5f, 0f), 0f),
         ("BarStool",        "Assets/Sprites/Basement/BarStool.png",           Fit.H, 1.125f,  new(0.5f, 0f), 0f),
-        ("SpeakerStack",    "Assets/Sprites/Basement/SpeakerStack.png",       Fit.H, 3f,      new(0.5f, 0f), 0f),
-        ("DJBooth",         "Assets/Sprites/Basement/DJBooth.png",            Fit.W, 4f,      new(0.5f, 0f), 0f),
         ("CrateStack",      "Assets/Sprites/Basement/CrateStack.png",         Fit.H, 1.625f,  new(0.5f, 0f), 0f),
         ("SteelColumn",     "Assets/Sprites/Basement/SteelColumn.png",        Fit.H, 5f,      new(0.5f, 0f), 0f),
         ("ExitDoor_Closed", "Assets/Sprites/Basement/ExitDoor_Closed.png",    Fit.H, 2.8125f, new(0.5f, 0f), 58f / 90f),
@@ -32,11 +29,6 @@ public static class BasementPropArt
         ("BarBottle",       "Assets/Sprites/BasementPlaceholder/BarBottle.png", Fit.H, 0.4375f, new(0.5f, 0f), 0f),
         ("Record",          "Assets/Sprites/DJBoss/Record.png",               Fit.W, 0.4375f, new(0.5f, 0.5f), 0f),
     };
-
-    // The DJ rig is darkened so the club lights (Light2D, the neon, the strobe) read on it: c' = DimGain * c^DimGamma per
-    // channel, which crushes the dark and mid tones more than the bright edges and LEDs.
-    static readonly HashSet<string> Dimmed = new() { "DJBooth", "SpeakerStack" };
-    const float DimGamma = 1.5f, DimGain = 0.85f;
 
     public static bool HasSource(string name) => File.Exists($"{SrcDir}/{name}.png");
 
@@ -50,7 +42,6 @@ public static class BasementPropArt
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             tex.LoadImage(File.ReadAllBytes(src));
             var t = Trim(tex);
-            if (Dimmed.Contains(name)) Dim(t);
             if (aspect > 0f) { var r = ResampleWidth(t, Mathf.RoundToInt(t.height * aspect)); Object.DestroyImmediate(t); t = r; }
             File.WriteAllBytes(dest, t.EncodeToPNG());
             float ppu = (fit == Fit.W ? t.width : t.height) / size;
@@ -73,18 +64,6 @@ public static class BasementPropArt
         }
         AssetDatabase.SaveAssets();
         return log.ToString();
-    }
-
-    static void Dim(Texture2D t)
-    {
-        var px = t.GetPixels32();
-        for (int i = 0; i < px.Length; i++)
-        {
-            var c = px[i];
-            px[i] = new Color32(D(c.r), D(c.g), D(c.b), c.a);
-        }
-        t.SetPixels32(px); t.Apply();
-        static byte D(byte v) => (byte)Mathf.RoundToInt(DimGain * Mathf.Pow(v / 255f, DimGamma) * 255f);
     }
 
     static Texture2D ResampleWidth(Texture2D src, int w)
