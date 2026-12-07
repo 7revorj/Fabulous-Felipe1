@@ -1723,7 +1723,12 @@ public static class BasementArt
     {
         Directory.CreateDirectory(Dir);
         var log = new System.Text.StringBuilder();
-        foreach (var (name, cv, pivot) in AllSprites()) log.Append(Write(name, cv, pivot));
+        foreach (var (name, cv, pivot) in AllSprites())
+        {
+            // SpriteCook art (AgentScripts/BasementPropArt.cs) owns this sprite now: don't paint over it.
+            if (File.Exists($"SpriteBackups/BasementProps/src/{name}.png")) { log.Append($"{name}: kept (SpriteCook art, BasementPropArt)\n"); continue; }
+            log.Append(Write(name, cv, pivot));
+        }
         AssetDatabase.SaveAssets();
         log.Append($"wall base (first wall texel row) y = {WallBase}; stair walk line ({StairTop.x}, {StairTop.y}) -> ({StairBot.x}, {StairBot.y}), tread tops at x centre:");
         for (int i = 0; i < Steps; i++) log.Append($" ({StairTop.x + (i + 0.5f) * StepW:0.###}, {TreadTop(i):0.###})");
