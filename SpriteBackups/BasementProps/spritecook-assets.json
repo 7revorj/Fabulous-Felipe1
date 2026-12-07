@@ -9,7 +9,7 @@
     { "asset_id": "da4a16f9-e707-4af3-973e-d0257f6a8be4", "file": null, "sha12": null, "label": "PA speaker stack (not used: reverted to the code-drawn original)" },
     { "asset_id": "2f14b993-12ec-4cf6-bf84-14aa5b6bf593", "file": null, "sha12": null, "label": "DJ booth (flight case) (not used: reverted to the code-drawn original)" },
     { "asset_id": "4d3f1479-c4ec-40d6-94de-1843df28b3a6", "file": "src/CrateStack.png", "sha12": "6286777b7a81", "label": "Crates and keg" },
-    { "asset_id": "1426dc77-9139-4631-be81-a9b7719dd733", "file": "src/SteelColumn.png", "sha12": "04d8513aed7a", "label": "Steel I-beam column" },
+    { "asset_id": "1426dc77-9139-4631-be81-a9b7719dd733", "file": null, "sha12": null, "label": "Steel I-beam column (not used: reverted to the code-drawn original)" },
     { "asset_id": "33c6e2cf-d898-4dfd-adf3-388dbf46638e", "file": "src/ExitDoor_Closed.png", "sha12": "34baf83a226b", "label": "Catacomb iron door leaf, closed, round arch (edit chain from 5b22a1f9 via ca106a93)" },
     { "asset_id": "da233bf7-6266-493e-9cc0-5c9b93355b43", "file": "src/ExitDoor_Open.png", "sha12": "0ea49dc651ef", "label": "Catacomb doorway, open, round arch (edit chain from 2ff119f3 via 8dfa8cc0)" },
     { "asset_id": "dab3651a-7150-4a37-b9bc-1d934acb0e2a", "file": "src/NeonSign_Bar.png", "sha12": "f1517cfe5c1a", "label": "Neon BAR sign" },
