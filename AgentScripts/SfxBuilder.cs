@@ -78,12 +78,13 @@ public static class SfxBuilder
         public void Drive(float g) { for (int i = 0; i < N; i++) s[i] = (float)Math.Tanh(s[i] * g); }
     }
 
-    static void Save(string name, Buf b, float peak = 0.85f)
+    // loop: the sound is a seamless loop, so no fade-out at the end (it would dip at every repeat).
+    static void Save(string name, Buf b, float peak = 0.85f, bool loop = false)
     {
         float max = 1e-4f; foreach (var v in b.s) max = Mathf.Max(max, Mathf.Abs(v));
         float g = peak / max;
         // short fade-out so nothing clicks at the end
-        int fade = Mathf.Min(b.N, SR / 200);
+        int fade = loop ? 0 : Mathf.Min(b.N, SR / 200);
         for (int i = 0; i < fade; i++) b.s[b.N - 1 - i] *= i / (float)fade;
         using var ms = new MemoryStream(); using var w = new BinaryWriter(ms);
         int bytes = b.N * 2;
@@ -360,6 +361,97 @@ public static class SfxBuilder
     // Felipe's blown kiss isn't synthesized: kiss_1..kiss_4 are takes 1, 3, 4 and 5 cut from the recording
     // SfxSource/kisses.wav (mono, 20 ms lead-in, 70 ms tail with a 40 ms fade, each peaking at -2.5 dB).
     // Sfx.PlayNext("kiss") plays them in turn.
+
+    // The Ossuary ritual (CultistRitual). Own seed, so it doesn't shift any other sound's noise.
+    static void Ritual()
+    {
+        var keepRng = rng; rng = new System.Random(6666);
+        RitualChant();
+        RitualBreak();
+        rng = keepRng;
+    }
+
+    // Robed voices droning "ohhh... mmm" on a low G, two syllables to the loop. Additive: each voice is its harmonics,
+    // weighted by the vowel's formants (morphing "oh" -> "mm" as the mouths close), with a slow vibrato. Every frequency
+    // is a whole number of cycles in the loop's length, so it repeats without a seam.
+    static void RitualChant()
+    {
+        int keep = SR; SR = 22050;
+        const float L = 3.2f, half = L / 2f;   // CultistRitual.Cycle = half
+        var b = new Buf(L);
+        float q = 1f / L;
+        var voices = new (float f, float a)[] { (313 * q, 0.5f), (315 * q, 0.5f), (471 * q, 0.26f), (157 * q, 0.38f) };
+        float Peak(float f, float c, float bw) => Mathf.Exp(-(f - c) * (f - c) / (2f * bw * bw));
+        float Gain(float f, float mm)
+        {
+            float oh = Peak(f, 450f, 110f) + 0.7f * Peak(f, 800f, 150f) + 0.2f * Peak(f, 2600f, 300f);
+            float m = Peak(f, 250f, 110f) + 0.12f * Peak(f, 2200f, 400f);
+            return Mathf.Lerp(oh, m, mm) / (1f + f / 1200f);
+        }
+        for (int i = 0; i < b.N; i++)
+        {
+            float t = i / (float)SR, s = t % half;
+            float env = 0.25f + 0.75f * Mathf.Clamp01(s / 0.2f) * Mathf.Clamp01((half - s) / 0.3f);   // swell, ease off
+            float mm = Mathf.SmoothStep(0f, 1f, (s - 0.85f) / 0.3f);                                    // "oh" closing to "mm"
+            float vib = Mathf.Sin(2f * Mathf.PI * 5f * t) / (2f * Mathf.PI * 5f);                       // 5 Hz: 16 in the loop
+            float sum = 0f;
+            foreach (var (f, a) in voices)
+                for (int h = 1; h <= 36 && h * f < 3500f; h++)
+                    sum += a * Gain(h * f, mm) / Mathf.Sqrt(h) * Mathf.Sin(2f * Mathf.PI * h * (f * t + f * 0.004f * vib));
+            b.s[i] = sum * env;
+        }
+        // A breath at the start of each syllable (silent at the loop's seam).
+        for (int k = 0; k < 2; k++)
+            b.Band(t => 1400f, 1f, t => 0.05f * Mathf.Sin(Mathf.Clamp01(t / 0.14f) * Mathf.PI), k * half, 0.14f);
+        Saturate(b, 1.2f);
+        Save("ritual_chant", b, 0.8f, loop: true);
+        SR = keep;
+    }
+
+    // Felipe walks in: the beams crackle and snap (CultistRitual.Snaps: 0.05, 0.14, 0.22, 0.30, 0.38 s), the orb sucks
+    // in, and at 0.5 s (BurstAt) it bursts: a boom, a shower of glassy shards, a crash of noise, a dark whoosh dying away.
+    static void RitualBreak()
+    {
+        int keep = SR; SR = 44100;
+        var b = new Buf(1.7f);
+        var snaps = new[] { 0.05f, 0.14f, 0.22f, 0.30f, 0.38f };
+        for (int k = 0; k < snaps.Length; k++)
+        {
+            float a = 0.35f + 0.04f * k;
+            b.Noise(t => 8000f, t => a * Exp(t, 0.006f), snaps[k], 0.05f);
+            b.Osc(p => Sq(p, 0.3f), t => ExpSweep(2600f - 150f * k, 500f, t / 0.035f), t => a * 0.7f * Exp(t, 0.022f), snaps[k], 0.08f);
+        }
+        // The suck: rising, swelling, cut dead at the burst.
+        b.Band(t => ExpSweep(300f, 3200f, t / 0.2f), 2f, t => 0.6f * Mathf.Pow(Mathf.Clamp01(t / 0.2f), 2f), 0.3f, 0.2f);
+        b.Osc(Sine, t => ExpSweep(180f, 950f, t / 0.2f), t => 0.3f * Mathf.Clamp01(t / 0.2f), 0.3f, 0.2f);
+
+        const float at = 0.5f;
+        Boom(b, 0.9f, 1.0f, at);
+        b.Osc(Sine, t => ExpSweep(170f, 38f, t / 0.5f), t => 0.7f * Exp(t, 0.25f), at, 1.1f);   // the whoomp
+        b.Noise(t => ExpSweep(9000f, 1500f, t / 0.6f), t => 0.55f * Exp(t, 0.18f), at, 1f);     // the crash
+        for (int i = 0; i < 34; i++)
+        {   // shards ringing as they scatter
+            float u = (float)rng.NextDouble(), start = at + 0.01f + 0.55f * u * u;
+            float f = 2400f + 4800f * (float)rng.NextDouble(), d = 0.03f + 0.09f * (float)rng.NextDouble();
+            float a = 0.22f * (1f - 0.7f * u);
+            b.Osc(Sine, t => f, t => a * Exp(t, d) * Mathf.Clamp01(t * 8000f), start, d * 6f);
+        }
+        b.Band(t => ExpSweep(1300f, 280f, t / 0.9f), 2.5f, t => 0.25f * Mathf.Clamp01(t / 0.1f) * Exp(t, 0.35f), at + 0.1f, 1.1f);
+        Saturate(b, 1.3f);
+        Save("ritual_break", b, 0.85f);
+        SR = keep;
+    }
+
+    /// <summary>Renders only the ritual sounds (ritual_chant, ritual_break), leaving the others untouched.</summary>
+    public static string RitualOnly()
+    {
+        Directory.CreateDirectory(Dir);
+        made.Clear();
+        Ritual();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        foreach (var n in made) Import(n);
+        return $"{made.Count} sounds: {string.Join(", ", made)}";
+    }
 
     // The kiss lands: a round, wet "pop" (a cork / lips pop), not a chime.
     static void KissPop()
@@ -678,6 +770,7 @@ public static class SfxBuilder
             Save("swing", b, 0.55f);
         }
         KissPop();
+        Ritual();
         { // bubble gum blown: wobbly rising puffs
             var b = new Buf(0.32f);
             b.Osc(Tri, t => ExpSweep(160f, 620f, t / 0.3f), t => 0.55f * (0.55f + 0.45f * Mathf.Sin(t * 2f * Mathf.PI * 22f)) * Mathf.Clamp01(t * 30f));

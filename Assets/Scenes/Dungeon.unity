@@ -1743,7 +1743,7 @@ Transform:
   m_GameObject: {fileID: 189879406}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 29, y: -0.22000003, z: 0}
+  m_LocalPosition: {x: 34.6, y: 0.08, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6498,38 +6498,33 @@ MonoBehaviour:
     openOnClear:
     - {fileID: 1204431165}
     spawns:
-    - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
-      position: {x: 36.5, y: -0.62}
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 30.0, y: 0.492}
       wave: 0
-      boss: 0
-    - prefab: {fileID: 3817330327621462603, guid: b22ea3be7e7a3471bb363934ac5cbb92, type: 3}
-      position: {x: 35, y: -3.8199997}
-      wave: 0
-      boss: 0
-    - prefab: {fileID: 1816904938302748722, guid: ea608a66883284160b8c7b1de91f9b0c, type: 3}
-      position: {x: 33.5, y: 0.68}
-      wave: 0
-      boss: 0
-    - prefab: {fileID: 8349687585460143773, guid: 3423cae649a9e43f5b760c800ab49408, type: 3}
-      position: {x: 37, y: 0.98}
-      wave: 1
-      boss: 0
-    - prefab: {fileID: 3201746903426375371, guid: d2ef50a62bae54028b550bccb278a2ae, type: 3}
-      position: {x: 23, y: -3.2199998}
-      wave: 1
-      boss: 0
-    - prefab: {fileID: 1599336942804392289, guid: a1200f93b43204b8bb248b9ccec92428, type: 3}
-      position: {x: 36.5, y: -2.62}
-      wave: 1
       boss: 0
     - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
-      position: {x: 38.5, y: -1.62}
-      wave: 1
+      position: {x: 27.406, y: -0.967}
+      wave: 0
+      boss: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 28.397, y: -3.329}
+      wave: 0
+      boss: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 31.603, y: -3.329}
+      wave: 0
+      boss: 0
+    - prefab: {fileID: 8370518644001328880, guid: e4c6c3ba808424c3d9af9e3eb92c6313, type: 3}
+      position: {x: 32.594, y: -0.967}
+      wave: 0
       boss: 0
     bossTitle: 
     bossSubtitle: 
     bossMusic: 
     bossIntro: 1.8
+    ritual: 1
+    ritualCentre: {x: 30, y: -2}
+    ritualRadii: {x: 3.1, y: 2.4}
   - name: Flooded Nave
     triggerX: 43
     arena:
