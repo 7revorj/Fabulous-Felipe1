@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 // SpriteCook-drawn props for "The Basement" (level 3), replacing the 32 PPU code-drawn ones from BasementArt / DJBossSetup.
-// The bar, DJ booth and speaker stacks stay code-drawn (BasementArt): the user preferred the originals.
+// The bar, DJ booth, speaker stacks and steel columns stay code-drawn (BasementArt): the user preferred the originals.
 // Sources (raw SpriteCook PNGs, asset ids in spritecook-assets.json): SpriteBackups/BasementProps/src/<Name>.png
 // Each source is trimmed to its opaque bounds and written over the existing sprite file (same path, so the same GUID:
 // the Basement scene and the Record prefab keep their references). Its pixels-per-unit is chosen so the sprite keeps
@@ -21,7 +21,6 @@ public static class BasementPropArt
     {
         ("BarStool",        "Assets/Sprites/Basement/BarStool.png",           Fit.H, 1.125f,  new(0.5f, 0f), 0f),
         ("CrateStack",      "Assets/Sprites/Basement/CrateStack.png",         Fit.H, 1.625f,  new(0.5f, 0f), 0f),
-        ("SteelColumn",     "Assets/Sprites/Basement/SteelColumn.png",        Fit.H, 5f,      new(0.5f, 0f), 0f),
         ("ExitDoor_Closed", "Assets/Sprites/Basement/ExitDoor_Closed.png",    Fit.H, 2.8125f, new(0.5f, 0f), 58f / 90f),
         ("ExitDoor_Open",   "Assets/Sprites/Basement/ExitDoor_Open.png",      Fit.H, 2.8125f, new(0.5f, 0f), 58f / 90f),
         ("NeonSign_Bar",    "Assets/Sprites/Basement/NeonSign_Bar.png",       Fit.W, 3.375f,  new(0.5f, 0.5f), 0f),
