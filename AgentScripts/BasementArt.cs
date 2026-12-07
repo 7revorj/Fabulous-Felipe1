@@ -1742,7 +1742,7 @@ public static class BasementArt
     {
         ("Bar", new(BarCx, BarFrontY)),
         ("BarStool", new(8.6f, 0.45f)), ("BarStool", new(10.2f, 0.45f)), ("BarStool", new(11.8f, 0.45f)), ("BarStool", new(13.4f, 0.45f)),
-        ("SpeakerStack", new(27.15f, 1.3f)), ("SpeakerStack", new(32.85f, 1.3f)), ("DJBooth", new(DJX, 1.3f)),
+        ("SpeakerStack", new(26.4f, 1.3f)), ("SpeakerStack", new(33.6f, 1.3f)), ("DJBooth", new(DJX, 1.3f)),
         ("SteelColumn", new(16.3f, 1.2f)), ("SteelColumn", new(43.7f, 1.2f)),
         ("CrateStack", new(48.6f, 1.05f)), ("CrateStack", new(57.3f, 0.85f)),
         ("ExitDoor_Closed", new(DoorX, WallBase)),
