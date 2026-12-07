@@ -97,7 +97,7 @@
 
 .menu-row__value { -unity-background-image-tint-color: var(--dim); }
 
-.menu-slider { flex-direction: row; }
+.menu-slider { flex-direction: row; padding: 8px 4px 8px 8px; }   /* padding widens the click/drag area */
 .menu-pip { width: 8px; height: 10px; margin-left: 2px; background-color: var(--pip-off); }
 .menu-pip--on { background-color: var(--cream); }
 .menu-row--selected .menu-pip--on { background-color: var(--pink); }
