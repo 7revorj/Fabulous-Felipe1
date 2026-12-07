@@ -8,8 +8,8 @@ namespace Ghastly
     // The thunderstorm: lightning strikes on a random timer (or on cue), each a main flash plus one or two quick
     // re-flickers, every one of them passed through a hard limiter (no more than 3 flashes in any one second, and
     // never closer than 1/3 s apart). The windows flare white-violet and throw long slanted window-shaped shafts
-    // across the floor (translucent unlit quads + a freeform Light2D each); the global light spikes, then the room
-    // sinks a little darker than before. The Thunder event follows 0.3-1.5 s later.
+    // across the floor (translucent unlit quads + a freeform Light2D each). Only the windows flash: the room's own light,
+    // the mist and the mirrors stay as they are. The Thunder event follows 0.3-1.5 s later.
     public partial class ManorAtmosphere
     {
         const float MinFlashGap = 1f / MaxFlashesPerSecond + 0.01f;
@@ -19,7 +19,7 @@ namespace Ghastly
         readonly List<Pulse> pulses = new();
         readonly Queue<float> flashTimes = new();
         readonly List<Vector2> thunderDue = new();   // x = when, y = delay
-        float lastFlash = -10f, nextStrike, afterDark, flickerNext, flicker = 1f;
+        float lastFlash = -10f, nextStrike;
         bool strikeQueued;
 
         sealed class Pane
@@ -103,7 +103,6 @@ namespace Ghastly
                 pulses.Add(new Pulse { at = t, strength = s * Random.Range(0.4f, 0.75f), decay = 0.11f });
             }
             thunderDue.Add(new Vector2(now + delay, delay));
-            afterDark = 1f;
         }
 
         void UpdateStorm()
@@ -136,7 +135,6 @@ namespace Ghastly
                 level = Mathf.Max(level, v * p.strength);
             }
             LightningLevel = level * Mathf.Clamp01(LightningIntensity) * calmK;
-            afterDark = Mathf.MoveTowards(afterDark, 0f, dt / 2.2f);
 
             // Thunder: the audio cue (always sent, even with flashes turned off), a gust, and maybe bats.
             for (int i = thunderDue.Count - 1; i >= 0; i--)
@@ -151,9 +149,6 @@ namespace Ghastly
                 if (calm01 < 0.5f && Random.value < batChanceOnThunder) RoostBurst(Random.Range(5, 10));
             }
             gust = Mathf.MoveTowards(gust, 0f, dt * 0.35f);
-
-            // The mirrors stutter while the lightning is up: a few steps, gentle depth (not a flash of its own).
-            if (now >= flickerNext) { flickerNext = now + Random.Range(0.06f, 0.11f); flicker = Random.Range(0.55f, 1f); }
 
             DrawWindows();
         }
@@ -219,14 +214,6 @@ namespace Ghastly
                 p.wallLight.color = p.shaft.color;
             }
 
-            // A faint white-violet veil over the whole view at the peak of a strike (low alpha, never red).
-            if (L > 0.003f)
-            {
-                Rect v = View(1f);
-                Color c = lightningColor; c.a = L * 0.16f;
-                veilBatch.Quad(new(v.xMin, v.yMin), new(v.xMax, v.yMin), new(v.xMin, v.yMax), new(v.xMax, v.yMax),
-                    Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, c, c, c, c);
-            }
             glowBatch.Apply(); shaftBatch.Apply(); beamBatch.Apply(); veilBatch.Apply();
         }
 

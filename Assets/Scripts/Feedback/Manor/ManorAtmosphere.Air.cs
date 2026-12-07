@@ -176,7 +176,6 @@ namespace Ghastly
             Rect view = View(1f);
             float live = Mathf.Lerp(1f, 0.65f, calm01);
             Color col = new(0.78f, 0.73f, 0.88f, 0.3f * live);
-            col = Color.Lerp(col, new Color(0.95f, 0.93f, 1f, 0.7f), LightningLevel * 0.6f);
             float stirAmp = (0.035f + gust * 0.12f) * Mathf.Lerp(1f, 0.4f, calm01);
             const int Radials = 5;
             var pts = webPts; var ends = webEnds;
