@@ -81,7 +81,6 @@ Shader "Ghastly/ManorMirror"
 
                 float live = _ManorLive;
                 float3 col = _Glass.rgb + smokeCol * smoke * _Smoke * live + sheen * float3(0.75, 0.68, 0.9) * live;
-                col += _ManorFlashCol.rgb * _ManorFlash * _ManorFlicker * 0.75;
                 col *= i.color.rgb;
 
                 float a = saturate(mask * _Opacity);

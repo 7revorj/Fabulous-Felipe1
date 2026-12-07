@@ -147,7 +147,7 @@ namespace Ghastly
                 if (!mirrors[i].glass || !mirrors[i].veil) { mirrors.RemoveAt(i); continue; }
                 SyncMirror(mirrors[i]);
             }
-            Shader.SetGlobalFloat(FlickerId, LightningLevel > 0.01f ? flicker : 1f);
+            Shader.SetGlobalFloat(FlickerId, 1f);   // the mirrors never react to the lightning
         }
     }
 }

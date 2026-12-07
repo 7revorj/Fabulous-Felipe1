@@ -278,7 +278,7 @@ namespace Ghastly
             UpdateMirrors();
 
             Shader.SetGlobalFloat(TimeId, now);
-            Shader.SetGlobalFloat(FlashId, LightningLevel);
+            Shader.SetGlobalFloat(FlashId, 0f);   // the mist and the mirrors don't flash: only the windows do
             Shader.SetGlobalColor(FlashColId, lightningColor);
             Shader.SetGlobalFloat(LiveId, Mathf.Lerp(1f, 0.55f, calm01));
             Shader.SetGlobalColor(CandleColId, candleColor);
@@ -354,10 +354,9 @@ namespace Ghastly
             float mix = 0.5f + 0.5f * Mathf.Sin(ph);
             Color amb = Color.Lerp(ambientRed, ambientViolet, mix * mix * (3f - 2f * mix));
             float breath = 1f + 0.1f * Mathf.Sin(ph * 1.37f + 1.1f);
-            float inten = ambientIntensity * breath * Mathf.Lerp(1f, 0.78f, calm01) * (1f - 0.3f * afterDark);
-            // The spike: the room goes white-violet for a moment (never red), then sinks darker than before.
-            globalLight.color = Color.Lerp(amb, lightningColor, Mathf.Clamp01(LightningLevel * 1.4f));
-            globalLight.intensity = inten + LightningLevel * 1.15f;
+            // Lightning doesn't touch the room's light: it only comes in through the windows (their glow, shafts and lights).
+            globalLight.color = amb;
+            globalLight.intensity = ambientIntensity * breath * Mathf.Lerp(1f, 0.78f, calm01);
         }
 
         // ---------------------------------------------------------------- candles
