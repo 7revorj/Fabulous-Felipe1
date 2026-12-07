@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Ghastly
 {
     /// <summary>
-    /// Shia LaBeouf, boss of the dungeon. The fighting is done by the usual parts (EnemyBrain, a pistol on MeleeAttacker,
+    /// Shy LeBuff, boss of the dungeon. The fighting is done by the usual parts (EnemyBrain, a pistol on MeleeAttacker,
     /// a LeapAttack for jumping out of the dark); this adds his voice and his second phase. When his health drops to the
     /// threshold he finishes what he's doing, plants his feet and screams (shoving Felipe back), and comes back in a
     /// frenzy: red in the face, faster on his feet, shooting and leaping far more often.

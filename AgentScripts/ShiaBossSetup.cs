@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// Builds Shia LaBeouf, the dungeon's boss: the Os Caras gunman in the wife-beater (Tank), taken out of the regular
+// Builds Shy LeBuff, the dungeon's boss: the Os Caras gunman in the wife-beater (Tank), taken out of the regular
 // rotation and made his own boss. Assets/Prefabs/Bosses/ShiaLabeouf.prefab is a variant of Caras_Tank (so it keeps his
 // art and pistol) that is bigger and much tougher, can't be stunlocked, jumps out of the dark at Felipe (LeapAttack),
 // and goes into a frenzy at half health (ShiaBoss). He gets his own controller, the Tank clips plus a Leap.
