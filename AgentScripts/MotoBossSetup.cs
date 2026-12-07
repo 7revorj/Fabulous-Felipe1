@@ -17,7 +17,7 @@ using UnityEngine.Rendering.Universal;
 //        lines them up on the ground under the wheels and packs Assets/Sprites/MotoBoss/Moto_Sheet.png as
 //        Moto_<Anim>_<i> sprites. The pixels-per-unit is chosen so they stand ~1.65 units tall (Felipe is ~1.45).
 //   Boss:  Assets/Prefabs/Bosses/TwoGuysOnMoto.prefab: sprite, shadow, headlight, hurtbox, Health, HitFlash, MotoBoss.
-//   Scene: Scene() adds a "Moto Ambush" (MotoAmbush) to Brawler.unity and plugs it into the WaveManager, so it runs
+//   Scene: Scene() adds a "Moto Ambush" (MotoAmbush) to Brawler.unity and plugs it into the StreetLevel, so it runs
 //          between the manhole climb-out and the gargoyle's intro.
 //   Also:  sounds (SfxBuilder.MotoOnly: moto_rev, moto_pass, moto_away, snatch, phew) and the boss-bar portrait
 //          (UiArt.BuildAssets draws Portrait_TwoGuysOnMoto from this sheet).
@@ -327,7 +327,7 @@ public static class MotoBossSetup
         try
         {
             var roots = scene.GetRootGameObjects();
-            var waves = roots.SelectMany(g => g.GetComponentsInChildren<WaveManager>(true)).First();
+            var waves = roots.SelectMany(g => g.GetComponentsInChildren<StreetLevel>(true)).First();
             var intro = roots.SelectMany(g => g.GetComponentsInChildren<BossIntro>(true)).FirstOrDefault();
             var camFollow = roots.SelectMany(g => g.GetComponentsInChildren<CameraFollow>(true)).FirstOrDefault();
 

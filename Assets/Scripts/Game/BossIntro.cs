@@ -12,7 +12,7 @@ namespace Ghastly
     /// Final-boss intro: the gargoyle statue on the building's roof comes alive and becomes the boss.
     /// Letterbox and dim, camera pans up, eyes ignite, the stone rumbles and cracks with fire, the shell bursts
     /// into living flesh, wings flex in a roar, it crouches and leaps off the roof, growing as it falls,
-    /// and slams down in the street, where the boss takes its place and roars. Run by WaveManager.
+    /// and slams down in the street, where the boss takes its place and roars. Run by StreetLevel.
     /// The statue is layered sprites built by AgentScripts/BossSetup.cs.
     /// </summary>
     public class BossIntro : MonoBehaviour

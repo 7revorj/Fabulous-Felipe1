@@ -8,7 +8,7 @@ namespace Ghastly
     /// the junction rattles, bangs, and is shoved aside, and Felipe climbs up out of the hole, hops onto the street and
     /// does a little celebration dance (until MotoAmbush's engine, roaring up the street, cuts it short).
     /// While he is in the hole a SpriteMask (in his sorting group) shows only what is above its front lip.
-    /// WaveManager starts the boss intro as soon as this is done. Built by AgentScripts/DungeonStage.cs (ManholeSetup).
+    /// StreetLevel starts the boss intro as soon as this is done. Built by AgentScripts/DungeonStage.cs (ManholeSetup).
     /// </summary>
     public class ManholeEntrance : MonoBehaviour
     {

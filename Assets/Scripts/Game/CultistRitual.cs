@@ -13,7 +13,7 @@ namespace Ghastly
     /// magenta over the floor paint, embers rise off its lines, a beam runs from each orb to a dark swirling orb that
     /// hangs over the centre, and the whole room is lit purple by it.
     ///
-    /// <see cref="Interrupt"/> (DungeonLevel, as the room's gate shuts behind Felipe): the chant warps down and dies, the
+    /// <see cref="Interrupt"/> (LevelController, as the room's gate shuts behind Felipe): the chant warps down and dies, the
     /// beams snap one by one in sparks, the orb shudders, sucks in and bursts into shards with a shockwave across the
     /// floor; the circle flickers out, the cultists are thrown back, turn on him, and the fight is on.
     ///

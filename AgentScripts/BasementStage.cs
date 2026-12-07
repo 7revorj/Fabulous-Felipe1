@@ -647,7 +647,7 @@ public static class BasementStage
     public static string LevelCards()
     {
         var scene = OpenAdditive(BrawlerPath, out bool wasOpen);
-        var gm = scene.GetRootGameObjects().First(g => g.GetComponent<WaveManager>());
+        var gm = scene.GetRootGameObjects().First(g => g.GetComponent<StreetLevel>());
         foreach (var old in gm.GetComponents<LevelCard>()) Object.DestroyImmediate(old);
         var card = gm.AddComponent<LevelCard>();
         var so = new SerializedObject(card);

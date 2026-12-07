@@ -10,7 +10,7 @@ namespace Ghastly
     ///     TREVOR & MARINA: "Oi manu! A gente te procurando por toda parte!"
     ///     FELIPE:          "Wait, the front door was open the whole time?"
     /// and the three of them walk off down the street together to get some açaí. Fade to black, then the
-    /// Ending scene (the açaí shop, then the credits). Run by WaveManager; built by AgentScripts/EndingSetup.cs.
+    /// Ending scene (the açaí shop, then the credits). Run by StreetLevel; built by AgentScripts/EndingSetup.cs.
     /// </summary>
     public class EndingCutscene : MonoBehaviour
     {

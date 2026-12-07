@@ -1,23 +1,19 @@
-using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace Ghastly
 {
     /// <summary>
-    /// Runs the street scene: the final boss fight. There are no waves: as soon as Felipe has climbed out of the
-    /// dungeon's manhole (ManholeEntrance), the fake final boss (MotoAmbush: Two Guys on Moto) robs him, then the boss intro
-    /// cutscene plays and the gargoyle comes down to fight.
-    /// Tracks the player and restarts on death. (Kept the WaveManager name so scene references stay intact.)
+    /// The street: the final boss fight. There are no fight rooms: as soon as Felipe has climbed out of the dungeon's
+    /// manhole (ManholeEntrance), the fake final boss (MotoAmbush: Two Guys on Moto) robs him, then the boss intro
+    /// cutscene plays and the gargoyle comes down to fight. Beating him plays the ending (EndingCutscene), or without
+    /// one, DebugHUD's VICTORY card. Death, restarts, music and the HUD are the shared <see cref="LevelController"/>'s.
+    /// (Was WaveManager; the script keeps its GUID so the street scene's reference holds.)
     /// </summary>
-    public class WaveManager : MonoBehaviour
+    public class StreetLevel : LevelController
     {
-        [SerializeField] Health player;
         [Tooltip("Fallback spawn for the boss if there is no Boss Intro (the first point is used).")]
         [SerializeField] Transform[] spawnPoints;
-        [SerializeField] float restartDelay = 2f;
 
         [Header("Final boss")]
         [SerializeField] GameObject bossPrefab;
@@ -27,24 +23,19 @@ namespace Ghastly
         [Tooltip("Pause after Felipe lands from the manhole before the cutscene starts.")]
         [SerializeField] float introDelay = 0.4f;
 
-        public int EnemiesAlive => EnemyBrain.Alive;
-        public Health Player => player;
-        /// <summary>Fired when the boss is beaten (the player celebrates).</summary>
-        public event Action WaveCleared;
-        public Health Boss { get; private set; }
-        public bool InCutscene { get; private set; }
         public bool Victory { get; private set; }
         /// <summary>The ending cutscene is playing (the HUD hides).</summary>
         public bool InEnding { get; private set; }
 
-        void Start()
+        protected override string DefaultMusic => "music_stage";
+        protected override bool HudHidden => InEnding;
+        protected override bool ShowControls => !Victory;
+
+        protected override void Start()
         {
-            if (player != null) player.Died += () =>
-            {
-                if (Resurrection.WillRise(player)) return;   // a life left: he'll be raised, the fight goes on
-                Music.Stop(1.5f); StartCoroutine(Restart());
-            };
-            Music.Play("music_stage", 1f);   // carries on from the title screen if it's already playing
+            fade = 0f;   // ManholeEntrance brings the street up from black itself
+            base.Start();
+            PlayMusic(LevelMusic, 1f);   // carries on from the title screen if it's already playing
             StartCoroutine(BossFight());
         }
 
@@ -57,13 +48,15 @@ namespace Ghastly
 
             if (fakeBoss)
             {
+                bossName = MotoBoss.Title;
                 StartCoroutine(fakeBoss.Play(player, c => InCutscene = c));
                 while (fakeBoss.Playing) { Boss = fakeBoss.Boss; yield return null; }
                 Boss = null;
                 InCutscene = true;
-                if (player.IsDead && !Resurrection.WillRise(player)) yield break;   // the restart is already on its way
+                if (GameOver) yield break;   // the restart is already on its way
             }
 
+            bossName = "DEMON GARGOYLE";
             if (bossIntro) yield return bossIntro.Play(bossPrefab, player, h => Boss = h);
             else
             {
@@ -72,7 +65,7 @@ namespace Ghastly
             }
             InCutscene = false;
 
-            yield return new WaitUntil(() => Boss == null || Boss.IsDead || (player.IsDead && !Resurrection.WillRise(player)));
+            yield return new WaitUntil(() => Boss == null || Boss.IsDead || GameOver);
             yield return new WaitWhile(() => Resurrection.WillRise(player));   // e.g. a stray kiss finished him while Felipe was down
             if (!player.IsDead)
             {
@@ -81,25 +74,10 @@ namespace Ghastly
                 if (finish) yield return finish.KO(Boss ? Boss.transform : null);   // the big K.O. on the beaten boss
                 Victory = true;
                 Sfx.Play("victory", 0.9f, 1f, 0f, 0.9f);   // after the boss's death crash
-                WaveCleared?.Invoke();   // player celebrates
+                RaiseWaveCleared();   // he celebrates
                 var ending = FindAnyObjectByType<EndingCutscene>();
                 if (ending) { InCutscene = InEnding = true; yield return ending.Play(player); }   // the door, Trevor & Marina, açaí
             }
-        }
-
-        IEnumerator Restart()
-        {
-            var finish = FindAnyObjectByType<FinishSequence>();
-            if (finish) yield return finish.GameOver(player ? player.transform : null);   // ends on a black screen
-            else yield return new WaitForSeconds(restartDelay);
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
-
-        void Update()
-        {
-            // Quick restart for testing.
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
     }
 }

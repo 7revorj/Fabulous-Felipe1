@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 namespace Ghastly
 {
     /// <summary>
-    /// The fake final boss, played by WaveManager between the manhole climb-out and the real boss intro.
+    /// The fake final boss, played by StreetLevel between the manhole climb-out and the real boss intro.
     /// An engine roars off-screen and Two Guys on Moto skid up the street: letterbox, a "TWO GUYS ON MOTO" title card,
     /// boss music, boss bar. They make drive-by passes at Felipe until a grab lands: hit-stop, "os caras robou
     /// sua celular!", and they ride off laughing with his phone held high. Felipe cries "Meu celular!", the rooftop
@@ -51,7 +51,7 @@ namespace Ghastly
         GUIStyle titleStyle, subStyle;
         DialogueBox box;
 
-        /// <param name="cutscene">Called with true while the player has no control (WaveManager hides the boss bar).</param>
+        /// <param name="cutscene">Called with true while the player has no control (StreetLevel hides the boss bar).</param>
         public IEnumerator Play(Health player, Action<bool> cutscene)
         {
             Playing = true;
@@ -116,7 +116,7 @@ namespace Ghastly
                 StopCoroutine(fight);
                 moto.Active = false;
                 Playing = false;
-                yield break;   // game over: WaveManager restarts the scene
+                yield break;   // game over: StreetLevel restarts the scene
             }
 
             // 4. The phone is gone.
@@ -173,7 +173,7 @@ namespace Ghastly
             yield return new WaitForSeconds(0.6f);
             yield return new WaitWhile(() => box.Showing);
 
-            Playing = false;   // WaveManager hands over to the boss intro, still in cutscene
+            Playing = false;   // StreetLevel hands over to the boss intro, still in cutscene
         }
 
         void Shake(float amp, float dur) { if (cameraFollow) cameraFollow.Shake(amp, dur); }
