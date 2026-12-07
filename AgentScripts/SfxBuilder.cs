@@ -357,44 +357,55 @@ public static class SfxBuilder
         SR = keep;
     }
 
-    // Blowing a kiss: a real "mwah", not a chirp. A soft closed-lip hum ("mm"), then the smack: lips peeling apart
-    // under suction, which is two or three wet clicks a few milliseconds apart over a tiny mouth-cavity pop, a crackle of
-    // saliva, and a breathy whispered "wah" as the air goes out. Own seed, so it doesn't shift any other sound's noise.
+    // Blowing a kiss: a wet smooch. Wet lips meeting (a few soft squelches while they press and seal), then the
+    // release under suction: a sharp wet smack over a deep, round "thock" of the mouth cavity, followed by a burst of
+    // tiny bubble pops (rising-pitch blips, the sound that makes things read as wet) trailing off, and just a breath
+    // after. Own seed, so it doesn't shift any other sound's noise.
     static void Kiss()
     {
         int keep = SR; SR = 44100;
         var keepRng = rng; rng = new System.Random(4242);
-        var b = new Buf(0.3f);
-        const float smack = 0.075f;
+        var r = new System.Random(77);
+        float Rand(float lo, float hi) => lo + (float)r.NextDouble() * (hi - lo);
+        var b = new Buf(0.34f);
+        const float smack = 0.085f;
 
-        // "mm": lips pressed, a quiet nasal hum that swells and is cut off by the smack.
-        b.Osc(Sine, t => 205f + 12f * t / smack, t => 0.07f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
-        b.Osc(Sine, t => 410f + 24f * t / smack, t => 0.025f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
-        b.Band(t => 1000f, 4f, t => 0.02f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
+        // A bubble pop: a damped sine whose pitch jumps up as it bursts, with a speck of noise on the front edge.
+        void Bubble(float at, float f0, float a, float decay)
+        {
+            b.Osc(Sine, t => f0 * (1f + 0.6f * Mathf.Clamp01(t / (decay * 2.5f))), t => a * Exp(t, decay) * Mathf.Clamp01(t * 30000f), at, decay * 7f);
+            b.Noise(t => 9000f, t => a * 0.35f * Exp(t, 0.0003f), at, 0.002f);
+        }
 
-        // The smack: wet clicks as the lips unstick, each a sharp broadband edge with a short bright ring.
-        foreach (var (dt, a) in new[] { (0f, 1f), (0.0042f, 0.6f), (0.0098f, 0.32f) })
+        // Lips meeting, wet: soft low squelches as they press together and seal.
+        b.Band(t => ExpSweep(700f, 1100f, t / 0.06f), 2.5f, t => 0.05f * Mathf.Sin(Mathf.Clamp01(t / 0.07f) * Mathf.PI), 0.01f, 0.07f);
+        foreach (var (at, f, a) in new[] { (0.018f, 900f, 0.12f), (0.031f, 1300f, 0.09f), (0.047f, 1100f, 0.14f), (0.062f, 1600f, 0.08f), (0.074f, 1250f, 0.11f) })
+            Bubble(at, f, a, 0.0035f);
+        // A faint hum through the nose while they're pressed.
+        b.Osc(Sine, t => 190f + 15f * t / smack, t => 0.025f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
+
+        // The release: lips peel apart under suction. Sharp wet clicks...
+        foreach (var (dt, a) in new[] { (0f, 1f), (0.0035f, 0.7f), (0.0075f, 0.45f), (0.012f, 0.3f) })
         {
             float at = smack + dt;
-            b.Noise(t => 12000f, t => a * 0.9f * Exp(t, 0.00035f), at, 0.004f);
-            b.Band(t => 3300f, 2f, t => a * 0.8f * Exp(t, 0.0011f), at, 0.01f);
-            b.Osc(Sine, t => ExpSweep(1900f, 1400f, t / 0.004f), t => a * 0.35f * Exp(t, 0.0016f) * Mathf.Clamp01(t * 20000f), at, 0.012f);
+            b.Noise(t => 12000f, t => a * 0.8f * Exp(t, 0.0004f), at, 0.004f);
+            b.Band(t => 2600f, 1.6f, t => a * 0.7f * Exp(t, 0.0014f), at, 0.012f);
         }
-        // ...over the hollow "p" of the mouth opening.
-        b.Osc(Sine, t => ExpSweep(950f, 360f, t / 0.016f), t => 0.55f * Exp(t, 0.009f) * Mathf.Clamp01(t * 6000f), smack, 0.05f);
+        // ...over the deep round "thock" of the mouth opening (the cavity resonance dropping as it opens)...
+        b.Osc(Sine, t => ExpSweep(1200f, 230f, t / 0.03f), t => 0.95f * Exp(t, 0.016f) * Mathf.Clamp01(t * 5000f), smack, 0.09f);
+        b.Osc(Sine, t => ExpSweep(2400f, 460f, t / 0.03f), t => 0.2f * Exp(t, 0.01f) * Mathf.Clamp01(t * 5000f), smack, 0.06f);
+        // ...and the squelch: a burst of bubble pops as the saliva lets go, thinning out.
+        for (int i = 0; i < 16; i++)
+        {
+            float u = i / 15f;
+            Bubble(smack + 0.004f + 0.065f * u * u + Rand(-0.002f, 0.002f), Rand(1100f, 3400f), 0.32f * (1f - 0.8f * u) * Rand(0.6f, 1f), Rand(0.0018f, 0.004f));
+        }
 
-        // Saliva: a few tiny crackles trailing off.
-        foreach (var (dt, a) in new[] { (0.014f, 0.13f), (0.019f, 0.08f), (0.026f, 0.1f), (0.034f, 0.05f) })
-            b.Band(t => 4800f, 3f, t => a * Exp(t, 0.0008f), smack + dt, 0.005f);
+        // Just a breath out after.
+        b.Band(t => ExpSweep(600f, 900f, t / 0.08f), 2.5f, t => 0.06f * Mathf.Clamp01(t / 0.02f) * Exp(t, 0.06f), smack + 0.03f, 0.2f);
 
-        // "wah": the breath going out through opening lips, formants sliding from "w" to "a", whispered.
-        float ah = smack + 0.012f;
-        b.Band(t => ExpSweep(450f, 820f, t / 0.06f), 3f, t => 0.16f * Mathf.Clamp01(t / 0.012f) * Exp(t, 0.06f), ah, 0.2f);
-        b.Band(t => ExpSweep(900f, 1250f, t / 0.06f), 4f, t => 0.1f * Mathf.Clamp01(t / 0.012f) * Exp(t, 0.05f), ah, 0.2f);
-        b.Noise(t => 5000f, t => 0.035f * Mathf.Clamp01(t / 0.01f) * Exp(t, 0.04f), ah, 0.2f);
-
-        Saturate(b, 1.15f);
-        Save("kiss", b, 0.7f);
+        Saturate(b, 1.2f);
+        Save("kiss", b, 0.75f);
         rng = keepRng;
         SR = keep;
     }
