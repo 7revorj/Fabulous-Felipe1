@@ -357,69 +357,9 @@ public static class SfxBuilder
         SR = keep;
     }
 
-    // Blowing a kiss: a wet smooch. Wet lips meeting (a few soft squelches while they press and seal), then the
-    // release under suction: a sharp wet smack over a deep, round "thock" of the mouth cavity, followed by a burst of
-    // tiny bubble pops (rising-pitch blips, the sound that makes things read as wet) trailing off, and just a breath
-    // after. Own seed, so it doesn't shift any other sound's noise.
-    static void Kiss()
-    {
-        int keep = SR; SR = 44100;
-        var keepRng = rng; rng = new System.Random(4242);
-        var r = new System.Random(77);
-        float Rand(float lo, float hi) => lo + (float)r.NextDouble() * (hi - lo);
-        var b = new Buf(0.34f);
-        const float smack = 0.085f;
-
-        // A bubble pop: a damped sine whose pitch jumps up as it bursts, with a speck of noise on the front edge.
-        void Bubble(float at, float f0, float a, float decay)
-        {
-            b.Osc(Sine, t => f0 * (1f + 0.6f * Mathf.Clamp01(t / (decay * 2.5f))), t => a * Exp(t, decay) * Mathf.Clamp01(t * 30000f), at, decay * 7f);
-            b.Noise(t => 9000f, t => a * 0.35f * Exp(t, 0.0003f), at, 0.002f);
-        }
-
-        // Lips meeting, wet: soft low squelches as they press together and seal.
-        b.Band(t => ExpSweep(700f, 1100f, t / 0.06f), 2.5f, t => 0.05f * Mathf.Sin(Mathf.Clamp01(t / 0.07f) * Mathf.PI), 0.01f, 0.07f);
-        foreach (var (at, f, a) in new[] { (0.018f, 900f, 0.12f), (0.031f, 1300f, 0.09f), (0.047f, 1100f, 0.14f), (0.062f, 1600f, 0.08f), (0.074f, 1250f, 0.11f) })
-            Bubble(at, f, a, 0.0035f);
-        // A faint hum through the nose while they're pressed.
-        b.Osc(Sine, t => 190f + 15f * t / smack, t => 0.025f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
-
-        // The release: lips peel apart under suction. Sharp wet clicks...
-        foreach (var (dt, a) in new[] { (0f, 1f), (0.0035f, 0.7f), (0.0075f, 0.45f), (0.012f, 0.3f) })
-        {
-            float at = smack + dt;
-            b.Noise(t => 12000f, t => a * 0.8f * Exp(t, 0.0004f), at, 0.004f);
-            b.Band(t => 2600f, 1.6f, t => a * 0.7f * Exp(t, 0.0014f), at, 0.012f);
-        }
-        // ...over the deep round "thock" of the mouth opening (the cavity resonance dropping as it opens)...
-        b.Osc(Sine, t => ExpSweep(1200f, 230f, t / 0.03f), t => 0.95f * Exp(t, 0.016f) * Mathf.Clamp01(t * 5000f), smack, 0.09f);
-        b.Osc(Sine, t => ExpSweep(2400f, 460f, t / 0.03f), t => 0.2f * Exp(t, 0.01f) * Mathf.Clamp01(t * 5000f), smack, 0.06f);
-        // ...and the squelch: a burst of bubble pops as the saliva lets go, thinning out.
-        for (int i = 0; i < 16; i++)
-        {
-            float u = i / 15f;
-            Bubble(smack + 0.004f + 0.065f * u * u + Rand(-0.002f, 0.002f), Rand(1100f, 3400f), 0.32f * (1f - 0.8f * u) * Rand(0.6f, 1f), Rand(0.0018f, 0.004f));
-        }
-
-        // Just a breath out after.
-        b.Band(t => ExpSweep(600f, 900f, t / 0.08f), 2.5f, t => 0.06f * Mathf.Clamp01(t / 0.02f) * Exp(t, 0.06f), smack + 0.03f, 0.2f);
-
-        Saturate(b, 1.2f);
-        Save("kiss", b, 0.75f);
-        rng = keepRng;
-        SR = keep;
-    }
-
-    /// <summary>Renders only the blown kiss ("kiss"), leaving the other sounds untouched.</summary>
-    public static string KissOnly()
-    {
-        Directory.CreateDirectory(Dir);
-        made.Clear();
-        Kiss();
-        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        foreach (var n in made) Import(n);
-        return $"{made.Count} sounds: {string.Join(", ", made)}";
-    }
+    // Felipe's blown kiss isn't synthesized: kiss_1..kiss_4 are takes 1, 3, 4 and 5 cut from the recording
+    // SfxSource/kisses.wav (mono, 20 ms lead-in, 70 ms tail with a 40 ms fade, each peaking at -2.5 dB).
+    // Sfx.PlayNext("kiss") plays them in turn.
 
     // The kiss lands: a round, wet "pop" (a cork / lips pop), not a chime.
     static void KissPop()
@@ -737,7 +677,6 @@ public static class SfxBuilder
             b.Noise(t => ExpSweep(900f, 4500f, t / 0.1f), t => 0.8f * Mathf.Sin(Mathf.Clamp01(t / 0.12f) * Mathf.PI));
             Save("swing", b, 0.55f);
         }
-        Kiss();
         KissPop();
         { // bubble gum blown: wobbly rising puffs
             var b = new Buf(0.32f);

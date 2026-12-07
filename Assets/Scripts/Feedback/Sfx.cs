@@ -15,11 +15,12 @@ namespace Ghastly
         static int next;
         static readonly Dictionary<string, AudioClip> clips = new();
         static readonly Dictionary<string, float> lastPlayed = new();
+        static readonly Dictionary<string, int> variants = new(), turn = new();
         public static float Volume = 0.8f;
 
         // The editor can keep statics between Play sessions; start each one clean.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { pool = null; next = 0; clips.Clear(); lastPlayed.Clear(); }
+        static void ResetStatics() { pool = null; next = 0; clips.Clear(); lastPlayed.Clear(); variants.Clear(); turn.Clear(); }
 
         static void Init()
         {
@@ -41,6 +42,26 @@ namespace Ghastly
             if (string.IsNullOrEmpty(name)) return false;
             if (!clips.TryGetValue(name, out var clip)) clips[name] = clip = Resources.Load<AudioClip>("Sfx/" + name);
             return clip;
+        }
+
+        /// <summary>
+        /// Plays the next of a set of takes, name_1, name_2, ... (as many as Resources/Sfx has), in turn and round again, so
+        /// a sound heard over and over (Felipe's kiss) never repeats the same take twice in a row. Falls back to `name`
+        /// itself if there are no numbered takes.
+        /// </summary>
+        public static void PlayNext(string name, float volume = 1f, float pitch = 1f, float pitchJitter = 0.04f, float delay = 0f)
+        {
+            if (string.IsNullOrEmpty(name)) return;
+            if (!variants.TryGetValue(name, out int count))
+            {
+                count = 0;
+                while (Has($"{name}_{count + 1}")) count++;
+                variants[name] = count;
+            }
+            if (count == 0) { Play(name, volume, pitch, pitchJitter, delay); return; }
+            turn.TryGetValue(name, out int i);
+            turn[name] = (i + 1) % count;
+            Play($"{name}_{i + 1}", volume, pitch, pitchJitter, delay);
         }
 
         public static void Play(string name, float volume = 1f, float pitch = 1f, float pitchJitter = 0.04f, float delay = 0f)
