@@ -311,6 +311,8 @@ namespace Ghastly
             {
                 var b = bits[i];
                 b.age += dt;
+                if (b.r) b.r.enabled = b.age >= 0f;   // a negative age is a delay before it appears
+                if (b.age < 0f) continue;
                 float u = b.age / b.life;
                 if (u >= 1f || !b.r) { if (b.r) Destroy(b.r.gameObject); bits.RemoveAt(i); continue; }
                 b.vel.y -= b.gravity * dt;
@@ -361,8 +363,8 @@ namespace Ghastly
                 Vector2 away = Feet(c.go.transform) - centre;
                 if (c.mover) c.mover.ApplyKnockback(away.normalized * 5f, 0.45f);
             }
-            StartCoroutine(FlickerOut(1.1f));
-            yield return new WaitForSeconds(0.9f);
+            StartCoroutine(FlickerOut(1.6f));
+            yield return new WaitForSeconds(1.5f);   // reeling while the burst clears
 
             // They turn on him...
             foreach (var c in cultists)
@@ -399,49 +401,65 @@ namespace Ghastly
             }
         }
 
-        // The orb gives: a flash, a ring of force across the floor, shards everywhere, a puff of dark smoke.
+        // The orb gives: a blinding flash in a bloom of magenta, two rings of force rolling out across the floor, a hail of
+        // shards, a cloud of dark smoke that hangs, and glitter drifting down for a good while after.
         void Burst()
         {
             Vector2 at = OrbPos;
             orbShown = false;
             orbJitter = Vector2.zero;
-            if (cam) cam.Shake(0.28f, 0.5f);
+            if (cam) cam.Shake(0.4f, 0.9f);
 
-            var flash = Spawn(disc, at, orbOrder + 6);
-            flash.life = 0.3f; flash.scale0 = Vector2.one * 0.6f; flash.scale1 = Vector2.one * 5f; flash.col = Color.white;
+            var bloom = Spawn(disc, at, orbOrder + 5);
+            bloom.life = 0.9f; bloom.scale0 = Vector2.one * 1.5f; bloom.scale1 = Vector2.one * 11f; bloom.col = Magenta; bloom.alpha0 = 0.75f;
+            var flash = Spawn(disc, at, orbOrder + 7);
+            flash.life = 0.5f; flash.scale0 = Vector2.one * 0.8f; flash.scale1 = Vector2.one * 8f; flash.col = Color.white;
 
-            var shock = Spawn(ring, centre, -940);
-            shock.life = 0.6f;
             float squash = radii.y / radii.x;
-            shock.scale0 = new Vector2(1f, squash); shock.scale1 = new Vector2(10f, 10f * squash);
-            shock.col = Hot; shock.alpha0 = 0.9f;
+            for (int k = 0; k < 2; k++)
+            {
+                var shock = Spawn(ring, centre, -940);
+                shock.age = -0.16f * k;   // the second one a beat behind
+                shock.life = 1.2f - 0.2f * k;
+                shock.scale0 = new Vector2(1f, squash); shock.scale1 = new Vector2(16f - 4f * k, (16f - 4f * k) * squash);
+                shock.col = k == 0 ? Hot : Color.white; shock.alpha0 = k == 0 ? 1f : 0.7f;
+            }
 
-            for (int i = 0; i < 28; i++)
+            for (int i = 0; i < 56; i++)
             {
                 float a = Random.value * 2f * Mathf.PI;
-                var s = Spawn(speck, at, Random.value < 0.5f ? orbOrder + 5 : orbOrder - 1);
-                s.vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f) * Random.Range(3f, 8f) + Vector2.up * 1.5f;
-                s.gravity = 9f; s.life = Random.Range(0.5f, 0.95f); s.spin = Random.Range(-720f, 720f);
-                float l = Random.Range(2f, 4f);
-                s.scale0 = new Vector2(l, l * Random.Range(0.4f, 1f)); s.scale1 = s.scale0 * 0.5f;
+                var s = Spawn(speck, at, Random.value < 0.5f ? orbOrder + 6 : orbOrder - 1);
+                s.vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f) * Random.Range(3.5f, 11f) + Vector2.up * 2f;
+                s.gravity = 8f; s.life = Random.Range(0.9f, 1.6f); s.spin = Random.Range(-720f, 720f);
+                float l = Random.Range(3f, 7f);
+                s.scale0 = new Vector2(l, l * Random.Range(0.4f, 1f)); s.scale1 = s.scale0 * 0.4f;
                 s.col = Random.value < 0.25f ? Color.white : Random.value < 0.6f ? Hot : new Color(0.35f, 0.05f, 0.4f);
             }
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 16; i++)
             {
-                var s = Spawn(disc, at + Random.insideUnitCircle * 0.3f, orbOrder + 4);
-                s.vel = Random.insideUnitCircle * 1.2f + Vector2.up * 0.4f;
-                s.life = Random.Range(0.6f, 1f);
-                s.scale0 = Vector2.one * 0.6f; s.scale1 = Vector2.one * Random.Range(1.6f, 2.4f);
-                s.col = new Color(0.16f, 0.04f, 0.14f); s.alpha0 = 0.7f;
+                var s = Spawn(disc, at + Random.insideUnitCircle * 0.5f, orbOrder + 4);
+                s.vel = Random.insideUnitCircle * 1.6f + Vector2.up * 0.5f;
+                s.life = Random.Range(1.3f, 2.1f);
+                s.scale0 = Vector2.one * 0.8f; s.scale1 = Vector2.one * Random.Range(2.6f, 4f);
+                s.col = new Color(0.16f, 0.04f, 0.14f); s.alpha0 = 0.8f;
+            }
+            for (int i = 0; i < 40; i++)
+            {   // glitter, drifting down over the circle long after the bang
+                var s = Spawn(speck, at + Random.insideUnitCircle * 2.2f, orbOrder + 6);
+                s.age = -Random.Range(0.1f, 0.6f);
+                s.vel = new Vector2(Random.Range(-0.3f, 0.3f), Random.Range(-0.6f, 0.2f));
+                s.life = Random.Range(1.4f, 2.4f);
+                s.scale0 = s.scale1 = Vector2.one * Random.Range(1f, 2f);
+                s.col = Random.value < 0.5f ? Hot : Color.white; s.alpha0 = 0.9f;
             }
             StartCoroutine(LampFade());
         }
 
         IEnumerator LampFade()
         {
-            for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
             {
-                lampBoost = Mathf.Lerp(3.5f, 0f, t / 0.8f);
+                lampBoost = Mathf.Lerp(5f, 0f, t / 1.6f);
                 yield return null;
             }
             lampBoost = 0f;
