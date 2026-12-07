@@ -13,6 +13,8 @@ namespace Ghastly
     public class Music : MonoBehaviour
     {
         public static float Volume = 0.55f;
+        /// <summary>The player's music volume option (0..1), applied on top of the mix.</summary>
+        public static float UserVolume = 1f;
         // How far the level music dips under an overlay. Kept above zero: Dancer only follows a club track it can hear.
         const float DuckFloor = 0.06f;
         static Music instance;
@@ -120,8 +122,8 @@ namespace Ghastly
         void Apply()
         {
             float duck = Mathf.Lerp(1f, DuckFloor, overMix);
-            for (int i = 0; i < 2; i++) src[i].volume = level[i] * duck;
-            over.volume = Volume * overMix;
+            for (int i = 0; i < 2; i++) src[i].volume = level[i] * duck * UserVolume;
+            over.volume = Volume * overMix * UserVolume;
             if (overMix <= 0f && overTarget <= 0f && overName != null) { over.Stop(); overName = null; }
         }
 

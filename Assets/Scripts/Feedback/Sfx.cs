@@ -33,6 +33,7 @@ namespace Ghastly
                 pool[i] = go.AddComponent<AudioSource>();
                 pool[i].playOnAwake = false;
                 pool[i].spatialBlend = 0f;
+                pool[i].ignoreListenerPause = true;   // menu sounds play while the pause menu has the rest of the audio paused
             }
         }
 

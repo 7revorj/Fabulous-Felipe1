@@ -9,7 +9,8 @@ namespace Ghastly
     /// <summary>
     /// Title screen. Intro: FABULOUS drops in letter by letter, FELIPE zooms in with an RGB split, the swoosh brushes in,
     /// the crown slams down (flash, shake, the sunburst bursts on), the portrait slides in. Then the logo waves,
-    /// hearts drift up and PRESS START blinks; pressing it flashes and loads the game. Any input skips the intro.
+    /// hearts drift up and PRESS START blinks; pressing it opens the <see cref="TitleMenu"/> (continue, new game, level
+    /// select, options, quit), and picking a level flashes and loads it. Any input skips the intro.
     /// Built by AgentScripts/TitleScreenBuilder.cs, which places every part at its final position.
     /// </summary>
     public class TitleScreen : MonoBehaviour
@@ -48,6 +49,10 @@ namespace Ghastly
         Vector3 camHome;
         float shakeAmp, shakeUntil, shakeDur;
         bool introDone, starting, skip;
+        TitleMenu menu;
+
+        /// <summary>The first level (NEW GAME).</summary>
+        public string GameScene => gameScene;
         readonly List<(Transform t, SpriteRenderer r, Vector2 v, float spin, float age, float life, float sway)> bits = new();
         readonly Dictionary<Transform, Vector3> home = new();
 
@@ -243,7 +248,7 @@ namespace Ghastly
         {
             while (!starting)
             {
-                pressStart.enabled = true;
+                pressStart.enabled = !(menu && menu.Busy);
                 yield return new WaitForSeconds(0.65f);
                 if (starting) break;
                 pressStart.enabled = false;
@@ -251,23 +256,27 @@ namespace Ghastly
             }
         }
 
-        IEnumerator StartGame()
+        /// <summary>Called by the menu when it closes back to PRESS START.</summary>
+        public void MenuClosed() { }
+
+        /// <summary>Called by the menu: flash and load `scene`.</summary>
+        public void Begin(string scene)
+        {
+            if (starting) return;
+            StartCoroutine(StartGame(scene));
+        }
+
+        IEnumerator StartGame(string scene)
         {
             starting = true;
+            pressStart.enabled = false;
             Sfx.Play("title_start", 0.9f, 1f, 0f);
             Burst(pressStart.transform.position, 16, 4f);
             Shake(0.12f, 0.25f);
-            // Rapid flash on the prompt.
-            for (int i = 0; i < 8; i++)
-            {
-                pressStart.enabled = true;
-                SetA(pressStartFlash, i % 2 == 0 ? 1f : 0f);
-                yield return new WaitForSeconds(0.06f);
-            }
-            SetA(pressStartFlash, 0f);
+            yield return new WaitForSeconds(0.45f);
             yield return Tween(0.25f, u => SetA(screenFlash, u));
             yield return Tween(0.3f, u => SetA(fade, u));
-            SceneManager.LoadScene(gameScene);
+            SceneManager.LoadScene(scene);
         }
 
         // ---------------- Per frame ----------------
@@ -275,7 +284,7 @@ namespace Ghastly
         {
             bool pressed = AnyPressed();
             if (pressed && !introDone) skip = true;
-            else if (pressed && introDone && !starting) StartCoroutine(StartGame());
+            else if (pressed && introDone && !starting && !(menu && menu.Busy)) OpenMenu();
 
             float t = Time.time;
             if (sunburst) sunburst.localRotation = Quaternion.Euler(0f, 0f, -t * 8f);
@@ -311,6 +320,14 @@ namespace Ghastly
             cam.transform.position = camHome + shake;
 
             UpdateBits(Time.deltaTime);
+        }
+
+        void OpenMenu()
+        {
+            if (!menu) { menu = gameObject.AddComponent<TitleMenu>(); menu.Init(this); }
+            Sfx.Play("title_swish", 0.5f, 1f, 0f);
+            Shake(0.06f, 0.15f);
+            menu.Open();
         }
 
         void Bob(Transform tr, float phase, float amp) => tr.localPosition = home[tr] + Vector3.up * (Mathf.Sin(phase) * amp);
@@ -350,7 +367,8 @@ namespace Ghastly
         void Shake(float amp, float dur)
         {
             float remaining = Time.time < shakeUntil ? shakeAmp * (shakeUntil - Time.time) / shakeDur : 0f;
-            if (amp < remaining) return;
+            amp *= GameSettings.ShakeScale;
+            if (amp <= 0f || amp < remaining) return;
             shakeAmp = amp; shakeDur = dur; shakeUntil = Time.time + dur;
         }
 

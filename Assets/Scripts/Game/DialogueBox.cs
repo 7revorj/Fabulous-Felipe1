@@ -114,11 +114,11 @@ namespace Ghastly
         /// <summary>Takes the box straight down (e.g. the speaker was knocked out mid-line); stop the Say coroutine too.</summary>
         public void Hide() { showing = false; boxIn = 0f; }
 
-        static bool Pressed() =>
+        static bool Pressed() => !PauseMenu.Blocking && (
             (Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame
                                           || Keyboard.current.jKey.wasPressedThisFrame || Keyboard.current.zKey.wasPressedThisFrame)) ||
             (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
-            (Gamepad.current != null && (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame));
+            (Gamepad.current != null && (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame)));
 
         void OnGUI()
         {

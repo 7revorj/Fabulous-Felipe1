@@ -1,0 +1,94 @@
+/* Ghastly menus: pause, title and options. Text is the game's pixel font, rendered to point-filtered
+   textures in code (PixelFont) and tinted here through -unity-background-image-tint-color. */
+:root {
+    --pink: rgb(255, 115, 204);
+    --gold: rgb(255, 209, 89);
+    --cream: rgb(255, 255, 255);
+    --dim: rgb(190, 184, 204);
+    --panel-bg: rgba(18, 5, 23, 0.92);
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --row-hover: rgba(255, 115, 204, 0.16);
+    --pip-off: rgba(77, 64, 89, 0.9);
+    --rule: 2px;
+}
+
+.menu-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-root--low { justify-content: flex-end; padding-bottom: 60px; }
+
+.menu-backdrop {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--backdrop);
+}
+
+.menu-root--no-backdrop > .menu-backdrop { display: none; }
+
+.menu-panel {
+    background-color: var(--panel-bg);
+    border-top-width: var(--rule);
+    border-bottom-width: var(--rule);
+    border-top-color: var(--pink);
+    border-bottom-color: var(--pink);
+    padding: 10px 12px;
+    align-items: stretch;
+    min-width: 200px;
+}
+
+.menu-panel--wide { width: 330px; }
+
+.px-text {
+    flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--cream);
+}
+
+.menu-title {
+    align-self: center;
+    margin-bottom: 8px;
+    -unity-background-image-tint-color: var(--gold);
+}
+
+.menu-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 28px;
+    padding: 0 8px;
+    transition-property: background-color;
+    transition-duration: 0.1s;
+}
+
+.menu-row--centred { justify-content: center; }
+
+.menu-row__left { flex-direction: row; align-items: center; }
+
+.menu-row__marker {
+    width: 10px; height: 10px;
+    margin-right: 4px;
+    opacity: 0;
+    -unity-background-image-tint-color: var(--gold);
+}
+
+.menu-row--selected { background-color: var(--row-hover); }
+.menu-row--selected .menu-row__marker { opacity: 1; }
+.menu-row--selected .menu-row__label { -unity-background-image-tint-color: var(--pink); }
+.menu-row--selected .menu-row__value { -unity-background-image-tint-color: var(--gold); }
+.menu-row--disabled { opacity: 0.35; }
+
+.menu-row__value { -unity-background-image-tint-color: var(--dim); }
+
+.menu-slider { flex-direction: row; }
+.menu-pip { width: 8px; height: 10px; margin-left: 2px; background-color: var(--pip-off); }
+.menu-pip--on { background-color: var(--cream); }
+.menu-row--selected .menu-pip--on { background-color: var(--pink); }
+
+.menu-hint {
+    margin-top: 6px;
+    opacity: 0.6;
+}
