@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -32,6 +33,11 @@ public static class BasementPropArt
         ("Record",          "Assets/Sprites/DJBoss/Record.png",               Fit.W, 0.4375f, new(0.5f, 0.5f), 0f),
     };
 
+    // The DJ rig is darkened so the club lights (Light2D, the neon, the strobe) read on it: c' = DimGain * c^DimGamma per
+    // channel, which crushes the dark and mid tones more than the bright edges and LEDs.
+    static readonly HashSet<string> Dimmed = new() { "DJBooth", "SpeakerStack" };
+    const float DimGamma = 1.5f, DimGain = 0.85f;
+
     public static bool HasSource(string name) => File.Exists($"{SrcDir}/{name}.png");
 
     public static string Build()
@@ -44,6 +50,7 @@ public static class BasementPropArt
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             tex.LoadImage(File.ReadAllBytes(src));
             var t = Trim(tex);
+            if (Dimmed.Contains(name)) Dim(t);
             if (aspect > 0f) { var r = ResampleWidth(t, Mathf.RoundToInt(t.height * aspect)); Object.DestroyImmediate(t); t = r; }
             File.WriteAllBytes(dest, t.EncodeToPNG());
             float ppu = (fit == Fit.W ? t.width : t.height) / size;
@@ -66,6 +73,18 @@ public static class BasementPropArt
         }
         AssetDatabase.SaveAssets();
         return log.ToString();
+    }
+
+    static void Dim(Texture2D t)
+    {
+        var px = t.GetPixels32();
+        for (int i = 0; i < px.Length; i++)
+        {
+            var c = px[i];
+            px[i] = new Color32(D(c.r), D(c.g), D(c.b), c.a);
+        }
+        t.SetPixels32(px); t.Apply();
+        static byte D(byte v) => (byte)Mathf.RoundToInt(DimGain * Mathf.Pow(v / 255f, DimGamma) * 255f);
     }
 
     static Texture2D ResampleWidth(Texture2D src, int w)
