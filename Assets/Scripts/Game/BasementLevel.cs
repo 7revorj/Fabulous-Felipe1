@@ -27,9 +27,8 @@ namespace Ghastly
         public string bossSubtitle;
         [Tooltip("What he says into the mic as the music cuts out.")]
         public string bossLine;
-        [Tooltip("Optional second line, said bossLineDelay seconds later: the punchline, with his name card.")]
+        [Tooltip("Optional second line, once the first has been read: the punchline, with his name card.")]
         public string bossLine2;
-        public float bossLineDelay = 1.8f;
         [Tooltip("His fight track (Resources/Music), dropped in from the top when the fight starts; ClubBeat locks to it.")]
         public string bossMusic = "music_djboss";
         [Tooltip("Seconds from the music cutting out to him starting to fight.")]
@@ -370,19 +369,19 @@ namespace Ghastly
             if (cameraFollow) cameraFollow.Shake(0.1f, 0.3f);
             yield return new WaitForSeconds(0.6f);
 
-            // "It seems nobody told you..." ... then the punchline lands with the arms-up pose and his name card.
-            if (!string.IsNullOrEmpty(e.bossLine2))
-            {
-                dj.Say(e.bossLine, e.bossLineDelay + 0.1f);
-                yield return new WaitForSeconds(e.bossLineDelay);
-                dj.Say(e.bossLine2, 2.4f);
-            }
-            else dj.Say(e.bossLine, 2.2f);
+            // "It seems nobody told you..." ... then the punchline lands with the arms-up pose and his name card. His lines
+            // go in the dialogue box (as in the ending), each waiting until it's been read.
+            bool two = !string.IsNullOrEmpty(e.bossLine2);
+            if (two) yield return dj.Speak(e.bossLine);
             dj.ShowOff(e.bossIntro);
             ShowTitle(bossName, e.bossSubtitle, boss: true);
             Sfx.Play("stinger", 0.55f, 1f, 0f);
             if (cameraFollow) cameraFollow.Shake(0.14f, 0.4f);
-            yield return new WaitForSeconds(Mathf.Max(0.5f, e.bossIntro - 1.4f));
+            float cardAt = Time.time;
+            yield return dj.Speak(two ? e.bossLine2 : e.bossLine);
+            // Let the name card have its moment if the line was read quickly.
+            float left = Mathf.Max(0.5f, e.bossIntro - 1.4f) - (Time.time - cardAt);
+            if (left > 0f) yield return new WaitForSeconds(left);
 
             PlayMusic(Has(e.bossMusic) ? e.bossMusic : "music_club", 0.05f);   // from sample 0: ClubBeat locks bar 1 to it
             if (crowd) crowd.volume = 0.5f * Sfx.Volume;
