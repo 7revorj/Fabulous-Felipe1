@@ -11,7 +11,9 @@ namespace Ghastly
     /// </summary>
     public static class GameSettings
     {
-        public static float Master = 1f, MusicVolume = 1f, EffectsVolume = 1f;
+        /// <summary>Where every volume starts on a first launch (no saved options yet): half way.</summary>
+        public const float DefaultVolume = 0.5f;
+        public static float Master = DefaultVolume, MusicVolume = DefaultVolume, EffectsVolume = DefaultVolume;
         /// <summary>0 off, 1 reduced, 2 full.</summary>
         public static int Shake = 2, Flashing = 2;
         public static bool VSync = true;
@@ -36,9 +38,9 @@ namespace Ghastly
 
         public static void Load()
         {
-            Master = PlayerPrefs.GetFloat("opt.master", 1f);
-            MusicVolume = PlayerPrefs.GetFloat("opt.music", 1f);
-            EffectsVolume = PlayerPrefs.GetFloat("opt.effects", 1f);
+            Master = PlayerPrefs.GetFloat("opt.master", DefaultVolume);
+            MusicVolume = PlayerPrefs.GetFloat("opt.music", DefaultVolume);
+            EffectsVolume = PlayerPrefs.GetFloat("opt.effects", DefaultVolume);
             Shake = PlayerPrefs.GetInt("opt.shake", 2);
             Flashing = PlayerPrefs.GetInt("opt.flashing", 2);
             VSync = PlayerPrefs.GetInt("opt.vsync", 1) == 1;
