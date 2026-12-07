@@ -179,6 +179,7 @@ namespace Ghastly
         GUIStyle style;
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (collectedAt < 0f || (kind == Kind.Lipstick && healed <= 0)) return;
             string text = kind == Kind.Lipstick ? "+" + healed : "DISCO FEVER!";
             var cam = Camera.main;

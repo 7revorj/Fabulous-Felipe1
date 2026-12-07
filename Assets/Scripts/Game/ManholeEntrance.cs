@@ -197,6 +197,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (fade <= 0f) return;
             GUI.color = new Color(0, 0, 0, fade);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);

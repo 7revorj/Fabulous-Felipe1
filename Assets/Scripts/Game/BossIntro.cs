@@ -386,6 +386,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (bars <= 0f && screenFlash <= 0f) return;
             float h = Screen.height * 0.09f * bars;
             GUI.color = Color.black;

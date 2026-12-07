@@ -170,6 +170,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (!Playing || prompt == null || promptAlpha <= 0f) return;
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 20f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             var r = new Rect(0, Screen.height * 0.73f, Screen.width, Screen.height * 0.1f);
