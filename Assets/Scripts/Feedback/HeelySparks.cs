@@ -41,6 +41,11 @@ namespace Ghastly
                 tex.SetPixel(0, 0, Color.white); tex.Apply();
                 pixel = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
             }
+            BuildPool();
+        }
+
+        void BuildPool()
+        {
             pool = new GameObject("HeelySparks").transform;   // world space: sparks stay where they were thrown
             sparks = new Spark[PoolSize];
             for (int i = 0; i < PoolSize; i++)
@@ -62,6 +67,13 @@ namespace Ghastly
         void Update()
         {
             if (pool == null) return;   // the pool went with the old scene (it lives in world space, not under Felipe)
+            if (sparks == null)
+            {
+                // A script reload in Play mode keeps the pool object but drops the spark array (Spark isn't serializable):
+                // start a fresh pool rather than throw every frame.
+                Destroy(pool.gameObject);
+                BuildPool();
+            }
             float dt = Time.deltaTime;
             if (mover != null && mover.IsDashing)
             {
