@@ -49,6 +49,7 @@ namespace Ghastly
             {
                 var s = go.AddComponent<AudioSource>();
                 s.loop = true; s.playOnAwake = false; s.volume = 0f; s.spatialBlend = 0f;
+                s.ignoreListenerPause = true;   // keeps playing under the pause menu, so the music volume option can be heard
                 if (i < 2) instance.src[i] = s; else instance.over = s;
             }
             return instance;

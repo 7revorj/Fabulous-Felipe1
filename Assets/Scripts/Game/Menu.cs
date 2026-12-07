@@ -14,6 +14,8 @@ namespace Ghastly
         public Action<int> Adjust;
         public Func<string> Value;
         public Func<float> Slider;   // 0..1, drawn as ten pips
+        /// <summary>Set a Slider item straight to a level (0..1), from a click or drag on its pips.</summary>
+        public Action<float> SetValue;
         public Func<bool> Enabled;
 
         public MenuItem(string label, Action confirm = null) { Label = label; Confirm = confirm; }
@@ -305,7 +307,8 @@ namespace Ghastly
                 {
                     var bar = new VisualElement();
                     bar.AddToClassList("menu-slider");
-                    bar.pickingMode = PickingMode.Ignore;
+                    if (item.SetValue != null) HookSlider(bar, p, index);
+                    else bar.pickingMode = PickingMode.Ignore;
                     row.pips = new VisualElement[10];
                     for (int b = 0; b < 10; b++)
                     {
@@ -338,6 +341,34 @@ namespace Ghastly
             }
         }
 
+        /// <summary>Click a pip to set the level there (left of the first pip = 0), or drag along the bar.</summary>
+        void HookSlider(VisualElement bar, MenuPage p, int index)
+        {
+            void SetFrom(Vector2 local)
+            {
+                var item = p.Items[index];
+                if (p != Page || !item.IsEnabled) return;
+                // Pips start after the bar's left padding; each is its left margin plus its width.
+                float margin = bar.childCount > 0 ? bar[0].resolvedStyle.marginLeft : 2f;
+                float pip = bar.childCount > 0 ? bar[0].layout.width + margin : 10f;
+                float x = local.x - bar.resolvedStyle.paddingLeft - margin;   // 0 at the first pip's left edge
+                float level = Mathf.Clamp(Mathf.FloorToInt(x / pip) + 1, 0, 10) / 10f;
+                if (Mathf.Approximately(level, item.Slider())) return;
+                item.SetValue(level);
+                Sfx.Play("title_swish", 0.2f, 1.4f + level * 0.6f, 0f);
+            }
+            bar.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button != 0) return;
+                p.Selected = index;
+                bar.CapturePointer(e.pointerId);
+                SetFrom(e.localPosition);
+                e.StopPropagation();   // not the row's click, which steps the level up
+            });
+            bar.RegisterCallback<PointerMoveEvent>(e => { if (bar.HasPointerCapture(e.pointerId)) SetFrom(e.localPosition); });
+            bar.RegisterCallback<PointerUpEvent>(e => { if (bar.HasPointerCapture(e.pointerId)) bar.ReleasePointer(e.pointerId); });
+        }
+
         /// <summary>Show `text` in the pixel font on an element: its background is the rendered text, sized `unit` panel pixels per font pixel.</summary>
         static void SetText(VisualElement el, string text, int unit)
         {
@@ -364,9 +395,9 @@ namespace Ghastly
         public static MenuPage Build(Action back)
         {
             var p = new MenuPage("OPTIONS");
-            p.Add(new MenuItem("MASTER VOLUME") { Adjust = d => Step(ref GameSettings.Master, d), Slider = () => GameSettings.Master });
-            p.Add(new MenuItem("MUSIC") { Adjust = d => Step(ref GameSettings.MusicVolume, d), Slider = () => GameSettings.MusicVolume });
-            p.Add(new MenuItem("EFFECTS") { Adjust = d => Step(ref GameSettings.EffectsVolume, d), Slider = () => GameSettings.EffectsVolume });
+            p.Add(new MenuItem("MASTER VOLUME") { Adjust = d => Step(ref GameSettings.Master, d), Slider = () => GameSettings.Master, SetValue = v => { GameSettings.Master = v; Changed(); } });
+            p.Add(new MenuItem("MUSIC") { Adjust = d => Step(ref GameSettings.MusicVolume, d), Slider = () => GameSettings.MusicVolume, SetValue = v => { GameSettings.MusicVolume = v; Changed(); } });
+            p.Add(new MenuItem("EFFECTS") { Adjust = d => Step(ref GameSettings.EffectsVolume, d), Slider = () => GameSettings.EffectsVolume, SetValue = v => { GameSettings.EffectsVolume = v; Changed(); } });
             p.Add(new MenuItem("SCREEN SHAKE")
             {
                 Adjust = d => { GameSettings.Shake = Cycle(GameSettings.Shake, d, 3); Changed(); },

@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 namespace Ghastly
 {
     /// <summary>
-    /// The pause menu: Esc or the gamepad's Start in any level (Progress.Levels) freezes the game (time and audio) under
+    /// The pause menu: Esc or the gamepad's Start in any level (Progress.Levels) freezes the game (time, and every sound
+    /// but the music and the menu's own) under
     /// RESUME / RESTART LEVEL / OPTIONS / QUIT TO TITLE. It also pauses when the game window loses focus. Not during
     /// the K.O. or GAME OVER finishes. Made at startup by GameSettings and kept across scenes; drawn by <see cref="Menu"/>.
     /// Gameplay input that would leak through (Felipe's attacks, dialogue advancing) checks <see cref="Blocking"/>.
