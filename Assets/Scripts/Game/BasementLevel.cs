@@ -460,16 +460,20 @@ namespace Ghastly
             yield return new WaitForSeconds(0.9f);
 
             // In and down: he steps through, sinking into the dark of the stairwell.
-            var renderers = t.GetComponentsInChildren<SpriteRenderer>();
+            // His sprites are looked up every frame: the strobe's overlay copies and afterimages (and anything else
+            // parented to him) come and go, and a renderer cached here could be destroyed mid-walk, which threw and
+            // stopped the level from ever loading the Dungeon.
+            var renderers = new System.Collections.Generic.List<SpriteRenderer>();
             Vector2 from = Feet(t), into = doorFeet + Vector2.up * 0.75f;
             for (int i = 0; i < 4; i++) Sfx.Play("stairs_step_" + (i % 3), 0.4f - i * 0.07f, 0.9f, 0.05f, i * 0.3f);
             for (float u = 0f; u < 1f; u += Time.deltaTime / 1.3f)
             {
                 t.position = Vector2.Lerp(from, into, u) + Vector2.up * 0.38f;
                 if (anim) anim.SetFloat("Speed", 1.4f);
+                t.GetComponentsInChildren(renderers);
                 foreach (var r in renderers)
                 {
-                    if (!r.enabled) continue;
+                    if (!r || !r.enabled) continue;
                     var c = Color.Lerp(Color.white, new Color(0.2f, 0.25f, 0.4f), u); c.a = 1f - Smooth((u - 0.35f) / 0.65f);
                     r.color = c;
                 }
