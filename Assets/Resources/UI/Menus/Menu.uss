@@ -7,7 +7,7 @@
     --dim: rgb(190, 184, 204);
     --panel-bg: rgba(18, 5, 23, 0.92);
     --backdrop: rgba(0, 0, 0, 0.6);
-    --row-hover: rgba(255, 115, 204, 0.16);
+    --row-hover: rgba(255, 115, 204, 0.1);
     --pip-off: rgba(77, 64, 89, 0.9);
     --rule: 2px;
 }
@@ -19,7 +19,13 @@
     justify-content: center;
 }
 
-.menu-root--low { justify-content: flex-end; padding-bottom: 60px; }
+/* Title screen: under the logo on the right, clear of the portrait and the subtitle. */
+.menu-root--low > .menu-panel {
+    position: absolute;
+    left: 69%;
+    bottom: 14px;
+    translate: -50% 0;
+}
 
 .menu-backdrop {
     position: absolute;
@@ -75,7 +81,11 @@
     -unity-background-image-tint-color: var(--gold);
 }
 
-.menu-row--selected { background-color: var(--row-hover); }
+.menu-row {
+    border-left-width: 2px;
+    border-left-color: rgba(0, 0, 0, 0);
+}
+.menu-row--selected { background-color: var(--row-hover); border-left-color: var(--pink); }
 .menu-row--selected .menu-row__marker { opacity: 1; }
 .menu-row--selected .menu-row__label { -unity-background-image-tint-color: var(--pink); }
 .menu-row--selected .menu-row__value { -unity-background-image-tint-color: var(--gold); }
@@ -89,6 +99,7 @@
 .menu-row--selected .menu-pip--on { background-color: var(--pink); }
 
 .menu-hint {
+    align-self: center;
     margin-top: 6px;
     opacity: 0.6;
 }
