@@ -26,6 +26,8 @@ namespace Ghastly
         /// <summary>Screen shake that decays over its duration. A stronger shake overrides a weaker one.</summary>
         public void Shake(float amplitude, float duration)
         {
+            amplitude *= GameSettings.ShakeScale;   // the player's screen shake option
+            if (amplitude <= 0f) return;
             float remaining = Time.time < shakeUntil ? shakeAmp * (shakeUntil - Time.time) / shakeDuration : 0f;
             if (amplitude < remaining) return;
             shakeAmp = amplitude; shakeDuration = Mathf.Max(0.01f, duration); shakeUntil = Time.time + duration;

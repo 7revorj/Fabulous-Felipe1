@@ -7,7 +7,7 @@ namespace Ghastly
     public static class Hud
     {
         public const string Controls =
-            "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · R restart";
+            "WASD move · Mouse aims · Left Click blow a kiss · Right Click bubble gum · J combo (3 hits) · Space dash · Esc pause";
 
         /// <summary>A label with a 2 px dark drop shadow, in the current GUI.color.</summary>
         public static void Text(Rect r, string text, GUIStyle style)

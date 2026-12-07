@@ -78,6 +78,7 @@ namespace Ghastly
 
         void Update()
         {
+            if (PauseMenu.Blocking) return;   // the menu has the buttons (and the click that closed it isn't a kiss)
             Vector2 input = move.ReadValue<Vector2>();
             Aim();
             mover.Move(input);

@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Menu.uss" />
+    <ui:VisualElement name="menu-root" class="menu-root" picking-mode="Ignore">
+        <ui:VisualElement name="backdrop" class="menu-backdrop" />
+        <ui:VisualElement name="panel" class="menu-panel">
+            <ui:VisualElement name="title" class="px-text menu-title" picking-mode="Ignore" />
+            <ui:VisualElement name="rows" class="menu-rows" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hint" class="px-text menu-hint" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
