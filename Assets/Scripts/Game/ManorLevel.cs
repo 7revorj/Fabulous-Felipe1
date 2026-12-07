@@ -87,12 +87,13 @@ namespace Ghastly
         }
 
 
-        // The thunder follows each flash; the shorter the delay the closer the strike, so the nearer, louder clap.
+        // The thunder, a second after each flash: the recorded claps (thunder_1..5, sliced from SfxSource/Thunder.mp4)
+        // in turn, never the same one twice running. The closer the strike (the shorter its delay), the louder.
         void OnThunder(float delay)
         {
             bool near = delay < 0.8f;
-            float vol = near ? Mathf.Lerp(0.95f, 0.75f, Mathf.InverseLerp(0.3f, 0.8f, delay)) : Mathf.Lerp(0.7f, 0.5f, Mathf.InverseLerp(0.8f, 1.5f, delay));
-            Sfx.Play((near ? "thunder_near_" : "thunder_far_") + Random.Range(0, 2), vol, 1f, 0.05f);
+            float vol = Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(0.3f, 1.5f, delay));
+            Sfx.PlayNext("thunder", vol, 1f, 0.03f);
             if (cameraFollow && near) cameraFollow.Shake(0.05f, 0.35f);
         }
 

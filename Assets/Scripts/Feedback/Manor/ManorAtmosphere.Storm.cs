@@ -9,7 +9,7 @@ namespace Ghastly
     // re-flickers, every one of them passed through a hard limiter (no more than 3 flashes in any one second, and
     // never closer than 1/3 s apart). The windows flare white-violet and throw long slanted window-shaped shafts
     // across the floor (translucent unlit quads + a freeform Light2D each). Only the windows flash: the room's own light,
-    // the mist and the mirrors stay as they are. The Thunder event follows 0.3-1.5 s later.
+    // the mist and the mirrors stay as they are. The Thunder event follows 1 s later.
     public partial class ManorAtmosphere
     {
         const float MinFlashGap = 1f / MaxFlashesPerSecond + 0.01f;
@@ -102,7 +102,7 @@ namespace Ghastly
                 t += Random.Range(MinFlashGap + 0.02f, 0.6f);
                 pulses.Add(new Pulse { at = t, strength = s * Random.Range(0.4f, 0.75f), decay = 0.11f });
             }
-            thunderDue.Add(new Vector2(now + delay, delay));
+            thunderDue.Add(new Vector2(now + thunderAfter, delay));   // heard a second after the flash
         }
 
         void UpdateStorm()

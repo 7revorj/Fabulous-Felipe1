@@ -21,7 +21,7 @@ using UnityEngine;
 //                    Bars 29-36 peak: the theme on full organ in octaves, 16th gallop bass, ride.
 //                    Bars 37-40 outro, thinning back into bar 1.
 //  music_manor_calm: the theme on a music box over a slow flute-stop organ drone. 60 BPM, 10 bars = exactly 40 s.
-// Sfx (Assets/Resources/Sfx): thunder_near_0/1, thunder_far_0/1, rain_window (10 s loop), clock_toll,
+// Sfx (Assets/Resources/Sfx): rain_window (10 s loop), clock_toll,
 //                    floor_creak_0/1/2, door_heavy_open, door_heavy_slam, bookcase_slide, bats_flutter, candle_snuff,
 //                    organ_sting, bed_creak, stair_down_bass (the tail of music_club_muffled, 124 BPM, rising out of a
 //                    stairwell and ending exactly on its loop point, so music_club_muffled started at 0 carries on).
@@ -1070,7 +1070,7 @@ public static class ManorAudio
     // =====================================================================================================
     //                                              SFX
     // =====================================================================================================
-    // Thunder, built the way the real thing is made (the tortuous-channel model of thunder acoustics, after Few and
+    // (Not rendered at present; see RenderSfx.) Thunder, built the way the real thing is made (the tortuous-channel model of thunder acoustics, after Few and
     // Ribner & Roy): a jagged 3D lightning channel is walked out metre by metre (the stroke from cloud to ground with
     // its branches, and the long horizontal channel inside the cloud). Every metre of it, when the stroke heats it,
     // sends out a short N-shaped pressure pulse that grows longer with distance; each reaches the listener at its true
@@ -1569,10 +1569,9 @@ public static class ManorAudio
     static string RenderSfx()
     {
         Directory.CreateDirectory(SfxDir);
-        Thunder("thunder_near_0", true, 101, 8.5f, Ceiling);
-        Thunder("thunder_near_1", true, 202, 9.5f, Ceiling);
-        Thunder("thunder_far_0", false, 303, 9f, 0.55f);
-        Thunder("thunder_far_1", false, 404, 10.5f, 0.5f, cloudOnly: true);
+        // Thunder() isn't rendered: the Manor plays recorded thunder (thunder_1..5, from SfxSource/Thunder.mp4). To bring the
+        // synthesized claps back: Thunder("thunder_near_0", true, 101, 8.5f, Ceiling); ("thunder_near_1", true, 202, 9.5f,
+        // Ceiling); ("thunder_far_0", false, 303, 9f, 0.55f); ("thunder_far_1", false, 404, 10.5f, 0.5f, cloudOnly: true).
         RainWindow();
         ClockToll();
         FloorCreak("floor_creak_0", 11, 0.03f, 0.45f, 55f, 140f, 1f, 0.9f, false);
