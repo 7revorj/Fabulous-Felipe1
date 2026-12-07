@@ -131,7 +131,7 @@ namespace Ghastly
         void PlayActiveSound(AttackData atk)
         {
             bool player = health && health.Team == Team.Player;
-            if (atk.animTrigger == "Kiss") Sfx.Play("kiss", 0.8f, 1f, 0.06f);
+            if (atk.animTrigger == "Kiss") Sfx.PlayNext("kiss", 0.8f, 1f, 0.06f);   // a different take each time
             else if (atk.animTrigger == "Bubble") Sfx.Play("bubble_pop");
             else if (atk.projectile) Sfx.Play("shoot", 0.55f, 1f, 0.08f);
             else Sfx.Play(player ? "swing" : "enemy_swing", player ? 0.7f : 0.5f, 1f, 0.1f);

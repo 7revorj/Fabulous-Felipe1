@@ -256,7 +256,7 @@ namespace Ghastly
             mover.FaceTowards(Vector2.right);
             yield return new WaitForSeconds(0.25f);
             if (anim) anim.SetTrigger("Kiss");
-            Sfx.Play("kiss", 0.8f, 1f, 0.06f);
+            Sfx.PlayNext("kiss", 0.8f, 1f, 0.06f);
 
             Puppet(false);
             if (card) card.Show();
