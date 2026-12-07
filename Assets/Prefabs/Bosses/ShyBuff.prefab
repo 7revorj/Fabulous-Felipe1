@@ -171,7 +171,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 206234855466905071, guid: 652d830fb8788493d8e7114cc2f0d034, type: 3}
       propertyPath: combo.Array.data[0].name
-      value: Shia Shot
+      value: ShyBuff Shot
       objectReference: {fileID: 0}
     - target: {fileID: 206234855466905071, guid: 652d830fb8788493d8e7114cc2f0d034, type: 3}
       propertyPath: combo.Array.data[0].damage
@@ -199,7 +199,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1329944179288993537, guid: 652d830fb8788493d8e7114cc2f0d034, type: 3}
       propertyPath: m_Name
-      value: ShiaLabeouf
+      value: ShyBuff
       objectReference: {fileID: 0}
     - target: {fileID: 2412272933426367794, guid: 652d830fb8788493d8e7114cc2f0d034, type: 3}
       propertyPath: maxHealth
@@ -378,7 +378,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 66adf582e8e4c41b0b2e4dca0f62639e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Ghastly.ShiaBoss
+  m_EditorClassIdentifier: Assembly-CSharp::Ghastly.ShyBuffBoss
   threshold: 0.5
   frenzyShout: JUST DO IT!!
   shoutTime: 1.5

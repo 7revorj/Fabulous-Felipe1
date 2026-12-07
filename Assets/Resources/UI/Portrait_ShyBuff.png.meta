@@ -4,7 +4,7 @@ TextureImporter:
   internalIDToNameTable:
   - first:
       213: 724016744338768901
-    second: Portrait_Shia_0
+    second: Portrait_ShyBuff_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Portrait_Shia_0
+      name: Portrait_ShyBuff_0
       rect:
         serializedVersion: 2
         x: 0
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Portrait_Shia_0: 724016744338768901
+      Portrait_ShyBuff_0: 724016744338768901
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

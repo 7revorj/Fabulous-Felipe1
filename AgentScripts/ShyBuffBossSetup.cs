@@ -5,19 +5,19 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 // Builds Shy LeBuff, the dungeon's boss: the Os Caras gunman in the wife-beater (Tank), taken out of the regular
-// rotation and made his own boss. Assets/Prefabs/Bosses/ShiaLabeouf.prefab is a variant of Caras_Tank (so it keeps his
+// rotation and made his own boss. Assets/Prefabs/Bosses/ShyBuff.prefab is a variant of Caras_Tank (so it keeps his
 // art and pistol) that is bigger and much tougher, can't be stunlocked, jumps out of the dark at Felipe (LeapAttack),
-// and goes into a frenzy at half health (ShiaBoss). He gets his own controller, the Tank clips plus a Leap.
+// and goes into a frenzy at half health (ShyBuffBoss). He gets his own controller, the Tank clips plus a Leap.
 // Run after CarasEnemies.All + CarasGuns.All (if those are re-run), then DungeonStage.BuildScene. Re-runnable:
-//   ShiaBossSetup.All()
-public static class ShiaBossSetup
+//   ShyBuffBossSetup.All()
+public static class ShyBuffBossSetup
 {
     const string SheetPath = "Assets/Sprites/OsCaras/OsCaras_Sheet.png";
     const string TankClips = "Assets/Animations/OsCaras/Tank";
-    const string AnimDir = "Assets/Animations/Shia";
+    const string AnimDir = "Assets/Animations/ShyBuff";
     const string TankPrefab = "Assets/Prefabs/OsCaras/Caras_Tank.prefab";
     const string PrefabDir = "Assets/Prefabs/Bosses";
-    const string PrefabPath = PrefabDir + "/ShiaLabeouf.prefab";
+    const string PrefabPath = PrefabDir + "/ShyBuff.prefab";
     const int HurtboxLayer = 8;
 
     const float Scale = 1.4f;
@@ -39,7 +39,7 @@ public static class ShiaBossSetup
     // Crouch, spring up with his arms flung over his head, come down running.
     static AnimationClip LeapClip()
     {
-        string path = $"{AnimDir}/Shia_Leap.anim";
+        string path = $"{AnimDir}/ShyBuff_Leap.anim";
         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
         if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
         clip.ClearCurves();
@@ -86,7 +86,7 @@ public static class ShiaBossSetup
         AnimationClip Tank(string state) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{TankClips}/Caras_Tank_{state}.anim");
         var leapClip = LeapClip();
 
-        string path = $"{AnimDir}/Shia.controller";
+        string path = $"{AnimDir}/ShyBuff.controller";
         if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) AssetDatabase.DeleteAsset(path);
         var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
         ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
@@ -143,7 +143,7 @@ public static class ShiaBossSetup
         var inst = (GameObject)PrefabUtility.InstantiatePrefab(tank, preview);
         try
         {
-            inst.name = "ShiaLabeouf";
+            inst.name = "ShyBuff";
             var visual = inst.transform.Find("Visual");
             visual.localScale = new Vector3(Scale, Scale, 1f);
             var spriteT = visual.Find("Sprite");
@@ -173,7 +173,7 @@ public static class ShiaBossSetup
             Set(inst.GetComponent<MeleeAttacker>(), so =>
             {
                 var a = so.FindProperty("combo").GetArrayElementAtIndex(0);
-                a.FindPropertyRelative("name").stringValue = "Shia Shot";
+                a.FindPropertyRelative("name").stringValue = "ShyBuff Shot";
                 a.FindPropertyRelative("damage").intValue = 12;
                 a.FindPropertyRelative("knockback").floatValue = 6f;
                 a.FindPropertyRelative("projectileSpeed").floatValue = 10.5f;
@@ -225,7 +225,7 @@ public static class ShiaBossSetup
                 so.FindProperty("marker").objectReferenceValue = marker;
             });
 
-            if (inst.GetComponent<ShiaBoss>() == null) inst.AddComponent<ShiaBoss>();
+            if (inst.GetComponent<ShyBuffBoss>() == null) inst.AddComponent<ShyBuffBoss>();
             return PrefabUtility.SaveAsPrefabAsset(inst, PrefabPath);
         }
         finally { Object.DestroyImmediate(inst); UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(preview); }

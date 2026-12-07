@@ -440,7 +440,7 @@ public static class ManorStage
         }
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
-            track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is Shia (the dungeon's boss), the gargoyle the finale
+            track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is ShyBuff (the dungeon's boss), the gargoyle the finale
         // The hooded cultists keep the vampire's house: swift, keep their distance and throw hexes.
         GameObject cultist = Prefab("OsCaras/Cultist");
         if (!cultist) throw new Exception("Assets/Prefabs/OsCaras/Cultist.prefab is missing: run NewEnemies.All first");

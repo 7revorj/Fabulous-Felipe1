@@ -29,7 +29,7 @@ namespace Ghastly
         }
 
         /// <summary>The boss health bar along the bottom, with his portrait. Bosses that go into a second phase
-        /// (the DJ's frenzy, Shia's frenzy, the gargoyle's rage) pulse in their own colours and say so by the name.</summary>
+        /// (the DJ's frenzy, ShyBuff's frenzy, the gargoyle's rage) pulse in their own colours and say so by the name.</summary>
         public static void BossBar(Health boss, string name, GUIStyle style)
         {
             if (!boss) return;
@@ -48,7 +48,7 @@ namespace Ghastly
                     fill = Color.Lerp(new Color(1f, 0.15f, 0.6f), new Color(0.3f, 0.85f, 1f), pulse); nameColor = new Color(0.6f, 0.95f, 1f);
                 }
             }
-            else if ((boss.TryGetComponent(out ShiaBoss shia) && shia.Frenzied && (phase = "FRENZY") != null)
+            else if ((boss.TryGetComponent(out ShyBuffBoss shyBuff) && shyBuff.Frenzied && (phase = "FRENZY") != null)
                   || (boss.TryGetComponent(out GargoyleEnrage rage) && rage.Enraged && (phase = "ENRAGED") != null))
             {
                 hot = new Color(1f, 0.45f, 0.1f, 0.4f + 0.5f * pulse);

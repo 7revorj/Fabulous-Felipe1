@@ -6,7 +6,7 @@ using UnityEngine;
 // Pickup and UI pixel art, drawn in code (Point filtered, uncompressed), written to Assets/Resources/UI so the game
 // loads it by name (HealthPickup, BossPortrait, LevelCard):
 //  - Pickup_Lipstick, Pickup_DiscoBall_0..7 (a turning mirror ball), Pickup_Shadow: 32 px/unit, pivot bottom-centre,
-//  - Portrait_Shia, Portrait_Gargoyle, Portrait_DJBlackout, Portrait_TwoGuysOnMoto: 80x80 framed busts cropped from the bosses' own sprite sheets,
+//  - Portrait_ShyBuff, Portrait_Gargoyle, Portrait_DJBlackout, Portrait_TwoGuysOnMoto: 80x80 framed busts cropped from the bosses' own sprite sheets,
 //  - LevelCard_1..4: 192x64 framed scenes shown over the LEVEL cards (street, dungeon, basement, manor).
 // Run: unity command script run --file AgentScripts/UiArt.cs --entry UiArt.BuildAssets
 // Writes only Assets/Resources/UI/. Re-runnable.
@@ -260,8 +260,8 @@ public static class UiArt
 
     static void Portraits()
     {
-        // Shia: the Tank_Idle frame (176 px at x 0, y 352 of the Os Caras sheet); head and shoulders.
-        Portrait("Portrait_Shia", CarasPng, 56, 438, C(92, 86, 98), C(196, 104, 40), C(44, 12, 20));
+        // ShyBuff: the Tank_Idle frame (176 px at x 0, y 352 of the Os Caras sheet); head and shoulders.
+        Portrait("Portrait_ShyBuff", CarasPng, 56, 438, C(92, 86, 98), C(196, 104, 40), C(44, 12, 20));
         // The gargoyle: Gargoyle_Idle_0 (224 px at x 0, y 896); horns, eyes and jaws.
         Portrait("Portrait_Gargoyle", GargoylePng, 142, 960, C(110, 40, 40), C(190, 46, 30), C(22, 6, 12));
         // DJ Blackout: DJ_Idle_0 (top-left cell of DJ_Sheet, mohawk tip at y 2130); mohawk, visor and headphones,
