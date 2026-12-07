@@ -189,6 +189,9 @@ public static class DJBossSetup
     // A 14 px vinyl record in the Basement's 32 PPU pixel style: grooves, a hot-pink label and a glint.
     static Sprite RecordSprite()
     {
+        // SpriteCook art (AgentScripts/BasementPropArt.cs) owns the record now: keep it.
+        if (File.Exists("SpriteBackups/BasementProps/src/Record.png") && AssetDatabase.LoadAssetAtPath<Sprite>(RecordPng))
+            return AssetDatabase.LoadAssetAtPath<Sprite>(RecordPng);
         const int N = 14;
         var t = new Texture2D(N, N, TextureFormat.RGBA32, false);
         var px = new Color32[N * N];

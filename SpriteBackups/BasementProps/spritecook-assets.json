@@ -1,0 +1,20 @@
+{
+  "style_references": [
+    { "asset_id": "dcc706a5-0c4d-42d5-8857-5677b9b872b8", "label": "Raver pose sheet (Basement enemy)" },
+    { "asset_id": "e39806e1-6b91-40b9-82a9-2e10eec9dc3a", "label": "Ghastly Os Caras style reference" }
+  ],
+  "assets": [
+    { "asset_id": "96c11b41-67a4-4622-980a-f125c4c89353", "file": "src/Bar.png", "sha12": "16b253a5558e", "label": "Basement bar counter" },
+    { "asset_id": "6f68952e-558c-436f-a734-1fa6766d7a20", "file": "src/BarStool.png", "sha12": "042490f8d599", "label": "Bar stool" },
+    { "asset_id": "da4a16f9-e707-4af3-973e-d0257f6a8be4", "file": "src/SpeakerStack.png", "sha12": "5e13918d9256", "label": "PA speaker stack" },
+    { "asset_id": "2f14b993-12ec-4cf6-bf84-14aa5b6bf593", "file": "src/DJBooth.png", "sha12": "a9089be426ea", "label": "DJ booth (flight case)" },
+    { "asset_id": "4d3f1479-c4ec-40d6-94de-1843df28b3a6", "file": "src/CrateStack.png", "sha12": "6286777b7a81", "label": "Crates and keg" },
+    { "asset_id": "1426dc77-9139-4631-be81-a9b7719dd733", "file": "src/SteelColumn.png", "sha12": "04d8513aed7a", "label": "Steel I-beam column" },
+    { "asset_id": "33c6e2cf-d898-4dfd-adf3-388dbf46638e", "file": "src/ExitDoor_Closed.png", "sha12": "34baf83a226b", "label": "Catacomb iron door leaf, closed, round arch (edit chain from 5b22a1f9 via ca106a93)" },
+    { "asset_id": "da233bf7-6266-493e-9cc0-5c9b93355b43", "file": "src/ExitDoor_Open.png", "sha12": "0ea49dc651ef", "label": "Catacomb doorway, open, round arch (edit chain from 2ff119f3 via 8dfa8cc0)" },
+    { "asset_id": "dab3651a-7150-4a37-b9bc-1d934acb0e2a", "file": "src/NeonSign_Bar.png", "sha12": "f1517cfe5c1a", "label": "Neon BAR sign" },
+    { "asset_id": "bd6fdea1-5b5b-41d1-9163-14fce2bf3d83", "file": "src/NeonSign_Club.png", "sha12": "dd2349a74170", "label": "Neon SUBTERRA sign" },
+    { "asset_id": "0180c2ef-f7c3-4678-a4c6-04e97a55cd7a", "file": "src/BarBottle.png", "sha12": "6bc515d0f1a6", "label": "Beer bottle (bar slide)" },
+    { "asset_id": "2f54c073-573f-4a1c-a035-47b2aba6f37e", "file": "src/Record.png", "sha12": "9604823494c1", "label": "Vinyl record (DJ projectile)" }
+  ]
+}
