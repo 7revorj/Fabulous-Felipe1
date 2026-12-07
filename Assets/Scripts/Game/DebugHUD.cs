@@ -4,17 +4,17 @@ using UnityEngine.SceneManagement;
 
 namespace Ghastly
 {
-    /// <summary>The street's IMGUI HUD: player HP, boss bar and controls, and the ending card once the gargoyle is
-    /// beaten (VICTORY, then a prompt back to the title screen).</summary>
+    /// <summary>The street's ending card once the gargoyle is beaten (VICTORY, then a prompt back to the title screen),
+    /// the fallback when the scene has no EndingCutscene.</summary>
     public class DebugHUD : MonoBehaviour
     {
-        [SerializeField] WaveManager waves;
+        [SerializeField] StreetLevel waves;
         [Tooltip("Scene the ending's 'press any button' goes back to.")]
         [SerializeField] string titleScene = "Title";
         [Tooltip("Seconds after the victory before the prompt appears (and input is accepted).")]
         [SerializeField] float promptDelay = 4f;
 
-        GUIStyle label, big, endTitle, endSub, endPrompt;
+        GUIStyle endTitle, endSub, endPrompt;
         float victoryAt = -1f;
         bool leaving;
 
@@ -40,40 +40,9 @@ namespace Ghastly
         void OnGUI()
         {
             if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
+            // HP, lives, controls and the boss bar are the level's (LevelController); this only adds the end card.
             if (waves == null || waves.Player == null || waves.InEnding) return;
-            label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Color.white } };
-            big ??= new GUIStyle(label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
-
-            Health p = waves.Player;
-            // HP bar
-            GUI.color = new Color(0, 0, 0, 0.6f);
-            GUI.DrawTexture(new Rect(16, 16, 260, 22), Texture2D.whiteTexture);
-            GUI.color = Color.Lerp(new Color(0.9f, 0.2f, 0.2f), new Color(0.3f, 0.9f, 0.4f), p.Normalized);
-            GUI.DrawTexture(new Rect(18, 18, 256 * p.Normalized, 18), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            Hud.Text(new Rect(16, 40, 400, 26), $"HP {p.Current}/{p.Max}", label);
-            Resurrection.DrawLives(286, 16);
-            if (!waves.Victory) Hud.ControlsHint(label);
-
-            Health boss = waves.Boss;
-            if (boss != null && !boss.IsDead && !waves.InCutscene)
-            {
-                float pw = BossPortrait.Width(boss);
-                float w = Mathf.Min(720f, Screen.width - 80f - pw), x = (Screen.width - w + pw) * 0.5f, y = Screen.height - 86f;
-                bool enraged = boss.TryGetComponent(out GargoyleEnrage rage) && rage.Enraged;
-                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
-                BossPortrait.Draw(boss, new Rect(x, y, w, 18), enraged ? new Color(1f, 0.45f, 0.1f, 0.4f + 0.5f * pulse) : default);
-                GUI.color = new Color(0, 0, 0, 0.7f);
-                GUI.DrawTexture(new Rect(x - 3, y - 3, w + 6, 24), Texture2D.whiteTexture);
-                GUI.color = enraged ? Color.Lerp(new Color(0.95f, 0.3f, 0.05f), new Color(1f, 0.65f, 0.15f), pulse) : new Color(0.85f, 0.12f, 0.1f);
-                GUI.DrawTexture(new Rect(x, y, w * boss.Normalized, 18), Texture2D.whiteTexture);
-                GUI.color = enraged ? new Color(1f, 0.7f, 0.35f) : Color.white;
-                string name = boss.GetComponent<MotoBoss>() ? MotoBoss.Title : "DEMON GARGOYLE";
-                Hud.Text(new Rect(x, y - 28, w, 26), enraged ? name + "  -  ENRAGED" : name, label);
-                GUI.color = Color.white;
-            }
-
-            if (!p.IsDead && waves.Victory) EndCard();   // (when he's down for good, FinishSequence shows GAME OVER)
+            if (!waves.Player.IsDead && waves.Victory) EndCard();   // (when he's down for good, FinishSequence shows GAME OVER)
         }
 
         // The ending: a gold VICTORY over a dark band like the level cards, the escape line, then the way back.

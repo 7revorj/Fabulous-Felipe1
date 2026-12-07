@@ -27,5 +27,43 @@ namespace Ghastly
             Text(new Rect(16f, Screen.height - 34f, Screen.width - 32f, 26f), Controls, style);
             GUI.color = c;
         }
+
+        /// <summary>The boss health bar along the bottom, with his portrait. Bosses that go into a second phase
+        /// (the DJ's frenzy, Shia's frenzy, the gargoyle's rage) pulse in their own colours and say so by the name.</summary>
+        public static void BossBar(Health boss, string name, GUIStyle style)
+        {
+            if (!boss) return;
+            float pw = BossPortrait.Width(boss);
+            float w = Mathf.Min(720f, Screen.width - 80f - pw), x = (Screen.width - w + pw) * 0.5f, y = Screen.height - 86f;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+
+            Color fill = new(0.85f, 0.12f, 0.1f), hot = default, nameColor = Color.white;
+            string phase = null;
+            if (boss.TryGetComponent(out DJBoss dj))
+            {
+                fill = new Color(1f, 0.2f, 0.55f);
+                if (dj.Frenzied)
+                {
+                    phase = "FRENZY"; hot = new Color(0.3f, 0.85f, 1f, 0.4f + 0.5f * pulse);
+                    fill = Color.Lerp(new Color(1f, 0.15f, 0.6f), new Color(0.3f, 0.85f, 1f), pulse); nameColor = new Color(0.6f, 0.95f, 1f);
+                }
+            }
+            else if ((boss.TryGetComponent(out ShiaBoss shia) && shia.Frenzied && (phase = "FRENZY") != null)
+                  || (boss.TryGetComponent(out GargoyleEnrage rage) && rage.Enraged && (phase = "ENRAGED") != null))
+            {
+                hot = new Color(1f, 0.45f, 0.1f, 0.4f + 0.5f * pulse);
+                fill = Color.Lerp(new Color(0.95f, 0.3f, 0.05f), new Color(1f, 0.65f, 0.15f), pulse); nameColor = new Color(1f, 0.7f, 0.35f);
+            }
+
+            var old = GUI.color;
+            BossPortrait.Draw(boss, new Rect(x, y, w, 18), hot);
+            GUI.color = new Color(0, 0, 0, 0.7f);
+            GUI.DrawTexture(new Rect(x - 3, y - 3, w + 6, 24), Texture2D.whiteTexture);
+            GUI.color = fill;
+            GUI.DrawTexture(new Rect(x, y, w * boss.Normalized, 18), Texture2D.whiteTexture);
+            GUI.color = nameColor;
+            Text(new Rect(x, y - 28, w, 26), phase != null ? name + "  -  " + phase : name, style);
+            GUI.color = old;
+        }
     }
 }

@@ -563,7 +563,7 @@ public static class StreetStage
         Light("Neon_Roof", new Vector2(ArtToWorld(850, 0, 0).x, ArtToWorld(0, 300, artH).y), red, 0.35f, 4.5f);
 
         // Spawn points: enemies arrive from all four legs of the intersection.
-        var gm = roots.First(g => g.GetComponent<WaveManager>()).transform;
+        var gm = roots.First(g => g.GetComponent<StreetLevel>()).transform;
         var spots = new Dictionary<string, Vector3>
         {
             ["Spawn_0"] = new(-1.1f, 5.2f, 0), ["Spawn_1"] = new(9.2f, -1.6f, 0),

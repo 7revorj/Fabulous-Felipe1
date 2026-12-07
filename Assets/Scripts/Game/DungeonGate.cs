@@ -9,7 +9,7 @@ namespace Ghastly
     /// blocker collider seals the way. Each bar is a y-sorted sprite drawn Sliced, so its spear tip keeps its shape
     /// while the shaft grows. Built by AgentScripts/DungeonStage.cs.
     /// </summary>
-    public class DungeonGate : MonoBehaviour
+    public class DungeonGate : Barrier
     {
         [SerializeField] SpriteRenderer[] bars;
         [SerializeField] Collider2D blocker;
@@ -20,7 +20,6 @@ namespace Ghastly
         [Tooltip("Delay between neighbouring bars, so the gate ripples shut from back to front.")]
         [SerializeField] float stagger = 0.025f;
 
-        public bool Closed { get; private set; }
         float[] amount;   // 0 sunk, 1 fully up, per bar
         float baseWidth;
 
@@ -31,8 +30,8 @@ namespace Ghastly
             Set(startClosed, instant: true);
         }
 
-        public void Close() { if (!Closed) Set(true, false); }
-        public void Open() { if (Closed) Set(false, false); }
+        public override void Close() { if (!Closed) Set(true, false); }
+        public override void Open() { if (Closed) Set(false, false); }
 
         void Set(bool closed, bool instant)
         {

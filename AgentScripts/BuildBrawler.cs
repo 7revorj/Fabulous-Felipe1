@@ -261,7 +261,7 @@ public static class BuildBrawler
             spawns[i].SetParent(gm.transform, false);
             spawns[i].position = sp[i];
         }
-        var waves = gm.AddComponent<WaveManager>();
+        var waves = gm.AddComponent<StreetLevel>();
         var wso = new SerializedObject(waves);
         wso.FindProperty("player").objectReferenceValue = player.GetComponent<Health>();
         var arr = wso.FindProperty("spawnPoints");
@@ -278,7 +278,7 @@ public static class BuildBrawler
         if (previous.IsValid()) UnityEngine.SceneManagement.SceneManager.SetActiveScene(previous);
         EditorSceneManager.CloseScene(scene, true);
 
-        // WaveManager reloads the active scene on restart, which needs it in Build Settings.
+        // StreetLevel reloads the active scene on restart, which needs it in Build Settings.
         var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         if (!list.Exists(e => e.path == ScenePath)) list.Add(new EditorBuildSettingsScene(ScenePath, true));
         EditorBuildSettings.scenes = list.ToArray();

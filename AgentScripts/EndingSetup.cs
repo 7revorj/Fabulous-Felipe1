@@ -17,7 +17,7 @@ using UnityEngine.SceneManagement;
 //    (SpriteBackups/Ending/src/<Name>.png, ids in SpriteBackups/Ending/spritecook-assets.json): two bands,
 //      band 1: Idle x2, Walk x4     band 2: Wave x2, Cheer x2
 //    cut out, scaled and packed into Assets/Sprites/Ending/<Name>_Sheet.png like the other characters (NewEnemies),
-//  - EndingCutscene in Brawler.unity, which WaveManager runs after the victory,
+//  - EndingCutscene in Brawler.unity, which StreetLevel runs after the victory,
 //  - Ending.unity: the SpriteCook still of the three in a Brazilian açaí shop (SpriteBackups/Ending/src/AcaiShop.png),
 //    then the credits (AcaiEnding), then back to the title.
 // Re-runnable: EndingSetup.All()  (= Sheets + Art + Street + EndingScene). Run MusicBuilder.AcaiOnly() for the music.

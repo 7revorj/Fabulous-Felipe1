@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 //  Split()  cuts the gargoyle statue off the roof of Assets/Sprites/Stage/Building.png into its own layered sprites
 //           (stone, awakened flesh, glowing cracks, white flash), and repairs the roof crest behind it.
 //  Boss()   builds Assets/Prefabs/Gargoyle/GargoyleBoss.prefab, a bigger, armoured variant of Gargoyle.prefab.
-//  Scene()  places the statue on the building, adds BossIntro, sets WaveManager's boss.
+//  Scene()  places the statue on the building, adds BossIntro, sets StreetLevel's boss.
 // Run All(). If StreetStage.BuildAssets/BuildScene are re-run they restore the statue to the building art and remove
 // the statue object: run All() again afterwards.
 public static class GargoyleStatue
@@ -309,7 +309,7 @@ public static class GargoyleStatue
         light.pointLightInnerRadius = 0.1f; light.pointLightOuterRadius = 1.6f; light.falloffIntensity = 0.6f;
         light.targetSortingLayers = SortingLayer.layers.Select(l => l.id).ToArray();
 
-        var gm = roots.First(g => g.GetComponent<WaveManager>());
+        var gm = roots.First(g => g.GetComponent<StreetLevel>());
         var intro = gm.GetComponent<BossIntro>();
         if (!intro) intro = gm.AddComponent<BossIntro>();
         var globalLight = Object.FindObjectsByType<Light2D>(FindObjectsInactive.Include).First(l => l.lightType == Light2D.LightType.Global);
@@ -332,7 +332,7 @@ public static class GargoyleStatue
             so.FindProperty("unlit").objectReferenceValue = unlit;
         });
 
-        var wm = gm.GetComponent<WaveManager>();
+        var wm = gm.GetComponent<StreetLevel>();
         Set(wm, so =>
         {
             so.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(BossPath);

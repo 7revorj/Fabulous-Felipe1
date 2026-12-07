@@ -19,7 +19,7 @@ namespace Ghastly
     /// over the decks. Built by AgentScripts/DJBossSetup.cs.
     /// </summary>
     [RequireComponent(typeof(Health))]
-    public class DJBoss : MonoBehaviour
+    public class DJBoss : ResidentBoss
     {
         enum Bar { Groove, Build, Drop, Blind, Shout }
 
@@ -136,7 +136,7 @@ namespace Ghastly
         void OnDisable() { ClubBeat.OnBeat -= OnBeat; Blackout = 0f; }
 
         /// <summary>The intro card is done: he's fair game, and the loop starts on the next downbeat.</summary>
-        public void Activate()
+        public override void Activate()
         {
             Active = true;
             started = false;
@@ -147,7 +147,7 @@ namespace Ghastly
         /// One of his lines in the dialogue box, waiting until it has been read. `skippable`: a key finishes it
         /// (cutscene lines); off for lines said mid-fight, where the same keys attack.
         /// </summary>
-        public System.Collections.IEnumerator Speak(string line, bool skippable = true)
+        public override System.Collections.IEnumerator Speak(string line, bool skippable = true)
         {
             if (string.IsNullOrEmpty(line)) yield break;
             if (!box) box = DialogueBox.On(gameObject);
@@ -167,7 +167,7 @@ namespace Ghastly
         }
 
         /// <summary>Big arms-up pose, for the name card.</summary>
-        public void ShowOff(float seconds) { if (hype.Length > 0) Pose(hype[0], seconds); }
+        public override void ShowOff(float seconds) { if (hype.Length > 0) Pose(hype[0], seconds); }
 
         void Pose(Sprite s, float seconds)
         {

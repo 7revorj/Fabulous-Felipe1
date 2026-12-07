@@ -14,7 +14,7 @@ namespace Ghastly
     /// inside the light, fully healed, and a blast of light throws nearby enemies back. With no lives left a death is
     /// final and the level runs its GAME OVER.
     ///
-    /// Lives last for one run: they carry from the dungeon into the street (DungeonLevel sets CarryOver), and are
+    /// Lives last for one run: they carry from the dungeon into the street (each LevelController sets CarryOver on its way out), and are
     /// full again on a new game or a restart. Level scripts ask <see cref="WillRise"/> before treating a death as the end.
     /// Added to the player by PlayerController. Sounds: arise_voice, holy_choir, holy_rise (AgentScripts/ResurrectionAudio.cs).
     /// </summary>

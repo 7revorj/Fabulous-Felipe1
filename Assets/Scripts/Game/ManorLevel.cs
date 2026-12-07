@@ -1,44 +1,10 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 
 namespace Ghastly
 {
-    [Serializable]
-    public class ManorSpawn
-    {
-        public GameObject prefab;
-        public Vector2 position;
-        public int wave;
-    }
-
-    [Serializable]
-    public class ManorEncounter
-    {
-        public string name;
-        [Tooltip("The fight starts when Felipe passes this x.")]
-        public float triggerX;
-        [Tooltip("Camera bounds while the fight is on.")]
-        public Rect arena;
-        public ManorDoor[] closeOnEnter;
-        public ManorDoor[] openOnClear;
-        public ManorSpawn[] spawns;
-        [Tooltip("Optional sfx played as the doors shut and the fight begins.")]
-        public string sting;
-    }
-
-    [Serializable]
-    public class ManorArea
-    {
-        public string title;
-        public string subtitle;
-        public float startX;
-    }
-
     /// <summary>
     /// Level 4, played first: the Dark Manor. Felipe wakes on a vampire's canopy bed to a clock tolling and a lightning
     /// strike, fights his way room by room (the doors slam shut behind him and swing open once a room is cleared), and
@@ -46,18 +12,9 @@ namespace Ghastly
     /// cobwebs, bats and mirror belong to <see cref="ManorAtmosphere"/>; this plays the thunder on its cue, flashes the
     /// painted stained glass with its lightning and runs the music, rain and room sounds. Built by AgentScripts/ManorStage.cs.
     /// </summary>
-    public class ManorLevel : MonoBehaviour
+    public class ManorLevel : LevelController
     {
-        [SerializeField] Health player;
-        [SerializeField] CameraFollow cameraFollow;
-        [SerializeField] Rect levelBounds = new(0, -6, 72, 12);
-        [SerializeField] ManorArea[] areas;
-        [SerializeField] ManorEncounter[] encounters;
-        [SerializeField] LevelCard card;
-        [SerializeField] float restartDelay = 2f;
-
         [Header("Audio")]
-        [SerializeField] string music = "music_manor";
         [Tooltip("The music box heard while he lies on the bed.")]
         [SerializeField] string calmMusic = "music_manor_calm";
         [Tooltip("Looping rain on the glass under everything (Resources/Sfx).")]
@@ -91,29 +48,23 @@ namespace Ghastly
         [SerializeField] Light2D stairGlow;
         [Tooltip("Feet position at the foot of the hidden staircase; walking here leaves the level.")]
         [SerializeField] Vector2 exitFeet = new(69f, 1.25f);
-        [SerializeField] string nextScene = "Basement";
         [Tooltip("Plays as he goes down; its tail is the club track's lead-in, so the next scene loads as it ends.")]
         [SerializeField] string stairSound = "stair_down_bass";
 
-        public bool Fighting { get; private set; }
-        public bool Entering { get; private set; }
-        public bool Exiting { get; private set; }
         bool secretOpened;
-
-        int areaShown = -1, encounterIndex;
-        float titleAlpha, goAlpha, fade = 1f, fadeTarget, fadeSpeed = 1.4f, nextCreak;
-        string titleText, subText;
-        GUIStyle titleStyle, subStyle, label, big;
+        float nextCreak;
         AudioSource rainSource;
 
-        void Start()
+        protected override string DefaultMusic => "music_manor";
+        protected override bool ExitOpen => secretOpened;
+        protected override Vector2 ExitFeet => exitFeet;
+        protected override IEnumerator ExitSequence() => GoDown();
+        protected override Color TitleColor(bool boss) => new(0.9f, 0.78f, 0.86f);
+        protected override Color SubtitleColor(bool boss) => new(0.8f, 0.3f, 0.36f);
+
+        protected override void Start()
         {
-            if (cameraFollow) cameraFollow.Bounds = levelBounds;
-            if (player) player.Died += () =>
-            {
-                if (Resurrection.WillRise(player)) return;
-                Music.Stop(1.5f); StartCoroutine(Restart());
-            };
+            base.Start();
             if (!atmosphere) atmosphere = ManorAtmosphere.Instance ? ManorAtmosphere.Instance : FindAnyObjectByType<ManorAtmosphere>();
             if (atmosphere)
             {
@@ -122,25 +73,26 @@ namespace Ghastly
                 atmosphere.Thunder += OnThunder;
             }
             foreach (var g in stainedGlass) if (g) g.color = glassIdle;
-            if (stairGlow) stairGlow.enabled = false;
+            if (stairGlow && !secretOpened) stairGlow.enabled = false;
             StartRain();
-            nextCreak = Time.time + UnityEngine.Random.Range(creakGap.x, creakGap.y);
-            if (card) areaShown = 0;
+            nextCreak = Time.time + Random.Range(creakGap.x, creakGap.y);
             if (player) StartCoroutine(Wake());
-            else { fadeTarget = 0f; Music.Play(music, 2f); }
+            else { fadeTarget = 0f; Music.Play(LevelMusic, 2f); }
         }
 
-        void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             if (atmosphere) atmosphere.Thunder -= OnThunder;
         }
+
 
         // The thunder follows each flash; the shorter the delay the closer the strike, so the nearer, louder clap.
         void OnThunder(float delay)
         {
             bool near = delay < 0.8f;
             float vol = near ? Mathf.Lerp(0.95f, 0.75f, Mathf.InverseLerp(0.3f, 0.8f, delay)) : Mathf.Lerp(0.7f, 0.5f, Mathf.InverseLerp(0.8f, 1.5f, delay));
-            Sfx.Play((near ? "thunder_near_" : "thunder_far_") + UnityEngine.Random.Range(0, 2), vol, 1f, 0.05f);
+            Sfx.Play((near ? "thunder_near_" : "thunder_far_") + Random.Range(0, 2), vol, 1f, 0.05f);
             if (cameraFollow && near) cameraFollow.Shake(0.05f, 0.35f);
         }
 
@@ -158,7 +110,7 @@ namespace Ghastly
         // he sits up and swings off onto the floor as the manor's theme kicks in.
         IEnumerator Wake()
         {
-            Entering = true;
+            InCutscene = true;
             if (atmosphere) atmosphere.Calm = true;
             Music.Play(calmMusic, 1.5f);
             var t = player.transform;
@@ -187,7 +139,7 @@ namespace Ghastly
             yield return new WaitForSeconds(0.7f);
 
             Sfx.Play("bed_creak", 0.8f, 1f, 0.03f);
-            Music.Play(music, 2.5f);
+            Music.Play(LevelMusic, 2.5f);
             Vector3 rootFrom = t.position, rootTo = (Vector3)standFeet + Vector3.up * 0.38f;
             Vector3 rigFrom = rig ? rig.position : Vector3.zero;
             for (float u = 0f; u < 1f; u += Time.deltaTime / 0.85f)
@@ -209,40 +161,21 @@ namespace Ghastly
             player.Immune = false;
             if (pc) pc.enabled = true;
             fadeSpeed = 1.4f;
-            Entering = false;
+            InCutscene = false;
             if (card) card.Show();
         }
 
-        void Update()
+        protected override void Update()
         {
-            fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime * fadeSpeed);
-            titleAlpha = Mathf.MoveTowards(titleAlpha, 0f, Time.deltaTime * 0.3f);
-            goAlpha = Mathf.MoveTowards(goAlpha, 0f, Time.deltaTime * 0.25f);
+            base.Update();
             if (rainSource) rainSource.volume = rainVolume * Sfx.Volume * (1f - fade * 0.6f) * (Exiting ? 0.3f : 1f);
             FlashGlass();
-
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !Exiting)
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-
-            if (player == null || player.IsDead || Exiting || Entering) return;
-            float x = player.transform.position.x;
-            Creaks();
-
-            for (int i = areas.Length - 1; i >= 0; i--)
-                if (x >= areas[i].startX)
-                {
-                    if (i > areaShown) { areaShown = i; ShowTitle(areas[i].title, areas[i].subtitle); }
-                    break;
-                }
-
-            if (!Fighting && encounterIndex < encounters.Length && x >= encounters[encounterIndex].triggerX)
-                StartCoroutine(Fight(encounters[encounterIndex++]));
-
-            if (!Fighting && !secretOpened && encounterIndex >= encounters.Length) StartCoroutine(OpenSecret());
-
-            if (secretOpened && !Fighting && Vector2.Distance(Feet(player.transform), exitFeet) < 0.8f)
-                StartCoroutine(GoDown());
         }
+
+        protected override void WhilePlaying(float x) => Creaks();
+
+        protected override void OnAllCleared() { if (!secretOpened) StartCoroutine(OpenSecret()); }
+
 
         // The painted glass follows the atmosphere's lightning, so the art and the shafts it throws flash as one.
         void FlashGlass()
@@ -259,63 +192,8 @@ namespace Ghastly
             if (Time.time < nextCreak) return;
             var body = player.GetComponent<Rigidbody2D>();
             if (!body || body.linearVelocity.sqrMagnitude < 0.5f) return;
-            nextCreak = Time.time + UnityEngine.Random.Range(creakGap.x, creakGap.y);
-            Sfx.Play("floor_creak_" + UnityEngine.Random.Range(0, 3), 0.45f, 1f, 0.08f);
-        }
-
-        static Vector2 Feet(Transform t) => (Vector2)t.position + Vector2.down * 0.38f;
-        bool GameOver => player.IsDead && !Resurrection.WillRise(player);
-
-        void ShowTitle(string title, string sub)
-        {
-            if (string.IsNullOrEmpty(title)) return;
-            titleText = title; subText = sub; titleAlpha = 1.6f;
-        }
-
-        IEnumerator Fight(ManorEncounter e)
-        {
-            Fighting = true;
-            foreach (var d in e.closeOnEnter) if (d) d.Close();
-            if (!string.IsNullOrEmpty(e.sting)) Sfx.Play(e.sting, 0.8f, 1f, 0f, 0.25f);
-            if (cameraFollow) cameraFollow.Bounds = e.arena;
-            yield return new WaitForSeconds(0.6f);
-
-            int last = 0;
-            foreach (var s in e.spawns) last = Mathf.Max(last, s.wave);
-            for (int w = 0; w <= last; w++)
-            {
-                foreach (var s in e.spawns)
-                {
-                    if (s.wave != w || !s.prefab || EnemyEntrance.InPlace(s.prefab)) continue;   // ghosts come last, below
-                    EnemyEntrance.Spawn(this, s.prefab, s.position, out _);   // walks in from off-screen
-                    yield return new WaitForSeconds(0.3f);
-                }
-                // Ghosts only haunt an empty room: they rise once everyone else in the wave is down.
-                bool ghosts = false;
-                foreach (var s in e.spawns) if (s.wave == w && EnemyEntrance.InPlace(s.prefab)) ghosts = true;
-                if (ghosts)
-                {
-                    yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
-                    if (GameOver) yield break;
-                    yield return new WaitForSeconds(0.6f);
-                    foreach (var s in e.spawns)
-                    {
-                        if (s.wave != w || !EnemyEntrance.InPlace(s.prefab)) continue;
-                        EnemyEntrance.Spawn(this, s.prefab, s.position, out _);
-                        yield return new WaitForSeconds(0.3f);
-                    }
-                }
-                yield return new WaitUntil(() => EnemyBrain.Alive == 0 || GameOver);
-                if (GameOver) yield break;
-                yield return new WaitForSeconds(0.5f);
-            }
-
-            Sfx.Play("wave_clear", 0.8f, 1f, 0f);
-            if (player.TryGetComponent(out CharacterAnimator anim)) anim.Celebrate();
-            foreach (var d in e.openOnClear) if (d) d.Open();
-            if (cameraFollow) cameraFollow.Bounds = levelBounds;
-            goAlpha = 1.4f;
-            Fighting = false;
+            nextCreak = Time.time + Random.Range(creakGap.x, creakGap.y);
+            Sfx.Play("floor_creak_" + Random.Range(0, 3), 0.45f, 1f, 0.08f);
         }
 
         // The chapel is quiet: a draft from below snuffs a candle, the bookcase grinds aside on a stair going down,
@@ -340,7 +218,6 @@ namespace Ghastly
         // and the next scene loads just as that sound ends on the club track's loop point.
         IEnumerator GoDown()
         {
-            Exiting = true;
             var pc = player.GetComponent<PlayerController>();
             if (pc) pc.enabled = false;
             if (player.TryGetComponent(out MeleeAttacker pa)) pa.Cancel();
@@ -374,64 +251,6 @@ namespace Ghastly
             }
             fadeSpeed = 1f / Mathf.Max(0.5f, length - walk - 0.4f); fadeTarget = 1f;
             yield return new WaitUntil(() => Time.unscaledTime - started >= length - 0.05f);
-            Resurrection.CarryOver = true;
-            SceneManager.LoadScene(nextScene);
-        }
-
-        IEnumerator Restart()
-        {
-            var finish = FindAnyObjectByType<FinishSequence>();
-            if (finish) yield return finish.GameOver(player ? player.transform : null);
-            else yield return new WaitForSeconds(restartDelay);
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
-
-        void OnGUI()
-        {
-            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
-            label ??= new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Color.white } };
-            big ??= new GUIStyle(label) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
-            titleStyle ??= new GUIStyle(label) { fontSize = 44, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            subStyle ??= new GUIStyle(label) { fontSize = 20, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
-
-            if (player != null && !Exiting && !Entering)
-            {
-                GUI.color = new Color(0, 0, 0, 0.6f);
-                GUI.DrawTexture(new Rect(16, 16, 260, 22), Texture2D.whiteTexture);
-                GUI.color = Color.Lerp(new Color(0.9f, 0.2f, 0.2f), new Color(0.3f, 0.9f, 0.4f), player.Normalized);
-                GUI.DrawTexture(new Rect(18, 18, 256 * player.Normalized, 18), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                Hud.Text(new Rect(16, 40, 400, 26), $"HP {player.Current}/{player.Max}" + (Fighting ? $"    Enemies {EnemyBrain.Alive}" : ""), label);
-                Resurrection.DrawLives(286, 16);
-                Hud.ControlsHint(label);
-            }
-
-            if (titleAlpha > 0f)
-            {
-                float a = Mathf.Clamp01(titleAlpha);
-                float y = Screen.height * 0.2f;
-                GUI.color = new Color(0, 0, 0, a * 0.8f);
-                GUI.Label(new Rect(3, y + 3, Screen.width, 60), titleText, titleStyle);
-                GUI.color = new Color(0.9f, 0.78f, 0.86f, a);
-                GUI.Label(new Rect(0, y, Screen.width, 60), titleText, titleStyle);
-                GUI.color = new Color(0.8f, 0.3f, 0.36f, a);
-                Hud.Text(new Rect(0, y + 54, Screen.width, 30), subText, subStyle);
-            }
-
-            if (goAlpha > 0f && !Fighting && !Exiting && player)
-            {
-                // The next fight's doorway, or once the chapel is done, the hidden staircase.
-                Vector2 feet = Feet(player.transform);
-                Vector2 target = encounterIndex < encounters.Length ? new Vector2(encounters[encounterIndex].triggerX + 0.5f, feet.y) : exitFeet;
-                GoSign.Draw(goAlpha, feet, target);
-            }
-
-            if (fade > 0f)
-            {
-                GUI.color = new Color(0, 0, 0, fade);
-                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-            }
-            GUI.color = Color.white;
         }
     }
 }

@@ -8,7 +8,7 @@ namespace Ghastly
     /// way from the back wall to the front edge; opening, the leaves swing back against the posts with a creak.
     /// Built by AgentScripts/ManorStage.cs.
     /// </summary>
-    public class ManorDoor : MonoBehaviour
+    public class ManorDoor : Barrier
     {
         [SerializeField] SpriteRenderer art;
         [SerializeField] Sprite closedSprite;
@@ -16,12 +16,11 @@ namespace Ghastly
         [SerializeField] Collider2D blocker;
         [SerializeField] bool startClosed;
 
-        public bool Closed { get; private set; }
 
         void Awake() => Set(startClosed, instant: true);
 
-        public void Close() { if (!Closed) Set(true, false); }
-        public void Open() { if (Closed) Set(false, false); }
+        public override void Close() { if (!Closed) Set(true, false); }
+        public override void Open() { if (Closed) Set(false, false); }
 
         void Set(bool closed, bool instant)
         {

@@ -33,7 +33,7 @@ namespace Ghastly
         TopDownMover mover;
         MeleeAttacker attacker;
         Health health;
-        WaveManager waves;
+        LevelController waves;
         Health playerHealth;
         float attackClipLength = 0.8f;
         float shownSpeed, shownSpeedVel;
@@ -63,7 +63,7 @@ namespace Ghastly
         {
             if (celebrateOnWaveClear)
             {
-                waves = FindAnyObjectByType<WaveManager>();
+                waves = FindAnyObjectByType<LevelController>();
                 if (waves) waves.WaveCleared += Celebrate;
             }
             if (celebrateOnPlayerDeath)

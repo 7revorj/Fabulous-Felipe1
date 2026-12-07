@@ -512,7 +512,7 @@ public static class DungeonStage
         var scene = OpenAdditive(BrawlerPath, out bool wasOpen);
         var roots = scene.GetRootGameObjects();
         var arena = roots.First(g => g.name == "Arena").transform;
-        var gm = roots.First(g => g.GetComponent<WaveManager>());
+        var gm = roots.First(g => g.GetComponent<StreetLevel>());
         var player = roots.First(g => g.CompareTag("Player"));
         var cam = roots.First(g => g.GetComponent<CameraFollow>()).GetComponent<CameraFollow>();
 

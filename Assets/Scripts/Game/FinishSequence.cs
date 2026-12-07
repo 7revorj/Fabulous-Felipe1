@@ -12,7 +12,7 @@ namespace Ghastly
     ///                      (white flash, squash, boom, shake). Then it clears away and the camera returns to Felipe.
     ///   GameOver(victim) - Felipe dies: freeze, slow motion on his fall as the world goes cold and dark, steel-blue
     ///                      GAME / OVER drop in letter by letter with a thud, a doom sting, PRESS ANY KEY; then fade to black.
-    /// WaveManager yields on these. Everything runs on real time, so slow motion and hit-stop don't stretch it.
+    /// the levels yield on these. Everything runs on real time, so slow motion and hit-stop don't stretch it.
     /// Built by AgentScripts/FinishSetup.cs.
     /// </summary>
     public class FinishSequence : MonoBehaviour
