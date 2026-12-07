@@ -84,6 +84,9 @@ namespace Ghastly
         public IReadOnlyList<Vector2> Fixtures => fixtures;
 
         const int MaxBeams = 12;
+        /// <summary>Sorting order of the beam cones: YSort gives -100 * root y, so this is in front of the speakers (-168),
+        /// the DJ booth (-163) and the DJ, and behind the bar and columns (-158), the crowd and anyone on the floor.</summary>
+        const int ConeOrder = -160;
         const float FlashRise = 0.06f, FlashFall = 0.26f;   // eased in and out: a pulse, not a pop
         const float FlashPeak = 0.8f;
         const float MinFlashGap = 0.45f;                    // just under a beat at 124 BPM (0.484 s)
@@ -178,10 +181,19 @@ namespace Ghastly
             float b = level.yMin, t = level.yMax, w = wallY;
             // order, band (yMin, yMax, softBottom, softTop), low, alpha, scale+drift, parallax, wisp, gains, laser, clear
             //  - The far haze: the coloured air everything stands in; carries the cones, fixture glows, lasers, sparkles.
+            //    (Its cones are drawn by "Beam Cones Back" below, in front of the back-wall rig.)
             AddLayer("Haze Back", -900, new(b - 3, t + 3, 0, 0), 0f, 0.58f, new(0.045f, 0.07f, 0.012f, 0.004f), 0.1f,
-                new(0.0f, 0.95f), new(1.1f, 1f, 0f, mirrorBall ? 0.8f : 0f), laserFan ? 1f : 0f, 0f);
+                new(0.0f, 0.95f), new(0f, 1f, 0f, mirrorBall ? 0.8f : 0f), laserFan ? 1f : 0f, 0f);
             //  - The thick bank between the back wall and the mid ground.
             AddLayer("Fog Wall", -890, new(w - 2.2f, w + 3.4f, 1.6f, 2.4f), 0f, 0.8f, new(0.07f, 0.12f, 0.02f, 0.006f), 0.2f,
+                new(0.15f, 0.85f), new(0f, 0f, 0f, 0f), 0f, 0f);
+            //  - The two layers' beam cones, light only (no haze), drawn at ConeOrder: in front of the speakers, DJ booth and
+            //    DJ against the back wall, so a beam that lands on the floor in front of them doesn't vanish behind them
+            //    and come back out of their middle (Fog Mid draws the lower cone in front of everything). Same band, noise
+            //    and gains as before, so the cones look as they did.
+            AddLayer("Beam Cones Back", ConeOrder, new(b - 3, t + 3, 0, 0), 0f, 0f, new(0.045f, 0.07f, 0.012f, 0.004f), 0.1f,
+                new(0.0f, 0.95f), new(1.1f, 0f, 0f, 0f), 0f, 0f);
+            AddLayer("Beam Cones Wall", ConeOrder, new(w - 2.2f, w + 3.4f, 1.6f, 2.4f), 0f, 0f, new(0.07f, 0.12f, 0.02f, 0.006f), 0.2f,
                 new(0.15f, 0.85f), new(0.7f, 0f, 0f, 0f), 0f, 0f);
             //  - Low fog lying over the floor (thickest toward the front), with the beam pools and glints on the floor.
             AddLayer("Fog Floor", -880, new(b - 2, w + 0.6f, 0.5f, 1.4f), 0.55f, 0.42f, new(0.09f, 0.16f, -0.025f, 0.004f), 0.35f,

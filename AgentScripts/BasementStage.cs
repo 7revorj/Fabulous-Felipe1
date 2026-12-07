@@ -345,9 +345,10 @@ public static class BasementStage
         var bar = Standing(props, "Bar", Spr("Bar"), new Vector2((BarX0 + BarX1) * 0.5f, BarFront));
         Box(bar, "Counter", new Vector2(BarX0 - 0.2f, BarFeet + FeetToRoot + CharRadius - 0.05f), new Vector2(BarX1 + 0.2f, BarFront + 1.4f));
         var barArt = bar.GetComponentInChildren<SpriteRenderer>();
-        float barTop = barArt.bounds.max.y - 0.22f;
+        float barTop = barArt.bounds.max.y - 0.34f;   // on the counter top (bar art row 47 of 58), just behind the glasses
         var bottle = Sprite(bar, "Bottle", Spr("BarBottle"), 2, Vector3.zero);
-        Vector2 bottleFrom = new(13.6f, barTop), bottleTo = new(10.6f, barTop);
+        Vector2 bottleFrom = new(13.3f, barTop),   // between the beer taps and the wine glass
+                bottleTo = new(10.8f, barTop);   // just short of the pint drawn at bar px 112-117 (x 10.5-10.69)
         bottle.transform.position = bottleFrom;
         foreach (float sx in new[] { 8.6f, 10.2f, 11.8f, 13.4f })   // positions from BasementArt.Placement
             Standing(props, "BarStool", Spr("BarStool"), new Vector2(sx, 0.45f));

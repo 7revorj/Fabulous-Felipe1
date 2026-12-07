@@ -64,7 +64,7 @@ namespace Ghastly
         [SerializeField] float pauseAtX = 10.4f;
         [SerializeField] Transform bartender;
         [SerializeField] Transform bottle;
-        [SerializeField] Vector2 bottleFrom = new(13.6f, 2.55f), bottleTo = new(10.6f, 2.55f);
+        [SerializeField] Vector2 bottleFrom = new(13.3f, 2.6725f), bottleTo = new(10.8f, 2.6725f);
 
         [Header("Exit: the old iron door")]
         [SerializeField] SpriteRenderer door;
