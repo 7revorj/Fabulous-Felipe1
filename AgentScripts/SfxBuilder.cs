@@ -413,7 +413,7 @@ public static class SfxBuilder
     static void RitualBreak()
     {
         int keep = SR; SR = 44100;
-        var b = new Buf(1.7f);
+        var b = new Buf(2.7f);
         var snaps = new[] { 0.05f, 0.14f, 0.22f, 0.30f, 0.38f };
         for (int k = 0; k < snaps.Length; k++)
         {
@@ -426,17 +426,23 @@ public static class SfxBuilder
         b.Osc(Sine, t => ExpSweep(180f, 950f, t / 0.2f), t => 0.3f * Mathf.Clamp01(t / 0.2f), 0.3f, 0.2f);
 
         const float at = 0.5f;
-        Boom(b, 0.9f, 1.0f, at);
-        b.Osc(Sine, t => ExpSweep(170f, 38f, t / 0.5f), t => 0.7f * Exp(t, 0.25f), at, 1.1f);   // the whoomp
-        b.Noise(t => ExpSweep(9000f, 1500f, t / 0.6f), t => 0.55f * Exp(t, 0.18f), at, 1f);     // the crash
-        for (int i = 0; i < 34; i++)
+        Boom(b, 1f, 1.6f, at);
+        b.Osc(Sine, t => ExpSweep(170f, 34f, t / 0.8f), t => 0.75f * Exp(t, 0.4f), at, 1.8f);    // the whoomp
+        b.Noise(t => ExpSweep(9000f, 1200f, t / 1f), t => 0.6f * Exp(t, 0.3f), at, 1.6f);       // the crash
+        for (int i = 0; i < 46; i++)
         {   // shards ringing as they scatter
-            float u = (float)rng.NextDouble(), start = at + 0.01f + 0.55f * u * u;
-            float f = 2400f + 4800f * (float)rng.NextDouble(), d = 0.03f + 0.09f * (float)rng.NextDouble();
-            float a = 0.22f * (1f - 0.7f * u);
+            float u = (float)rng.NextDouble(), start = at + 0.01f + 0.9f * u * u;
+            float f = 2400f + 4800f * (float)rng.NextDouble(), d = 0.03f + 0.1f * (float)rng.NextDouble();
+            float a = 0.24f * (1f - 0.7f * u);
             b.Osc(Sine, t => f, t => a * Exp(t, d) * Mathf.Clamp01(t * 8000f), start, d * 6f);
         }
-        b.Band(t => ExpSweep(1300f, 280f, t / 0.9f), 2.5f, t => 0.25f * Mathf.Clamp01(t / 0.1f) * Exp(t, 0.35f), at + 0.1f, 1.1f);
+        for (int i = 0; i < 18; i++)
+        {   // glitter settling: faint, sparse tinkles
+            float start = at + 0.7f + 1.4f * (float)rng.NextDouble();
+            float f = 3500f + 3500f * (float)rng.NextDouble(), a = 0.06f + 0.05f * (float)rng.NextDouble();
+            b.Osc(Sine, t => f, t => a * Exp(t, 0.05f) * Mathf.Clamp01(t * 8000f), start, 0.3f);
+        }
+        b.Band(t => ExpSweep(1300f, 220f, t / 1.6f), 2.5f, t => 0.27f * Mathf.Clamp01(t / 0.1f) * Exp(t, 0.6f), at + 0.1f, 2f);
         Saturate(b, 1.3f);
         Save("ritual_break", b, 0.85f);
         SR = keep;
