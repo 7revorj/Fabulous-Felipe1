@@ -1070,51 +1070,159 @@ public static class ManorAudio
     // =====================================================================================================
     //                                              SFX
     // =====================================================================================================
-    // Thunder. Near: a ragged cluster of discharges and the tearing crackle of the channel, a boom, then peals
-    // rolling off the hills. Far: no crack; the roll swells in, low and long, muffled by distance and walls.
-    static void Thunder(string name, bool near, int seed, float L, float peak)
+    // Thunder, built the way the real thing is made (the tortuous-channel model of thunder acoustics, after Few and
+    // Ribner & Roy): a jagged 3D lightning channel is walked out metre by metre (the stroke from cloud to ground with
+    // its branches, and the long horizontal channel inside the cloud). Every metre of it, when the stroke heats it,
+    // sends out a short N-shaped pressure pulse that grows longer with distance; each reaches the listener at its true
+    // travel time. Stretches of channel that lie square to the listener arrive all at once and add up into the claps;
+    // stretches pointing at him smear out and cancel into the rumble; the nearest part gives the ripping crack. A few
+    // return strokes re-light the main channel tens of ms apart. The air soaks up the highs the further each pulse
+    // travels; hills and houses throw back echoes; then it's heard from inside the house: the walls muffle it, the
+    // room rings, and the window panes rattle when the pressure peaks.
+    //   near: a ground strike 200-320 m away.  far: a strike 4-5.5 km away, or (cloud only) lightning inside the cloud.
+    static void Thunder(string name, bool near, int seed, float L, float peak, bool cloudOnly = false)
     {
         rng = new System.Random(seed);
-        var b = new Buf(L);
-        float k0 = Rand() * 50f;
-        if (near)
+        const float C = 343f;
+        int n = (int)(L * SR);
+
+        // ---- the channel: 1 m segments (midpoint, energy). Listener at the origin, 1.5 m up; z is up. ----
+        var segs = new List<(Vector3 p, float e, bool main)>();
+        float az = Rand() * Mathf.PI * 2f;
+        Vector3 Hdir(float a) => new(Mathf.Cos(a), Mathf.Sin(a), 0f);
+        float D = near ? 200f + 120f * Rand() : 4000f + 1500f * Rand();
+        float H = near ? 2300f + 500f * Rand() : 2800f + 600f * Rand();   // cloud base
+        Vector3 ground = Hdir(az) * D;
+        Vector3 RandDir() { Vector3 v; do v = new Vector3(Noise(), Noise(), Noise()); while (v.sqrMagnitude > 1f || v.sqrMagnitude < 1e-4f); return v.normalized; }
+
+        // A tortuous walk: straight runs (mean runMean m) between kinks, each kink a random nudge plus a steady bias.
+        List<Vector3> Walk(Vector3 from, Vector3 dir, float length, Func<Vector3, Vector3> bias, float wander, float runMean, Func<Vector3, bool> stop)
         {
-            const float t0 = 0.008f;
-            float at = t0; int nCr = 7 + rng.Next(5);
-            for (int k = 0; k < nCr; k++)
+            var pts = new List<Vector3> { from }; Vector3 p = from, d = dir.normalized; float run = 0f;
+            for (float s = 0f; s < length; s += 1f)
             {
-                float amp = (k == 0 ? 1.2f : 0.4f + 0.6f * Rand()) * Mathf.Pow(0.86f, k), dec = 0.003f + 0.007f * Rand();
-                b.HiNoise(t => 900f, t => amp * Exp(t, dec) * Mathf.Clamp01(t * 20000f), at, 0.08f);
-                at += 0.004f + 0.016f * Rand();
+                if (run <= 0f) { d = (d + RandDir() * wander + bias(p)).normalized; run = -runMean * Mathf.Log(1e-4f + Rand()); }
+                run -= 1f; p += d;
+                if (p.z < 0f) { p.z = -p.z; d.z = Mathf.Abs(d.z); }
+                pts.Add(p);
+                if (stop != null && stop(p)) break;
             }
-            float tear = 0.45f + 0.3f * Rand();
-            Grains(b, 260, t0, t0 + tear, 0.002f, 0.01f, 700f, 7500f, 0.9f, 2.0f, 1.5f);
-            b.Band(t => ExpSweep(4200f, 600f, t / tear), 0.8f, t => 1.0f * Exp(t, 0.16f) * (0.5f + Perlin(t * 90f, k0)), t0, tear + 0.6f);
-            b.Rumble(t => ExpSweep(1400f, 140f, t / 0.5f), t => 0.55f * Exp(t, 0.5f) * Mathf.Clamp01(t * 300f), t0 + 0.012f, 3.5f);
-            b.Osc(Sine, t => ExpSweep(64f, 32f, t / 1.3f), t => 0.9f * Exp(t, 0.9f) * Mathf.Clamp01(t * 150f), t0 + 0.02f, 5f);
+            return pts;
         }
-        // the roll
-        float start = near ? 0.3f : 0.02f, span = L * (near ? 0.55f : 0.6f);
-        int peals = near ? 9 : 12;
-        for (int k = 0; k < peals; k++)
+        void AddSegs(List<Vector3> pts, Func<float, float> energy, bool main)
         {
-            float u = near ? Mathf.Pow(Rand(), 1.4f) : Rand();
-            float pAt = start + u * span, atk = near ? 0.06f + 0.3f * Rand() : 0.3f + 0.7f * Rand(), dec = 0.45f + 1.1f * Rand();
-            float amp = (near ? 0.5f : 0.45f) * Mathf.Lerp(1f, 0.3f, u) * (0.45f + 0.55f * Rand());
-            float fc = near ? 160f + 380f * Rand() : 90f + 170f * Rand();
-            float ks = k * 3.7f + k0;
-            b.Rumble(t => fc * (1f + 0.5f * (Perlin(t * 2.5f, ks) - 0.5f)),
-                     t => amp * (t < atk ? Smooth(t / atk) : Exp(t - atk, dec)) * (0.4f + 1.1f * Perlin(t * 6f + ks, 1.7f)), pAt, atk + dec * 6f);
+            for (int i = 1; i < pts.Count; i++) segs.Add(((pts[i - 1] + pts[i]) * 0.5f, energy(i / (float)pts.Count), main));
         }
-        // the bed under it all, and the house rattling with it
-        float bedDec = near ? 2.6f : 3.4f;
-        b.Rumble(t => 75f + 50f * Perlin(t * 0.9f, k0 + 5f), t => (near ? 0.45f : 0.55f) * Smooth(t / (near ? 0.25f : 1.4f)) * Exp(t, bedDec) * (0.5f + Perlin(t * 2.3f, k0 + 9f)), start * 0.5f, L);
-        if (near) Grains(b, 40, 0.1f, 2.2f, 0.004f, 0.015f, 1800f, 4200f, 0.05f, 1.6f, 6f);   // window panes buzzing
-        if (!near) { var f1 = new Svf(); var f2 = new Svf(); b.Filter(x => f2.Lp(f1.Lp(x, 700f, 0.7f), 900f, 0.7f)); }
-        var hp = new Svf(); b.Filter(x => hp.Hp(x, 24f, 0.7f));
-        Saturate(b, near ? 1.5f : 1.2f);
-        Room(b, 3.2f, 0.86f, near ? 0.3f : 0.45f, 0.5f, 0.04f);
-        Save(name, b, peak, 1.5f);
+
+        Vector3 top;
+        if (!cloudOnly)
+        {
+            // the stroke, walked from where it hit the ground up into the cloud
+            var stroke = Walk(ground, Vector3.up, H * 2f, p => Vector3.up * 0.4f, 0.65f, 14f, p => p.z >= H);
+            AddSegs(stroke, u => 1f, true);
+            top = stroke[stroke.Count - 1];
+            // branches, forking off downward and out from the upper part of the stroke
+            int nb = 4 + rng.Next(4);
+            for (int k = 0; k < nb; k++)
+            {
+                var from = stroke[(int)(stroke.Count * (0.3f + 0.65f * Rand()))];
+                Vector3 h = Hdir(Rand() * Mathf.PI * 2f);
+                float len = 80f + 450f * Rand(), e0 = 0.25f + 0.2f * Rand();
+                var br = Walk(from, h + Vector3.down * 0.7f, len, p => h * 0.15f + Vector3.down * 0.2f, 0.7f, 10f, p => p.z < 30f);
+                AddSegs(br, u => e0 * (1f - 0.8f * u), false);
+            }
+        }
+        else top = Hdir(az) * D + Vector3.up * H;
+        // the channel inside the cloud: long, roughly level, weaker
+        {
+            Vector3 h = Hdir(az + (Rand() - 0.5f) * 2.4f + (cloudOnly ? 0f : Mathf.PI * 0.5f));
+            float len = cloudOnly ? 3500f + 1500f * Rand() : near ? 1500f + 800f * Rand() : 2500f + 1000f * Rand();
+            float zc = top.z, e0 = cloudOnly ? 0.7f : 0.5f;
+            var ic = Walk(top, h, len, p => h * 0.3f + Vector3.up * Mathf.Clamp((zc - p.z) * 0.002f, -0.3f, 0.3f), 0.6f, 18f, null);
+            AddSegs(ic, u => e0 * (0.6f + 0.4f * Perlin(u * 6f, seed * 0.01f)), cloudOnly);
+            if (cloudOnly)
+            {   // a second in-cloud channel branching off the first
+                var from = ic[ic.Count / 3]; Vector3 h2 = Hdir(az + Mathf.PI * (0.3f + Rand()));
+                AddSegs(Walk(from, h2, 1500f + 1000f * Rand(), p => h2 * 0.3f, 0.6f, 18f, null), u => 0.45f, false);
+            }
+        }
+
+        // ---- the pulses ----
+        Vector3 ear = new(0f, 0f, 1.5f);
+        float rMin = float.MaxValue; foreach (var s in segs) rMin = Mathf.Min(rMin, (s.p - ear).magnitude);
+        const int Bins = 14; const float BinStep = 1.22f;
+        var bins = new float[Bins][]; for (int k = 0; k < Bins; k++) bins[k] = new float[n];
+        // return strokes: the main channel lights up again tens of ms later, a bit weaker each time
+        var strokes = new List<(float at, float e)> { (0f, 1f) };
+        if (!cloudOnly) { float at = 0f; int extra = 2 + rng.Next(2); for (int k = 0; k < extra; k++) { at += 0.04f + 0.08f * Rand(); strokes.Add((at, 0.65f * Mathf.Pow(0.8f, k))); } }
+        float onset = 0.025f;
+        foreach (var s in segs)
+        {
+            float r = (s.p - ear).magnitude;
+            int bin = Mathf.Clamp((int)(Mathf.Log(r / rMin) / Mathf.Log(BinStep)), 0, Bins - 1);
+            var dst = bins[bin];
+            float rr = r / 100f;
+            foreach (var (sAt, sE) in strokes)
+            {
+                if (sAt > 0f && !s.main) continue;
+                float e = s.e * sE;
+                float T = 0.0024f * Mathf.Sqrt(e) * Mathf.Pow(rr, 0.25f) * (0.85f + 0.3f * Rand());   // half-length of the N-wave
+                float A = e / Mathf.Pow(rr, 1.1f);
+                float t0 = onset + sAt + (r - rMin) / C;
+                int i0 = (int)(t0 * SR), len = Mathf.Max(2, (int)(2f * T * SR));
+                if (i0 >= n) continue;
+                for (int i = 0; i < len && i0 + i < n; i++) dst[i0 + i] += A * (1f - 2f * i / (float)len);   // + to -: the N
+            }
+        }
+        // the air: each distance band low-passed for how far it travelled
+        var mix = new float[n];
+        for (int k = 0; k < Bins; k++)
+        {
+            float r = rMin * Mathf.Pow(BinStep, k + 0.5f);
+            float fc = Mathf.Clamp(14000f * Mathf.Pow(r / 100f, -0.75f), 250f, 16000f);
+            var f1 = new Svf(); var f2 = new Svf(); var x = bins[k];
+            for (int i = 0; i < n; i++) mix[i] += f2.Lp(f1.Lp(x[i], fc, 0.6f), fc * 1.4f, 0.6f);
+        }
+        { var hp = new Svf(); for (int i = 0; i < n; i++) mix[i] = hp.Hp(mix[i], 22f, 0.7f); }
+
+        // ---- the land: echoes back off hills, trees and houses, dull and scattered over a few seconds ----
+        {
+            var dull = new float[n]; var l1 = new Svf(); var l2 = new Svf();
+            for (int i = 0; i < n; i++) dull[i] = l2.Lp(l1.Lp(mix[i], 900f, 0.6f), 900f, 0.6f);
+            var echo = new float[n];
+            for (int k = 0; k < 48; k++)
+            {
+                float d = 0.12f + 4f * Mathf.Pow(Rand(), 1.4f), g = (near ? 0.5f : 0.4f) * Mathf.Exp(-d / 1.6f) * (0.3f + 0.7f * Rand()) * (Rand() < 0.5f ? -1f : 1f);
+                int di = (int)(d * SR);
+                for (int i = di; i < n; i++) echo[i] += dull[i - di] * g;
+            }
+            for (int i = 0; i < n; i++) mix[i] += echo[i];
+        }
+
+        // ---- inside the house: the walls and glass take the top off; the panes rattle on the peaks ----
+        var b = new Buf(L);
+        {
+            var l1 = new Svf(); var l2 = new Svf();
+            float fc = near ? 5000f : 2200f;   // through the glass, a near crack keeps its edge
+            for (int i = 0; i < n; i++) b.s[i] = l2.Lp(l1.Lp(mix[i], fc, 0.6f), fc * 1.6f, 0.6f);
+        }
+        float pk = Peak(b.s); for (int i = 0; i < n; i++) b.s[i] /= pk;
+        Saturate(b, near ? 2.2f : cloudOnly ? 3.5f : 1.8f);   // ears and walls flatten the loudest claps a little
+        {
+            var env = new float[n]; float e = 0f;
+            for (int i = 0; i < n; i++) { float a = Mathf.Abs(b.s[i]); e += (a - e) * (a > e ? 0.01f : 0.0004f); env[i] = e; }
+            float emax = 0f; foreach (var v in env) emax = Mathf.Max(emax, v);
+            const float Th = 0.3f;
+            for (int i = 0; i < n; i += 64)
+            {
+                float u = env[i] / emax;
+                if (u <= Th || Rand() > (u - Th) * 0.35f) continue;
+                float at = i / (float)SR, len = 0.002f + 0.006f * Rand(), fcR = ExpSweep(1400f, 4200f, Rand()), amp = (near ? 0.12f : 0.05f) * u * (0.4f + 0.6f * Rand());
+                b.Band(t => fcR, 3f, t => amp * Hann(t / len) * 2f, at, len);   // a pane buzzing in its frame
+            }
+        }
+        Room(b, 2.4f, 0.8f, near ? 0.18f : 0.25f, 0.55f, 0.01f);
+        Save(name, b, peak, 1.4f);
     }
 
     // Heavy rain on old glass, a 10 s seamless loop: the wash of the downpour outside, thousands of small drops
@@ -1464,7 +1572,7 @@ public static class ManorAudio
         Thunder("thunder_near_0", true, 101, 8.5f, Ceiling);
         Thunder("thunder_near_1", true, 202, 9.5f, Ceiling);
         Thunder("thunder_far_0", false, 303, 9f, 0.55f);
-        Thunder("thunder_far_1", false, 404, 10.5f, 0.5f);
+        Thunder("thunder_far_1", false, 404, 10.5f, 0.5f, cloudOnly: true);
         RainWindow();
         ClockToll();
         FloorCreak("floor_creak_0", 11, 0.03f, 0.45f, 55f, 140f, 1f, 0.9f, false);
