@@ -186,10 +186,11 @@ public static class StreetProps
             log.Append($"placed {name} at {ground}\n");
         }
         var dumpFoot = new Vector2(1.85f, 0.35f); var canFoot = new Vector2(0.6f, 0.2f);
-        // West corner block: a dumpster. Cross-street sidewalk beside the building: a pair of cans behind the pole.
+        // West corner block: a dumpster. Cross-street sidewalk beside the building: a pair of cans behind the pole, low enough
+        // down the sidewalk that the wire from the pole to the building passes above their lids, not across them.
         Place("Dumpster", dump, new Vector2(-6.6f, 1.4f), dumpFoot, 2.1f);
-        Place("TrashCan", canFull, new Vector2(1.6f, 3.6f), canFoot, 0.85f);
-        Place("TrashCan (1)", can, new Vector2(2.3f, 3.3f), canFoot, 0.85f, flip: true);
+        Place("TrashCan", canFull, new Vector2(1.6f, 2.55f), canFoot, 0.85f);
+        Place("TrashCan (1)", can, new Vector2(2.3f, 2.25f), canFoot, 0.85f, flip: true);
         // South sidewalk: a second dumpster and a can.
         Place("Dumpster (1)", dump, new Vector2(5.0f, -5.35f), dumpFoot, 2.1f, flip: true);
         Place("TrashCan (2)", can, new Vector2(6.55f, -5.5f), canFoot, 0.85f);
