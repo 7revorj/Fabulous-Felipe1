@@ -24,7 +24,7 @@ namespace Ghastly
         {
             "! FABULOUS FELIPE", "ESCAPE FROM MADAME SATAN", "", "", "",
             "# STARRING", "FELIPE", "", "# WITH", "TREVOR", "MARINA", "", "",
-            "# THE BOSSES", "SHIA LABEOUF", "DJ BLACKOUT", "THE DEMON GARGOYLE", "", "",
+            "# THE BOSSES", "SHY LEBUFF", "DJ BLACKOUT", "THE DEMON GARGOYLE", "", "",
             "# AND", "OS CARAS", "THE BOUNCER", "THE RAVER", "THE HOODED CULTIST", "", "",
             "# THE LEVELS", "THE DARK MANOR", "THE BASEMENT", "THE DUNGEON", "RUA 1033", "", "",
             "# ART", "PIXEL ART WITH SPRITECOOK", "", "# MADE WITH", "UNITY", "", "", "",

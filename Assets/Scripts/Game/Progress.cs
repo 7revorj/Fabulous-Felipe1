@@ -22,7 +22,7 @@ namespace Ghastly
             new("Manor", "THE DARK MANOR"),
             new("Basement", "THE BASEMENT"),
             new("Dungeon", "THE DUNGEON"),
-            new("Brawler", "THE STREET"),
+            new("Brawler", "THE ESCAPE"),
         };
 
         const string ReachedKey = "progress.reached", LastKey = "progress.last", FinishedKey = "progress.finished";

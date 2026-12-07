@@ -6578,7 +6578,7 @@ MonoBehaviour:
     bossSubtitle: 
     bossMusic: 
     bossIntro: 1.8
-  - name: Shia LaBeouf
+  - name: Shy LeBuff
     triggerX: 64.5
     arena:
       serializedVersion: 2
@@ -6594,7 +6594,7 @@ MonoBehaviour:
       position: {x: 72, y: -1.42}
       wave: 0
       boss: 1
-    bossTitle: SHIA LABEOUF
+    bossTitle: SHY LEBUFF
     bossSubtitle: Actual cannibal
     bossMusic: music_boss
     bossIntro: 1.8

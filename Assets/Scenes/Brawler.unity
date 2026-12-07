@@ -6494,7 +6494,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ghastly.LevelCard
   number: 1
-  title: THE STREET
+  title: THE ESCAPE
   subtitle: Rua 1033, under the full moon
   autoDelay: 0.4
   hold: 2.6

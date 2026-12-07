@@ -400,7 +400,7 @@ public static class DungeonStage
         }
 
         // Os Caras only: the gargoyle is saved for the final boss. The one in the wife-beater (Caras_Tank) is out of the
-        // regular rotation: he's Shia LaBeouf, the boss of this level, waiting at the foot of the ladder.
+        // regular rotation: he's Shy LeBuff, the boss of this level, waiting at the foot of the ladder.
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
             track = Prefab("OsCaras/Caras_Track"), shia = Prefab("Bosses/ShiaLabeouf");
         // The hooded cultist: a swift skirmisher who keeps his distance and throws hexes. One per room, the room's mini-boss.
@@ -427,7 +427,7 @@ public static class DungeonStage
                 (cultist, new Vector2(42f, -1.0f), 1),
                 (ghost, new Vector2(48f, -2.8f), 1),
             }),
-            ("Shia LaBeouf", 64.5f, 60f, 60f, -1f, new[]
+            ("Shy LeBuff", 64.5f, 60f, 60f, -1f, new[]
             {
                 (shia, new Vector2(72f, -1.8f), 0),
             }),
@@ -442,7 +442,7 @@ public static class DungeonStage
             SetArray(e.FindPropertyRelative("closeOnEnter"), new[] { gates[f.back] });
             SetArray(e.FindPropertyRelative("openOnClear"), f.fwd >= 0f ? new[] { gates[f.fwd] } : new DungeonGate[0]);
             bool bossRoom = f.spawns.Any(sp => sp.p == shia);
-            e.FindPropertyRelative("bossTitle").stringValue = bossRoom ? "SHIA LABEOUF" : "";
+            e.FindPropertyRelative("bossTitle").stringValue = bossRoom ? "SHY LEBUFF" : "";
             e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Actual cannibal" : "";
             e.FindPropertyRelative("bossMusic").stringValue = bossRoom ? "music_boss" : "";
             e.FindPropertyRelative("bossIntro").floatValue = 1.8f;

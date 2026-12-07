@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 // dance floor among a silhouetted crowd in fog and strobe, and leaves through an old iron door down into the dungeon.
 //   BasementStage.BuildScene()  builds Assets/Scenes/Basement.unity, puts the build order at
 //                               Title -> Basement -> Dungeon -> Brawler and starts the game from it.
-//   BasementStage.LevelCards()  adds the "LEVEL 1 / THE STREET" card to Brawler (the dungeon's comes from DungeonStage).
+//   BasementStage.LevelCards()  adds the "LEVEL 1 / THE ESCAPE" card to Brawler (the dungeon's comes from DungeonStage).
 // Art comes from Assets/Sprites/Basement (AgentScripts/BasementArt.cs); anything missing gets a flat placeholder in
 // Assets/Sprites/BasementPlaceholder. The fog/beams/strobe and enemy silhouettes come from ClubAtmosphere and
 // ClubSilhouette when those scripts exist; until then BasementFallbackFx and a dark tint stand in.
@@ -652,7 +652,7 @@ public static class BasementStage
         var card = gm.AddComponent<LevelCard>();
         var so = new SerializedObject(card);
         so.FindProperty("number").intValue = 1;
-        so.FindProperty("title").stringValue = "THE STREET";
+        so.FindProperty("title").stringValue = "THE ESCAPE";
         so.FindProperty("subtitle").stringValue = "Rua 1033, under the full moon";
         so.FindProperty("autoDelay").floatValue = 0.4f;
         so.ApplyModifiedPropertiesWithoutUndo();
