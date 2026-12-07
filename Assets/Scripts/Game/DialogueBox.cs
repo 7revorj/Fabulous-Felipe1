@@ -21,6 +21,8 @@ namespace Ghastly
         public float Bars { get; set; }                       // letterbox, 0..1
         public float Fade { get; set; }                       // black, 0..1
         public bool Showing => showing;
+        /// <summary>Whether a key press finishes / dismisses the line. Off for lines said mid-fight, where the same keys attack.</summary>
+        public bool Skippable { get; set; } = true;
 
         bool showing;
         string speaker, text;
@@ -86,7 +88,7 @@ namespace Ghastly
             yield return null;
             while (shown < text.Length)
             {
-                if (Pressed()) { shown = text.Length; break; }
+                if (Skippable && Pressed()) { shown = text.Length; break; }
                 acc += Time.unscaledDeltaTime * cps;
                 while (acc >= 1f && shown < text.Length)
                 {
@@ -101,13 +103,16 @@ namespace Ghastly
             yield return null;
             for (float t = 0f; t < hold; t += Time.unscaledDeltaTime)
             {
-                if (Pressed()) break;
+                if (Skippable && Pressed()) break;
                 yield return null;
             }
             Sfx.Play("title_swish", 0.25f, 1.6f, 0.05f);
             for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.14f) { boxIn = t; yield return null; }
             showing = false; boxIn = 0f;
         }
+
+        /// <summary>Takes the box straight down (e.g. the speaker was knocked out mid-line); stop the Say coroutine too.</summary>
+        public void Hide() { showing = false; boxIn = 0f; }
 
         static bool Pressed() =>
             (Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame

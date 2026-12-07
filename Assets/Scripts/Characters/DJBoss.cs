@@ -73,7 +73,13 @@ namespace Ghastly
         [SerializeField] string frenzyMusic = "music_djboss_fast";
 
         [Header("Speech")]
+        [Tooltip("Height above his root of the count-in numbers.")]
         [SerializeField] float speechHeight = 2.4f;
+        [Tooltip("His lines go in the DialogueBox (as in the ending), with this name tab, colour and voice blip pitch, " +
+                 "and Resources/UI/Portrait_DJBlackout as his face.")]
+        [SerializeField] string speakerName = "DJ Blackout";
+        [SerializeField] Color speakerColor = new(0.55f, 0.95f, 1f);
+        [SerializeField] float speakerPitch = 0.7f;
         [SerializeField] Material unlit;
 
         public bool Active { get; private set; }
@@ -91,9 +97,12 @@ namespace Ghastly
         bool frenzyPending, started, windup;
         float poseUntil, blindTarget, softGlow;
         Sprite pose;
-        string speech, countdown;
-        float speechUntil, speechStart, countAt;
-        GUIStyle speechStyle, countStyle;
+        string countdown;
+        float countAt;
+        GUIStyle countStyle;
+        DialogueBox box;
+        Coroutine talking;
+        static Sprite portrait;
         Sprite ring;
         Texture2D hole;
         SpriteRenderer telegraph;
@@ -134,12 +143,27 @@ namespace Ghastly
             health.Immune = false;
         }
 
-        /// <summary>Shows a line of speech over his head for a while.</summary>
-        public void Say(string line, float seconds)
+        /// <summary>
+        /// One of his lines in the dialogue box, waiting until it has been read. `skippable`: a key finishes it
+        /// (cutscene lines); off for lines said mid-fight, where the same keys attack.
+        /// </summary>
+        public System.Collections.IEnumerator Speak(string line, bool skippable = true)
         {
-            speech = line;
-            speechStart = Time.time;
-            speechUntil = Time.time + seconds;
+            if (string.IsNullOrEmpty(line)) yield break;
+            if (!box) box = DialogueBox.On(gameObject);
+            if (!portrait) portrait = Resources.Load<Sprite>("UI/Portrait_DJBlackout");
+            box.Skippable = skippable;
+            // The bust inside the portrait's own 4 px frame (80 px), so the box's gold frame isn't doubled.
+            var face = new DialogueBox.Face { sprite = portrait, region = new Rect(0.05f, 0.05f, 0.9f, 0.9f) };
+            yield return box.Say(speakerName, speakerColor, line, speakerPitch, face);
+            box.Skippable = true;
+        }
+
+        /// <summary>Says a line in the dialogue box without waiting (mid-fight): not skippable, the fight goes on.</summary>
+        public void Say(string line)
+        {
+            if (talking != null) StopCoroutine(talking);
+            talking = StartCoroutine(Speak(line, skippable: false));
         }
 
         /// <summary>Big arms-up pose, for the name card.</summary>
@@ -276,7 +300,7 @@ namespace Ghastly
             pattern = PhaseTwo;
             patternPos = -1;
             ShowOff(Beats(4f));
-            Say(frenzyShout, Beats(4f));
+            Say(frenzyShout);
             Sfx.Play("big_roar", 0.8f, 1.25f, 0f);
             Sfx.Play("boss_slam", 0.9f, 0.6f, 0f);
             if (cam) cam.Shake(0.25f, 0.6f);
@@ -301,7 +325,8 @@ namespace Ghastly
         {
             Active = false;
             blindTarget = 0f;
-            speech = null; countdown = null;
+            countdown = null;
+            if (box) box.Hide();
             ShowTelegraph(false);
             if (flash) flash.BaseColor = Color.white;
             foreach (var w in waves) if (w.r) Destroy(w.r.gameObject);
@@ -490,19 +515,6 @@ namespace Ghastly
                 GUI.Label(r, countdown, countStyle);
             }
 
-            // Speech.
-            if (!string.IsNullOrEmpty(speech) && Time.time <= speechUntil)
-            {
-                speechStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
-                speechStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.038f);
-                float pop = Mathf.Clamp01((Time.time - speechStart) / 0.12f);
-                float fade = Mathf.Clamp01((speechUntil - Time.time) / 0.3f);
-                var r = new Rect(head.x - 300f, Screen.height - head.y - 30f * pop, 600f, 50f);
-                speechStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f * fade);
-                GUI.Label(new Rect(r.x + 3, r.y + 3, r.width, r.height), speech, speechStyle);
-                speechStyle.normal.textColor = new Color(0.55f, 0.95f, 1f, fade);
-                GUI.Label(r, speech, speechStyle);
-            }
             GUI.color = Color.white;
         }
     }
