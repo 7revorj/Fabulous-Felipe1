@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Ghastly
 {
     /// <summary>
-    /// The "LEVEL 3 / THE BASEMENT" card. Levels count down to the finale: 3 the basement, 2 the dungeon,
-    /// 1 the street. Shows by itself after a delay, or when a level script calls Show (after its intro).
+    /// The "THE BASEMENT" title card (no level number on screen; number only picks the art). Levels count down to
+    /// the finale: 3 the basement, 2 the dungeon, 1 the street. Shows by itself after a delay, or when a level script calls Show (after its intro).
     /// A framed pixel-art scene of the level sits above the title: Resources/UI/LevelCard_&lt;number&gt;
     /// (AgentScripts/UiArt.cs) unless the art field names another.
     /// </summary>
@@ -20,7 +20,7 @@ namespace Ghastly
         [SerializeField] Texture2D art;
 
         float shownAt = -99f;
-        GUIStyle numStyle, titleStyle, subStyle;
+        GUIStyle titleStyle, subStyle;
 
         public float Duration => hold + 1.4f;
 
@@ -37,10 +37,8 @@ namespace Ghastly
             float t = Time.time - shownAt;
             if (t < 0f || t > hold + 1.4f) return;
             float a = Mathf.Clamp01(t / 0.5f) * Mathf.Clamp01((hold + 1.4f - t) / 0.9f);
-            numStyle ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            titleStyle ??= new GUIStyle(numStyle);
+            titleStyle ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             subStyle ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleCenter };
-            numStyle.fontSize = Mathf.RoundToInt(Screen.height / 26f);
             titleStyle.fontSize = Mathf.RoundToInt(Screen.height / 11f);
             subStyle.fontSize = Mathf.RoundToInt(Screen.height / 34f);
 
@@ -58,10 +56,9 @@ namespace Ghastly
             }
             // A dark band behind the text so it reads over fog and strobe.
             GUI.color = new Color(0f, 0f, 0f, 0.55f * a);
-            GUI.DrawTexture(new Rect(0, y - Screen.height * 0.05f, Screen.width, Screen.height * 0.27f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(0, y, Screen.width, Screen.height * 0.22f), Texture2D.whiteTexture);
             // The title tracks in a little as it appears.
             float spread = Mathf.Lerp(30f, 0f, Mathf.Clamp01(t / 0.8f));
-            Label(new Rect(0, y, Screen.width, Screen.height * 0.05f), $"LEVEL {number}", numStyle, new Color(1f, 0.82f, 0.35f, a), 0f);
             Label(new Rect(-spread, y + Screen.height * 0.05f, Screen.width + spread * 2f, Screen.height * 0.11f), title, titleStyle, new Color(0.95f, 0.93f, 1f, a), 4f);
             if (!string.IsNullOrEmpty(subtitle))
                 Label(new Rect(0, y + Screen.height * 0.165f, Screen.width, Screen.height * 0.04f), subtitle, subStyle, new Color(0.85f, 0.6f, 0.9f, a), 0f);
