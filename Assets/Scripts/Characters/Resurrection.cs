@@ -243,6 +243,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (subtitleAlpha <= 0f) return;
             subtitleStyle ??= new GUIStyle(GUI.skin.label)
             {

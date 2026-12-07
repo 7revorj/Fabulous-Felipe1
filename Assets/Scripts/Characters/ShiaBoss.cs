@@ -112,6 +112,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (string.IsNullOrEmpty(speech) || Time.time > speechUntil || health.IsDead) return;
             var c = Camera.main;
             if (!c) return;

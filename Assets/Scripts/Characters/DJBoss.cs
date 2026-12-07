@@ -475,6 +475,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             var c = Camera.main;
             if (!c) return;
             GUI.depth = 10;   // under the level's HUD

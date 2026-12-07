@@ -122,6 +122,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (Event.current.type != EventType.Repaint) return;
             float u = Screen.height / VH, vw = Screen.width / u;
             var old = GUI.matrix;

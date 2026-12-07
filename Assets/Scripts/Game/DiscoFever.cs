@@ -243,6 +243,7 @@ namespace Ghastly
         // A draining rainbow bar under the HP readout.
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             if (!health || ending) return;
             float left = health.ShieldLeft, frac = left / Duration;
             label ??= new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };

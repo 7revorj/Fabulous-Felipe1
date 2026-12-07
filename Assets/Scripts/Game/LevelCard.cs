@@ -34,6 +34,7 @@ namespace Ghastly
 
         void OnGUI()
         {
+            if (PauseMenu.IsOpen) return;   // IMGUI draws over UI Toolkit: keep the pause menu on top
             float t = Time.time - shownAt;
             if (t < 0f || t > hold + 1.4f) return;
             float a = Mathf.Clamp01(t / 0.5f) * Mathf.Clamp01((hold + 1.4f - t) / 0.9f);
