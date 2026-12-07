@@ -89,7 +89,7 @@ namespace Ghastly
         [SerializeField] SpriteRenderer secretBookcase;
         [SerializeField] Sprite secretOpen;
         [SerializeField] Light2D stairGlow;
-        [Tooltip("Feet position at the foot of the hidden stair; walking here leaves the level.")]
+        [Tooltip("Feet position at the foot of the hidden staircase; walking here leaves the level.")]
         [SerializeField] Vector2 exitFeet = new(69f, 1.25f);
         [SerializeField] string nextScene = "Basement";
         [Tooltip("Plays as he goes down; its tail is the club track's lead-in, so the next scene loads as it ends.")]
@@ -333,7 +333,7 @@ namespace Ghastly
             if (stairGlow) stairGlow.enabled = true;
             if (atmosphere && secretBookcase) atmosphere.BatBurst((Vector2)secretBookcase.transform.position + Vector2.up * 1.6f, 7);
             Sfx.Play("bats_flutter", 0.6f);
-            ShowTitle("THE HIDDEN STAIR", "The music is coming from below");
+            ShowTitle("THE HIDDEN STAIRCASE", "The music is coming from below");
         }
 
         // Into the opening and down the stair: he shrinks into the dark as the club's bass rises out of the stairwell,
@@ -419,7 +419,7 @@ namespace Ghastly
 
             if (goAlpha > 0f && !Fighting && !Exiting && player)
             {
-                // The next fight's doorway, or once the chapel is done, the hidden stair.
+                // The next fight's doorway, or once the chapel is done, the hidden staircase.
                 Vector2 feet = Feet(player.transform);
                 Vector2 target = encounterIndex < encounters.Length ? new Vector2(encounters[encounterIndex].triggerX + 0.5f, feet.y) : exitFeet;
                 GoSign.Draw(goAlpha, feet, target);
