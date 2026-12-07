@@ -7,8 +7,8 @@ namespace Ghastly
 {
     /// <summary>
     /// The fake final boss, played by WaveManager between the manhole climb-out and the real boss intro.
-    /// An engine roars off-screen and Two Guys on Moto skid up the street: letterbox, "TWO GUYS ON MOTO / The Final
-    /// Boss", boss music, boss bar. They make drive-by passes at Felipe until a grab lands: hit-stop, "os caras robou
+    /// An engine roars off-screen and Two Guys on Moto skid up the street: letterbox, a "TWO GUYS ON MOTO" title card,
+    /// boss music, boss bar. They make drive-by passes at Felipe until a grab lands: hit-stop, "os caras robou
     /// sua celular!", and they ride off laughing with his phone held high. Felipe cries "Meu celular!", the rooftop
     /// rumbles, he jumps out of his skin, and the gargoyle's intro takes over. The theft line and Felipe's lines use the
     /// ending's DialogueBox (narration, and Felipe with his portrait). Built by AgentScripts/MotoBossSetup.cs.
@@ -22,7 +22,8 @@ namespace Ghastly
         [Tooltip("Felipe's face in the dialogue box (UI_Portrait on his sheet).")]
         [SerializeField] Sprite felipePortrait;
         [SerializeField] string title = MotoBoss.Title;
-        [SerializeField] string subtitle = "The Final Boss";
+        [Tooltip("Optional line under the title card; empty shows the title alone.")]
+        [SerializeField] string subtitle = "";
         [SerializeField] string stolen = "os caras robou sua celular!";
         [SerializeField] string relief = "Meu celular!";
         [SerializeField] string startled = "!?";
@@ -199,7 +200,7 @@ namespace Ghastly
                 titleStyle.normal.textColor = new Color(1f, 0.22f, 0.15f, titleAlpha);
                 GUI.Label(r, titleText, titleStyle);
                 subStyle.normal.textColor = new Color(1f, 0.85f, 0.75f, titleAlpha);
-                GUI.Label(new Rect(0, y + th, Screen.width, Screen.height * 0.05f), subText, subStyle);
+                if (!string.IsNullOrEmpty(subText)) GUI.Label(new Rect(0, y + th, Screen.width, Screen.height * 0.05f), subText, subStyle);
             }
 
             GUI.color = Color.white;
