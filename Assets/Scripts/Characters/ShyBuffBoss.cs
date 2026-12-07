@@ -8,15 +8,15 @@ namespace Ghastly
     /// a LeapAttack for jumping out of the dark); this adds his voice and his second phase. When his health drops to the
     /// threshold he finishes what he's doing, plants his feet and screams (shoving Felipe back), and comes back in a
     /// frenzy: red in the face, faster on his feet, shooting and leaping far more often.
-    /// Built by AgentScripts/ShiaBossSetup.cs.
+    /// Built by AgentScripts/ShyBuffBossSetup.cs.
     /// </summary>
     [RequireComponent(typeof(Health), typeof(EnemyBrain))]
-    public class ShiaBoss : MonoBehaviour
+    public class ShyBuffBoss : MonoBehaviour
     {
         [SerializeField, Range(0f, 1f)] float threshold = 0.5f;
         [SerializeField] string frenzyShout = "JUST DO IT!!";
         [Tooltip("Voice clip in Resources/Sfx for the frenzy shout. If it is there it plays over a quieter roar; if not, just the roar.")]
-        [SerializeField] string frenzyVoice = "shia_just_do_it";
+        [SerializeField] string frenzyVoice = "shybuff_just_do_it";
         [SerializeField] float shoutTime = 1.5f;
         [SerializeField] Color frenzyTint = new(1f, 0.68f, 0.62f);
         [SerializeField] float frenzySpeed = 1.35f;

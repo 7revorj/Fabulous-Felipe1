@@ -6,7 +6,7 @@ using UnityEngine;
 // Puts the new regular enemies (Bouncer, Raver, Cultist, Ghost; see NewEnemies.cs) into the saved Basement, Dungeon and Manor
 // scenes without rebuilding them: only the named encounters' spawn lists are replaced, everything else in the scene is
 // left as it is. The lists match the fights tables in BasementStage / DungeonStage / ManorStage, so a later rebuild from
-// those scripts gives the same spawns. Caras_Tank (Shia) and the gargoyle stay out of regular spawns. Re-runnable:
+// those scripts gives the same spawns. Caras_Tank (ShyBuff) and the gargoyle stay out of regular spawns. Re-runnable:
 //   NewEnemySpawns.All()
 public static class NewEnemySpawns
 {

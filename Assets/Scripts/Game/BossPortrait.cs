@@ -21,7 +21,7 @@ namespace Ghastly
         public static Texture2D For(Health boss)
         {
             if (!boss) return null;
-            string key = boss.GetComponent<ShiaBoss>() ? "Shia"
+            string key = boss.GetComponent<ShyBuffBoss>() ? "ShyBuff"
                        : boss.GetComponent<GargoyleEnrage>() ? "Gargoyle"
                        : boss.GetComponent<DJBoss>() ? "DJBlackout"
                        : boss.name.Replace("(Clone)", "").Trim();

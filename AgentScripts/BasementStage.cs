@@ -558,7 +558,7 @@ public static class BasementStage
         }
 
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
-            track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is Shia (the dungeon's boss), the gargoyle the finale
+            track = Prefab("OsCaras/Caras_Track");   // regular Os Caras only: the Tank is ShyBuff (the dungeon's boss), the gargoyle the finale
         // The club's own: the bouncer (grabs and throws) and ravers who dash in out of the fog at the arena's edges.
         GameObject bouncer = Need("OsCaras/Bouncer"), raver = Need("OsCaras/Raver");
         var fights = new (string name, float trigger, float x0, float[] close, float[] open, (GameObject p, Vector2 at, int wave)[] spawns)[]

@@ -402,14 +402,14 @@ public static class DungeonStage
         // Os Caras only: the gargoyle is saved for the final boss. The one in the wife-beater (Caras_Tank) is out of the
         // regular rotation: he's Shy LeBuff, the boss of this level, waiting at the foot of the ladder.
         GameObject cap = Prefab("OsCaras/Caras_Cap"), afro = Prefab("OsCaras/Caras_Afro"), big = Prefab("OsCaras/Caras_Big"),
-            track = Prefab("OsCaras/Caras_Track"), shia = Prefab("Bosses/ShiaLabeouf");
+            track = Prefab("OsCaras/Caras_Track"), shyBuff = Prefab("Bosses/ShyBuff");
         // The hooded cultist: a swift skirmisher who keeps his distance and throws hexes. One per room, the room's mini-boss.
         GameObject cultist = Prefab("OsCaras/Cultist");
         if (!cultist) throw new System.Exception("Assets/Prefabs/OsCaras/Cultist.prefab is missing: run NewEnemies.All first");
         // The shackled ghost: hovers in, phases out of reach, then lunges with a chill swipe.
         GameObject ghost = Prefab("OsCaras/Ghost");
         if (!ghost) throw new System.Exception("Assets/Prefabs/OsCaras/Ghost.prefab is missing: run NewEnemies.Ghost first");
-        if (!shia) throw new System.Exception("Assets/Prefabs/Bosses/ShiaLabeouf.prefab is missing: run ShiaBossSetup.All first");
+        if (!shyBuff) throw new System.Exception("Assets/Prefabs/Bosses/ShyBuff.prefab is missing: run ShyBuffBossSetup.All first");
         // fwd < 0: no gate ahead to open. boss: the spawn that gets the name card, boss bar and K.O.
         var fights = new (string name, float trigger, float x0, float back, float fwd, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
@@ -429,7 +429,7 @@ public static class DungeonStage
             }),
             ("Shy LeBuff", 64.5f, 60f, 60f, -1f, new[]
             {
-                (shia, new Vector2(72f, -1.8f), 0),
+                (shyBuff, new Vector2(72f, -1.8f), 0),
             }),
         };
         var ep = lso.FindProperty("encounters"); ep.arraySize = fights.Length;
@@ -441,7 +441,7 @@ public static class DungeonStage
             e.FindPropertyRelative("arena").rectValue = new Rect(f.x0, Bottom, Mathf.Min(20f, W - f.x0), Top - Bottom);
             SetArray(e.FindPropertyRelative("closeOnEnter"), new[] { gates[f.back] });
             SetArray(e.FindPropertyRelative("openOnClear"), f.fwd >= 0f ? new[] { gates[f.fwd] } : new DungeonGate[0]);
-            bool bossRoom = f.spawns.Any(sp => sp.p == shia);
+            bool bossRoom = f.spawns.Any(sp => sp.p == shyBuff);
             e.FindPropertyRelative("bossTitle").stringValue = bossRoom ? "SHY LEBUFF" : "";
             e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Actual cannibal" : "";
             e.FindPropertyRelative("bossMusic").stringValue = bossRoom ? "music_boss" : "";
@@ -457,7 +457,7 @@ public static class DungeonStage
                 s.FindPropertyRelative("prefab").objectReferenceValue = f.spawns[j].p;
                 s.FindPropertyRelative("position").vector2Value = f.spawns[j].at + Vector2.up * FeetToRoot;
                 s.FindPropertyRelative("wave").intValue = f.spawns[j].wave;
-                s.FindPropertyRelative("boss").boolValue = f.spawns[j].p == shia;
+                s.FindPropertyRelative("boss").boolValue = f.spawns[j].p == shyBuff;
             }
         }
         lso.ApplyModifiedPropertiesWithoutUndo();
