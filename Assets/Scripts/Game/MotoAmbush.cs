@@ -10,8 +10,8 @@ namespace Ghastly
     /// An engine roars off-screen and Two Guys on Moto skid up the street: letterbox, "TWO GUYS ON MOTO / The Final
     /// Boss", boss music, boss bar. They make drive-by passes at Felipe until a grab lands: hit-stop, "os caras robou
     /// sua celular!", and they ride off laughing with his phone held high. Felipe cries "Meu celular!", the rooftop
-    /// rumbles, he jumps out of his skin, and the gargoyle's intro takes over. The theft line and Felipe's lines use the
-    /// ending's DialogueBox (narration, and Felipe with his portrait). Built by AgentScripts/MotoBossSetup.cs.
+    /// rumbles, he jumps out of his skin, and the gargoyle's intro takes over. Their "Olha cel-u-laaaaar!" in the stand-off,
+    /// the theft line and Felipe's lines use the ending's DialogueBox (the bikers' and Felipe's portraits, narration). Built by AgentScripts/MotoBossSetup.cs.
     /// </summary>
     public class MotoAmbush : MonoBehaviour
     {
@@ -23,6 +23,11 @@ namespace Ghastly
         [SerializeField] Sprite felipePortrait;
         [SerializeField] string title = MotoBoss.Title;
         [SerializeField] string subtitle = "The Final Boss";
+        [Tooltip("What they shout in the stand-off, eyeing his phone, before the title card.")]
+        [SerializeField] string bikersLine = "Olha cel-u-laaaaar!";
+        [Tooltip("Their name tab colour and voice blip pitch in the dialogue box (face: Resources/UI/Portrait_TwoGuysOnMoto).")]
+        [SerializeField] Color bikersColor = new(1f, 0.66f, 0.3f);
+        [SerializeField] float bikersPitch = 1.2f;
         [SerializeField] string stolen = "os caras robou sua celular!";
         [SerializeField] string relief = "Meu celular!";
         [SerializeField] string startled = "!?";
@@ -82,6 +87,12 @@ namespace Ghastly
             yield return new WaitForSeconds(standoff * 0.55f);
             Sfx.Play("moto_rev", 0.55f, 1.05f, 0f);
             yield return new WaitForSeconds(standoff * 0.45f);
+            // They've spotted his phone.
+            if (!string.IsNullOrEmpty(bikersLine))
+            {
+                var face = new DialogueBox.Face { sprite = Resources.Load<Sprite>("UI/Portrait_TwoGuysOnMoto"), region = new Rect(0.05f, 0.05f, 0.9f, 0.9f) };
+                yield return box.Say(MotoBoss.Title, bikersColor, bikersLine, bikersPitch, face);
+            }
 
             // 2. The title card, played completely straight.
             Music.Stop(0.3f);
