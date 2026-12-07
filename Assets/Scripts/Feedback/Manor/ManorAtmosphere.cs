@@ -63,7 +63,7 @@ namespace Ghastly
         [Tooltip("How far off each strike is, as a sound delay (random in this range): shorter is nearer, a brighter flash and louder thunder. Passed with the Thunder event.")]
         [SerializeField] Vector2 thunderDelay = new(0.3f, 1.5f);
         [Tooltip("Seconds from the flash to the Thunder event, every strike.")]
-        [SerializeField] float thunderAfter = 1f;
+        [SerializeField] float thunderAfter = 0.5f;
         [SerializeField] Color lightningColor = new(0.86f, 0.84f, 1f);
         [Tooltip("Faint stormlight through the glass between strikes (0 = black windows).")]
         [SerializeField, Range(0f, 1f)] float moonlight = 0.14f;
