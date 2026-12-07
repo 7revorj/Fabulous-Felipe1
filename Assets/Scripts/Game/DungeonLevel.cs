@@ -35,6 +35,12 @@ namespace Ghastly
         public string bossMusic = "music_boss";
         [Tooltip("Seconds the boss stands and shows off before he starts fighting.")]
         public float bossIntro = 1.6f;
+        [Tooltip("A ritual in progress (CultistRitual): the wave-0 spawns stand at their places from the start, chanting " +
+                 "over a glowing circle, and Felipe walking in breaks it up instead of them walking in.")]
+        public bool ritual;
+        [Tooltip("The ritual circle painted on the floor (DungeonArt.RitualCircle): centre, and the ellipse's radii.")]
+        public Vector2 ritualCentre, ritualRadii;
+        [NonSerialized] public CultistRitual live;
     }
 
     [Serializable]
@@ -96,6 +102,14 @@ namespace Ghastly
             Music.Play("music_dungeon", 2f);   // the street theme comes back as Felipe climbs out
             nextDrip = Time.time + UnityEngine.Random.Range(1.5f, 4f);
             if (card) areaShown = 0;
+            // Rooms where something's already going on when Felipe gets there.
+            foreach (var e in encounters)
+            {
+                if (!e.ritual) continue;
+                var here = new System.Collections.Generic.List<(GameObject, Vector2)>();
+                foreach (var s in e.spawns) if (s.wave == 0 && s.prefab) here.Add((s.prefab, s.position));
+                e.live = CultistRitual.Create(e.ritualCentre, e.ritualRadii, here);
+            }
             if (entryFrom != Vector2.zero && player) StartCoroutine(Enter());
             else if (card) card.Show();
         }
@@ -201,7 +215,8 @@ namespace Ghastly
             Fighting = true;
             foreach (var g in e.closeOnEnter) if (g) g.Close();
             if (cameraFollow) cameraFollow.Bounds = e.arena;
-            yield return new WaitForSeconds(0.6f);
+            if (e.live) yield return e.live.Interrupt(player ? player.transform : null);   // he walks in on them
+            else yield return new WaitForSeconds(0.6f);
 
             int last = 0;
             foreach (var s in e.spawns) last = Mathf.Max(last, s.wave);
@@ -210,6 +225,7 @@ namespace Ghastly
                 foreach (var s in e.spawns)
                 {
                     if (s.wave != w || !s.prefab || EnemyEntrance.InPlace(s.prefab)) continue;   // ghosts come last, below
+                    if (e.live && w == 0) continue;   // the ritual's cultists are already here
                     // In from off-screen; the boss walks all the way in before his name card comes up.
                     var spawned = EnemyEntrance.Spawn(this, s.prefab, s.position, out var walk);
                     if (s.boss) { yield return walk; yield return BossEntrance(e, spawned); }

@@ -38,6 +38,14 @@ public static class DungeonStage
     static readonly Vector2 EntryFrom = new(1.5f, 2.8f);   // feet, on the steps inside the stair arch
     const string BasementPath = "Assets/Scenes/Basement.unity";
     const float LadderTop = 5.7f;
+    // The Ossuary's painted ritual circle (DungeonArt.RitualC / RitualRx, RitualRy): the cultists' ritual is held on it.
+    static readonly Vector2 RitualC = new(30f, -2.0f), RitualR = new(3.1f, 2.4f);
+    // Feet on the k-th point of its star (k = 0 at the top, going anticlockwise), just inside the candle stubs.
+    static Vector2 RitualPoint(int k)
+    {
+        float a = (90f + 72f * k) * Mathf.Deg2Rad;
+        return RitualC + new Vector2(Mathf.Cos(a) * RitualR.x * 0.88f, Mathf.Sin(a) * RitualR.y * 0.88f);
+    }
 
     static readonly System.Text.StringBuilder Log = new();
 
@@ -292,7 +300,7 @@ public static class DungeonStage
             PlaceCentre(sconce, new Vector2(tx, 3.0f));
             Flame(torch, new Vector2(tx, sconce.bounds.max.y - 0.05f), 1f, 1.15f, 4.8f, -940);
         }
-        foreach (var c in new[] { new Vector2(6.5f, -3.2f), new Vector2(29f, -0.6f), new Vector2(33.5f, -4.3f), new Vector2(47f, -3.6f), new Vector2(66.5f, -2.2f) })
+        foreach (var c in new[] { new Vector2(6.5f, -3.2f), new Vector2(34.6f, -0.3f), new Vector2(33.5f, -4.3f), new Vector2(47f, -3.6f), new Vector2(66.5f, -2.2f) })
         {
             var cand = Standing(props, "Candelabra", Spr("Candelabra"), c, 0.15f);
             var art = cand.Find("Art").GetComponent<SpriteRenderer>();
@@ -405,12 +413,11 @@ public static class DungeonStage
         // fwd < 0: no gate ahead to open. boss: the spawn that gets the name card, boss bar and K.O.
         var fights = new (string name, float trigger, float x0, float back, float fwd, (GameObject p, Vector2 at, int wave)[] spawns)[]
         {
+            // Cultists only: five of them at a ritual on the circle's star points, until Felipe walks in (CultistRitual).
             ("Ossuary", 23f, 20f, 20f, 40f, new[]
             {
-                (cap, new Vector2(36.5f, -1.0f), 0), (afro, new Vector2(35f, -4.2f), 0),
-                (ghost, new Vector2(33.5f, 0.3f), 0),
-                (big, new Vector2(37f, 0.6f), 1), (track, new Vector2(23f, -3.6f), 1), (cap, new Vector2(36.5f, -3.0f), 1),
-                (cultist, new Vector2(38.5f, -2.0f), 1),
+                (cultist, RitualPoint(0), 0), (cultist, RitualPoint(1), 0), (cultist, RitualPoint(2), 0),
+                (cultist, RitualPoint(3), 0), (cultist, RitualPoint(4), 0),
             }),
             ("Flooded Nave", 43f, 40f, 40f, 60f, new[]
             {
@@ -439,6 +446,10 @@ public static class DungeonStage
             e.FindPropertyRelative("bossSubtitle").stringValue = bossRoom ? "Actual cannibal" : "";
             e.FindPropertyRelative("bossMusic").stringValue = bossRoom ? "music_boss" : "";
             e.FindPropertyRelative("bossIntro").floatValue = 1.8f;
+            bool ritual = f.name == "Ossuary";
+            e.FindPropertyRelative("ritual").boolValue = ritual;
+            e.FindPropertyRelative("ritualCentre").vector2Value = ritual ? RitualC : Vector2.zero;
+            e.FindPropertyRelative("ritualRadii").vector2Value = ritual ? RitualR : Vector2.zero;
             var sp = e.FindPropertyRelative("spawns"); sp.arraySize = f.spawns.Length;
             for (int j = 0; j < f.spawns.Length; j++)
             {
