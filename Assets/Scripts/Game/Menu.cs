@@ -62,6 +62,7 @@ namespace Ghastly
         public MenuPage Page => pages.Count > 0 ? pages.Peek() : null;
         /// <summary>The panel's root element (null until the UI has loaded), for checks from tests or eval.</summary>
         public VisualElement Root => root;
+        /// <summary>Title screen layout for untitled pages: low on the right, no dimming.</summary>
         public bool LowOnScreen, NoBackdrop;
 
         /// <summary>Make the menu's panel under `parent` (it lives and dies with it).</summary>
@@ -238,8 +239,11 @@ namespace Ghastly
         {
             var p = Page;
             if (root == null || p == null) return;
-            root.EnableInClassList("menu-root--low", LowOnScreen);
-            root.EnableInClassList("menu-root--no-backdrop", NoBackdrop);
+            // LowOnScreen / NoBackdrop are for the first, untitled page (the title screen's list under the logo);
+            // titled sub-pages (options, level select) are taller, so they centre over a dimmed screen.
+            bool low = LowOnScreen && string.IsNullOrEmpty(p.Title);
+            root.EnableInClassList("menu-root--low", low);
+            root.EnableInClassList("menu-root--no-backdrop", NoBackdrop && low);
             if (built != p) Build(p);
 
             for (int i = 0; i < shown.Count; i++)
