@@ -23,9 +23,13 @@
 .menu-root--low > .menu-panel {
     position: absolute;
     left: 69%;
-    bottom: 14px;
+    bottom: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
     translate: -50% 0;
 }
+.menu-root--low .menu-row { height: 26px; }
+.menu-root--low .menu-hint { display: none; }
 
 .menu-backdrop {
     position: absolute;
