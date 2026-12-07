@@ -367,7 +367,7 @@ public static class BasementStage
         Light(lights, "Stair_Light", new Vector2(2.5f, 4.2f), new Color(0.6f, 0.65f, 1f), 0.7f, 3.5f);
 
         // ---- Dance floor ----
-        foreach (float sx in new[] { 27.15f, 32.85f })   // tight against the booth (4u wide at x 30)
+        foreach (float sx in new[] { 26.4f, 33.6f })
         {
             var spk = Standing(props, "Speaker", Spr("SpeakerStack"), new Vector2(sx, 1.3f)).gameObject.AddComponent<BoxCollider2D>();
             spk.size = new Vector2(1.5f, 0.6f); spk.offset = new Vector2(0, -FeetToRoot + 0.2f);
