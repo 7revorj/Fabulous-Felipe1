@@ -357,6 +357,59 @@ public static class SfxBuilder
         SR = keep;
     }
 
+    // Blowing a kiss: a real "mwah", not a chirp. A soft closed-lip hum ("mm"), then the smack: lips peeling apart
+    // under suction, which is two or three wet clicks a few milliseconds apart over a tiny mouth-cavity pop, a crackle of
+    // saliva, and a breathy whispered "wah" as the air goes out. Own seed, so it doesn't shift any other sound's noise.
+    static void Kiss()
+    {
+        int keep = SR; SR = 44100;
+        var keepRng = rng; rng = new System.Random(4242);
+        var b = new Buf(0.3f);
+        const float smack = 0.075f;
+
+        // "mm": lips pressed, a quiet nasal hum that swells and is cut off by the smack.
+        b.Osc(Sine, t => 205f + 12f * t / smack, t => 0.07f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
+        b.Osc(Sine, t => 410f + 24f * t / smack, t => 0.025f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
+        b.Band(t => 1000f, 4f, t => 0.02f * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((smack - t) / 0.006f), 0f, smack);
+
+        // The smack: wet clicks as the lips unstick, each a sharp broadband edge with a short bright ring.
+        foreach (var (dt, a) in new[] { (0f, 1f), (0.0042f, 0.6f), (0.0098f, 0.32f) })
+        {
+            float at = smack + dt;
+            b.Noise(t => 12000f, t => a * 0.9f * Exp(t, 0.00035f), at, 0.004f);
+            b.Band(t => 3300f, 2f, t => a * 0.8f * Exp(t, 0.0011f), at, 0.01f);
+            b.Osc(Sine, t => ExpSweep(1900f, 1400f, t / 0.004f), t => a * 0.35f * Exp(t, 0.0016f) * Mathf.Clamp01(t * 20000f), at, 0.012f);
+        }
+        // ...over the hollow "p" of the mouth opening.
+        b.Osc(Sine, t => ExpSweep(950f, 360f, t / 0.016f), t => 0.55f * Exp(t, 0.009f) * Mathf.Clamp01(t * 6000f), smack, 0.05f);
+
+        // Saliva: a few tiny crackles trailing off.
+        foreach (var (dt, a) in new[] { (0.014f, 0.13f), (0.019f, 0.08f), (0.026f, 0.1f), (0.034f, 0.05f) })
+            b.Band(t => 4800f, 3f, t => a * Exp(t, 0.0008f), smack + dt, 0.005f);
+
+        // "wah": the breath going out through opening lips, formants sliding from "w" to "a", whispered.
+        float ah = smack + 0.012f;
+        b.Band(t => ExpSweep(450f, 820f, t / 0.06f), 3f, t => 0.16f * Mathf.Clamp01(t / 0.012f) * Exp(t, 0.06f), ah, 0.2f);
+        b.Band(t => ExpSweep(900f, 1250f, t / 0.06f), 4f, t => 0.1f * Mathf.Clamp01(t / 0.012f) * Exp(t, 0.05f), ah, 0.2f);
+        b.Noise(t => 5000f, t => 0.035f * Mathf.Clamp01(t / 0.01f) * Exp(t, 0.04f), ah, 0.2f);
+
+        Saturate(b, 1.15f);
+        Save("kiss", b, 0.7f);
+        rng = keepRng;
+        SR = keep;
+    }
+
+    /// <summary>Renders only the blown kiss ("kiss"), leaving the other sounds untouched.</summary>
+    public static string KissOnly()
+    {
+        Directory.CreateDirectory(Dir);
+        made.Clear();
+        Kiss();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        foreach (var n in made) Import(n);
+        return $"{made.Count} sounds: {string.Join(", ", made)}";
+    }
+
     // The kiss lands: a round, wet "pop" (a cork / lips pop), not a chime.
     static void KissPop()
     {
@@ -673,14 +726,7 @@ public static class SfxBuilder
             b.Noise(t => ExpSweep(900f, 4500f, t / 0.1f), t => 0.8f * Mathf.Sin(Mathf.Clamp01(t / 0.12f) * Mathf.PI));
             Save("swing", b, 0.55f);
         }
-        { // blow a kiss: "mwah" — a lip smack and a rising sweet chirp
-            var b = new Buf(0.32f);
-            b.Noise(t => 2500f, t => 0.5f * Exp(t, 0.01f));
-            b.Osc(Tri, t => t < 0.09f ? ExpSweep(500f, 900f, t / 0.09f) : ExpSweep(900f, 1700f, (t - 0.09f) / 0.12f),
-                  t => 0.6f * Mathf.Clamp01(t * 60f) * Exp(t, 0.13f));
-            b.Osc(p => Sq(p, 0.125f), t => ExpSweep(1000f, 1800f, t / 0.2f), t => 0.15f * Exp(t, 0.1f));
-            Save("kiss", b, 0.6f);
-        }
+        Kiss();
         KissPop();
         { // bubble gum blown: wobbly rising puffs
             var b = new Buf(0.32f);
